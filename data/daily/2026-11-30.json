@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "source": "China's Shenzhou XXIII return capsule touches down on Earth",
+  "url": "https://www.chinadaily.com.cn/a/202611/30/WS6b0c97ede4b03ebf8519f435.html",
+  "words": [
+    {
+      "word": "capsule",
+      "phonetic": "/ˈkæpsjuːl/",
+      "pos": "n.",
+      "meaning": "飞船返回舱；胶囊",
+      "example": "The return capsule of the Shenzhou XXIII spacecraft landed safely on Earth early on Monday, bringing two Chinese astronauts back from the Shenzhou XXIII mission along with Pakistani astronaut Muhammad Zeeshan Ali, from the Shenzhou XXIV crew.",
+      "exampleCn": "神舟二十三号航天器的返回舱周一清晨安全落地"
+    },
+    {
+      "word": "conclude",
+      "phonetic": "/kənˈkluːd/",
+      "pos": "v.",
+      "meaning": "结束；认为；总结",
+      "example": "The capsule touched down at 5:21 am at the Dongfeng Landing Site, in the middle of the Gobi Desert in the Inner Mongolia autonomous region, after flying more than five hours on the return journey that concluded the six-month mission of Zhang Zhiyuan and Lai Ka-ying from Shenzhou XXIII and a five-day orbital mission by Ali, the first Pakistani to travel around Earth and the first foreign astronaut to work inside the Tiangong.",
+      "exampleCn": "结束了张智远和赖家永六个月的航天任务的返程"
+    },
+    {
+      "word": "hatch",
+      "phonetic": "/hætʃ/",
+      "pos": "n./v.",
+      "meaning": "舱口；打开舱口；孵化",
+      "example": "Ground recovery personnel from the Jiuquan Satellite Launch Center were set to make initial safety checks from outside the capsule, and then open the hatch of the bell-shaped vehicle to conduct a preliminary examination of the astronauts' health.",
+      "exampleCn": "然后打开钟形飞船的舱口对宇航员的健康进行初步检查"
+    },
+    {
+      "word": "undock",
+      "phonetic": "/ʌnˈdɒk/",
+      "pos": "v.",
+      "meaning": "脱离对接；解除系泊",
+      "example": "The Shenzhou XXIII spaceship undocked from the Chinese space station at 11:42 pm and then entered the solo-flight mode.",
+      "exampleCn": "神舟二十三号飞船在晚上11点42分与中国空间站脱离对接"
+    },
+    {
+      "word": "vessel",
+      "phonetic": "/ˈvɛsl/",
+      "pos": "n.",
+      "meaning": "船只；容器；飞船",
+      "example": "After orbiting Earth three times, the vessel began its re-entry into the atmosphere.",
+      "exampleCn": "绕地球运行三圈后,飞船开始重返大气层"
+    },
+    {
+      "word": "friction",
+      "phonetic": "/ˈfrɪkʃən/",
+      "pos": "n.",
+      "meaning": "摩擦力；摩擦；矛盾",
+      "example": "Friction with the air generated extreme heat, which was held off by the vessel's heat shield.",
+      "exampleCn": "与空气的摩擦产生了极端的酷热,被飞船的隔热罩抵御"
+    },
+    {
+      "word": "parachute",
+      "phonetic": "/ˈpærəʃuːt/",
+      "pos": "n./v.",
+      "meaning": "降落伞；跳伞；用降落伞落下",
+      "example": "When the capsule was about 10 kilometers above the ground, its landing recovery system activated, with multiple parachutes deployed.",
+      "exampleCn": "其着陆回收系统启动,多个降落伞被部署"
+    },
+    {
+      "word": "expose",
+      "phonetic": "/ɪkˈspəʊz/",
+      "pos": "v.",
+      "meaning": "使暴露；使接触；揭露",
+      "example": "As it continued to fall, the capsule released its bottom heat shield to expose the retro-thrusters underneath.",
+      "exampleCn": "返回舱释放了底部的隔热罩,使下面的反推发动机暴露出来"
+    },
+    {
+      "word": "retro-thruster",
+      "phonetic": "/ˈrɛtrəˌθruːstə/",
+      "pos": "n.",
+      "meaning": "反推发动机（使减速）",
+      "example": "As it continued to fall, the capsule released its bottom heat shield to expose the retro-thrusters underneath.",
+      "exampleCn": "使下方的反推发动机暴露出来"
+    },
+    {
+      "word": "ensure",
+      "phonetic": "/ɪnˈʃʊə/",
+      "pos": "v.",
+      "meaning": "确保；保证；保护",
+      "example": "When the capsule was 1 meter from the ground, four retro-thrusters at its base fired downward to ensure a smooth touchdown.",
+      "exampleCn": "基部的四个反推发动机向下点火以确保平稳着陆"
+    }
+  ],
+  "notes": [
+    {
+      "word": "hatch",
+      "text": "open the hatch 是航天语境下“打开舱口”的高频固定搭配."
+    },
+    {
+      "word": "vessel",
+      "text": "在此处指代航天器（the vessel）,区别于普通的“船（ship/boat）”或“容器（container）”."
+    },
+    {
+      "word": "ensure",
+      "text": "ensure sth to be smooth,常接形容词或从句,强调“确保结果”."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-11-30T11:02:44+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 275,
+    "articlePublished": "2026-11-30",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202611/30/WS6b0c97ede4b03ebf8519f435.html"
+    ],
+    "probes": 1,
+    "repairRounds": 0,
+    "usage": {
+      "completion_tokens": 1236,
+      "prompt_tokens": 1410,
+      "total_tokens": 2646
+    },
+    "learner": {
+      "learned": 245,
+      "bands": {
+        "learning": 177,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 68
+      },
+      "medianStability": 2.9,
+      "cut": 19
+    },
+    "exclusions": {
+      "cut": 1,
+      "mastered": 0,
+      "recent": 0
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
