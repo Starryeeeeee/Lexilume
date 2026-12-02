@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-03",
+  "source": "China unveils white paper on disability rights progress over two decades",
+  "url": "https://www.chinadaily.com.cn/a/202612/02/WS6b0faee6e4b03ebf8519fde6.html",
+  "words": [
+    {
+      "word": "adopt",
+      "phonetic": "/əˈdɒpt/",
+      "pos": "v.",
+      "meaning": "通过；采纳；收养",
+      "example": "This year marks the 20th anniversary of the adoption of the United Nations Convention on the Rights of Persons with Disabilities.",
+      "exampleCn": "今年是《联合国残疾人权利公约》通过的20周年纪念日."
+    },
+    {
+      "word": "emphasize",
+      "phonetic": "/ˈemfəsaɪz/",
+      "pos": "v.",
+      "meaning": "强调；着重指出",
+      "example": "The white paper emphasizes that people with disabilities share equal rights in society and are a major force driving the advancement of civilization.",
+      "exampleCn": "白皮书强调,残疾人在社会中享有平等权利,是推动文明进步的重要力量."
+    },
+    {
+      "word": "prioritize",
+      "phonetic": "/praɪˈɔːrətaɪz/",
+      "pos": "vt.",
+      "meaning": "优先考虑；把……列为优先事项",
+      "example": "With about 85 million people with disabilities, China consistently focuses on its citizens, prioritizing the right to life and the right to development as fundamental human rights, and protecting the rights of them in accordance with the law.",
+      "exampleCn": "在约有8500万残疾人的情况下,中国持续关注本国公民,将生存权和发展权作为基本人权优先予以保障,并依法保护他们的权利."
+    },
+    {
+      "word": "tackle",
+      "phonetic": "/ˈtækl/",
+      "pos": "vt.",
+      "meaning": "处理；对付；解决",
+      "example": "The white paper highlights that China has made historic progress in tackling the challenge of poverty caused by disabilities.",
+      "exampleCn": "白皮书指出,中国在应对由残疾引发的贫困挑战方面取得了历史性进展."
+    },
+    {
+      "word": "register",
+      "phonetic": "/ˈredʒɪstə/",
+      "pos": "v.",
+      "meaning": "登记；注册；备案",
+      "example": "Between 2015 and 2020, around 7 million registered impoverished individuals with disabilities were lifted out of poverty.",
+      "exampleCn": "2015年至2020年间,约700万名已登记的贫困残疾人脱离了贫困."
+    },
+    {
+      "word": "cover",
+      "phonetic": "/ˈkʌvə/",
+      "pos": "vt.",
+      "meaning": "覆盖；包含；承保",
+      "example": "By 2025, about 96.2 percent of individuals with disabilities were covered by national medical insurance.",
+      "exampleCn": "到2025年,约96.2%的残疾人被纳入国家医疗保险体系."
+    },
+    {
+      "word": "resident",
+      "phonetic": "/ˈrezɪdənt/",
+      "pos": "n.",
+      "meaning": "居民；居住者",
+      "example": "And as of the end of 2025, around 27.74 million people with disabilities were included in the nation's basic pension insurance for urban and rural residents.",
+      "exampleCn": "截至2025年底,约2774万残疾人被纳入城乡居民基本养老保险."
+    },
+    {
+      "word": "commit",
+      "phonetic": "/kəˈmɪt/",
+      "pos": "v.",
+      "meaning": "致力于；使投入；承诺",
+      "example": "As one of the initiators and among the first batch of signatories to the convention, China, which is committed to the convention, is willing to share its ideas and experiences with the world in promoting the protection of the rights of people with disabilities, helping them achieve better lives.",
+      "exampleCn": "致力于该公约的中国,愿意向世界分享其在促进保护残疾人权利方面的理念与经验,帮助他们实现更美好的生活."
+    },
+    {
+      "word": "individual",
+      "phonetic": "/ɪndɪˈvɪdʒuəl/",
+      "pos": "n.",
+      "meaning": "个人；个体",
+      "example": "Also, more individuals with disabilities have benefited from national insurance programs.",
+      "exampleCn": "此外,更多的残疾人受益于国家保险项目."
+    },
+    {
+      "word": "highlight",
+      "phonetic": "/ˈhaɪlaɪt/",
+      "pos": "v.",
+      "meaning": "强调；突出；重点介绍",
+      "example": "The white paper highlights that China has made historic progress in tackling the challenge of poverty caused by disabilities.",
+      "exampleCn": "白皮书指出,中国在应对由残疾引发的贫困挑战方面取得了历史性进展."
+    }
+  ],
+  "notes": [
+    {
+      "word": "prioritize",
+      "text": "常搭配 prioritize sth over sth 或 prioritize doing sth,表示把某事置于更重要的位置或优先处理."
+    },
+    {
+      "word": "cover",
+      "text": "在医疗保险语境下指“将某人/某群体纳入保险覆盖范围”,常用被动语态 be covered by...."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-03T01:07:52+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 275,
+    "articlePublished": "2026-12-02",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/02/WS6b0faee6e4b03ebf8519fde6.html"
+    ],
+    "probes": 1,
+    "repairRounds": 2,
+    "usage": {
+      "completion_tokens": 4024,
+      "prompt_tokens": 12800,
+      "total_tokens": 16824
+    },
+    "learner": {
+      "learned": 245,
+      "bands": {
+        "learning": 177,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 68
+      },
+      "medianStability": 3.3,
+      "cut": 40
+    },
+    "exclusions": {
+      "cut": 3,
+      "mastered": 0,
+      "recent": 0
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
