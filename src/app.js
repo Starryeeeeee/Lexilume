@@ -3237,6 +3237,11 @@ window.WL = window.WL || {};
     ck.appendChild(h('<div class="small muted" style="line-height:1.8">' +
       '查词直接调用 Agnes（agnes-3.0-flash）。Key 只在本机临时使用：不写入代码、不随同步上传、不进备份，' +
       '退出登录时自动清除，下次要用再填。可在 api.agnes-ai.cn 注册获取。</div>'));
+    // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
+    var ver = el('div', 'small muted', 'v60 · 查词功能可用');
+    ver.style.marginTop = '8px';
+    ver.style.color = 'var(--accent-deep)';
+    ck.appendChild(ver);
     // 数据与备份：存储状态 + 导出 / 恢复 / 清空合并为一张卡
     var dataCard = el('div', 'card');
     dataCard.appendChild(el('h2', 'section', '数据与备份'));
