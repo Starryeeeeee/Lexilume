@@ -102,6 +102,9 @@ sprint（首页进入）──▶ done
 
 1. **跑自检**：`node tools/selftest.js`，79 项全过再谈改完。改调度/合并/连胜保护/词书增删必须补用例（store 层有独立 localStorage 桩的测试；`WL.daily`、`WL.lookup` 两处纯逻辑可直接调用）。
 2. **bump 缓存**：任何前端资源改动都要 `sw.js` 的 `CACHE +1`，并在推送后用线上地址 grep 验证。
+   - **为什么光 bump 还不够**：`sw.js` 的 fetch 是 **cache-first**——命中缓存就直接 `return hit`，新版本只在后台静默写入。所以**客户端第一次打开必定还是旧代码**，第二次才生效。bump 只保证"缓存会被换掉"，不保证"当次就换"。
+   - **`index.html` 已加更新提示**：发现新 SW 时右下角弹「有新版本，点此刷新」，点击会 `postMessage({type:'SKIP_WAITING'})` 再 `reload()`。判据是 `navigator.serviceWorker.controller` 非空（首次安装没有旧版本，不提示）。
+   - **用户报「某个功能在别的机器上没有」时，先问是不是没刷新**，再看代码——2026-12-03 查词卡"消失"就是这么来的：设置页代码一直在，机器上是旧 `app.js`。
 3. **日志字段是白名单**：`sync.js` 的 `mergeLog()` 逐字段列出，往日志加新字段（如 `pr`、`fzg`/`fz`）必须同步补进去，否则同步一次就被清掉。
 4. **提交只 add 明确文件**：这个目录可能同时有别的会话在工作（`scripts/`、`data/daily/`、共享的 `app.js`），禁止 `git add -A`；提交后 `git show --stat HEAD` 核对；push 前 `git pull --rebase --autostash`（远端持续有进度同步提交）。
 5. **UI 规范**：新拟态（底色 `#E0E5EC`，凸起/内凹阴影），主色正蓝 `#2F6ED4`，禁渐变、禁彩色光晕、禁装饰性分隔符与教学式提示；纵向 flex 卡片里的独立控件必须显式 `align-self: center`（踩过）。
@@ -117,6 +120,8 @@ sprint（首页进入）──▶ done
 - **模型输出不能直接塞 innerHTML**：追问回答先 `esc()` 转义，再只放开 `**加粗**`（`lkRich()`）
 - **查词密钥有四个出口要堵**：代码、仓库、同步、备份导出——`exportAll()` 里已 `delete cfg.lookupKey`
 - Edge 无头截图在本机已失效（退出码 0 但不产出文件），视觉验收靠用户，逻辑验收靠 selftest
+- **「新功能在某台机器上不见了」先怀疑缓存，再怀疑代码**：`sw.js` 是 cache-first，旧 `app.js` 会一直被返回。2026-12-03 案例——学校端设置页**没有**「查词」卡，代码里却一直有（`viewSettings()` 无条件渲染）。根因是那台机器缓存停留在旧版，不是漏推送。排查顺序：① 线上 `grep` 该功能的关键字 → ② 有就是缓存问题，Ctrl+F5 硬刷新 → ③ 仍不行才看代码
+- **Edge 无头验证 SW 有硬限制**：本机无头模式下 `navigator.serviceWorker.controller` 始终为 NULL、`updatefound` 不触发，**跑不通「点提示→SKIP_WAITING→刷新生效」的完整链路**。无头只能验「首次加载不误弹提示」「锁屏/页面正常渲染」，SW 接管行为必须真浏览器验收
 
 ## 文档地图
 

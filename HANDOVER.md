@@ -87,6 +87,8 @@
 - 退出登录在设置页；锁屏上有直达 GitHub 生成令牌页的快捷链接
 - 边界说明：锁屏防的是直接使用，防不了读源码绕过；公开仓库数据本身公开，介意就指向私有仓库
 - 测试时注意：改了 sw 缓存的资源必须 bump CACHE 版本号，否则 SW 缓存优先会供给旧代码，验证结果全是旧的（踩过两次）
+- **cache-first 的真实代价（2026-12-03 定位）**：`sw.js` 命中缓存即 `return hit`，新版本只后台静默写入 → **用户首次打开必定是旧代码，第二次访问才生效**。bump CACHE 只保证缓存被替换，不保证当次替换。`index.html` 现已加更新提示（发现新 SW 且 `navigator.serviceWorker.controller` 非空时弹「有新版本，点此刷新」，点击 postMessage SKIP_WAITING 后 reload），并每次启动主动 `reg.update()`（默认 24h 才查）
+- **案例：学校端设置页「查词」卡消失（2026-12-03）**。用户报「家里做好了、学校没有」，怀疑推送问题。实测远端 `main` 的 `viewSettings()` 一直无条件渲染该卡（首次加入于 `d834633`），每个改 `app.js` 的提交也都 bump 了 CACHE，**代码完全正常**——根因是那台机器缓存停留在旧 `app.js`。教训：**「新功能在某台机器上不见了」先 `grep` 线上确认，再怀疑缓存，最后才怀疑代码**；同时注意查词密钥设计为退出登录即清除，学校首次用必须重填，容易和「功能没了」混淆
 
 ### 存储与同步
 
@@ -128,7 +130,8 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
 scripts/daily_words/  时文词生成器（纯标准库；含 81 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
-sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v53）
+sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v59；cache-first，需配合 index.html 的更新提示）
+index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
 tools/selftest.js     79 项核心自检：node tools/selftest.js
 tools/build-books.js  大词书重新生成（需先下载源数据，见文件头说明）
 tools/make-icons.js   重新生成图标（纯 Node 手写 PNG 编码）
