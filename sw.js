@@ -1,4 +1,4 @@
-var CACHE = 'lexilume-v58';
+var CACHE = 'lexilume-v59';
 var ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,11 @@ self.addEventListener('activate', function (e) {
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
+});
+
+// 页面发现新版本时主动让新 SW 立即接管（配合 index.html 的更新提示）
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', function (e) {

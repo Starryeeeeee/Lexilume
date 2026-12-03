@@ -23,7 +23,36 @@
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // 更新提示：SW 是 cache-first，新版本要刷新一次才会生效。
+      // 发现新 SW 就弹一条可点提示，避免用户长期停留在旧 app.js 上。
+      function offerReload(worker) {
+        if (document.getElementById('sw-update-tip')) return;
+        var tip = document.createElement('div');
+        tip.id = 'sw-update-tip';
+        tip.textContent = '有新版本，点此刷新';
+        tip.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);' +
+          'background:#2F6ED4;color:#fff;padding:9px 18px;border-radius:6px;font-size:13px;' +
+          'z-index:9999;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)';
+        tip.onclick = function () {
+          if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+          location.reload();
+        };
+        document.body.appendChild(tip);
+      }
+      // 首次安装没有旧版本，不该提示；只有「已有 SW 在控制本页」时才是真更新
+      function hasOldVersion() { return !!navigator.serviceWorker.controller; }
+      if (reg.waiting && hasOldVersion()) offerReload(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && hasOldVersion()) offerReload(nw);
+        });
+      });
+      // 每次启动主动查一次新版本（默认是 24 小时才查）
+      reg.update().catch(function () {});
+    }).catch(function () {});
   });
 }
 </script>
