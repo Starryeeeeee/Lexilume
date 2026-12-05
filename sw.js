@@ -1,12 +1,13 @@
-var CACHE = 'lexilume-v69';
+var CACHE = 'lexilume-v70';
 var ASSETS = [
   './',
   './index.html',
   './assets/style.css',
-
-
-
-
+  './assets/fonts/AnthropicSans-Romans.woff2',
+  './assets/fonts/AnthropicSans-Italics.woff2',
+  './assets/fonts/AnthropicSerif-Romans.woff2',
+  './assets/fonts/AnthropicSerif-Italics.woff2',
+  './assets/fonts/AnthropicMono.woff2',
   './assets/fonts/noto-serif-sc-chinese-simplified-400-normal.woff2',
   './assets/fonts/noto-serif-sc-chinese-simplified-500-normal.woff2',
   './assets/fonts/noto-serif-sc-chinese-simplified-700-normal.woff2',
