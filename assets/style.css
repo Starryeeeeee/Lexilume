@@ -1,3 +1,76 @@
+/* ============================================================
+   Lexilume · 原版拟物风格 (neumorphism) + Anthropic 字体
+
+   Anthropic Sans / Serif / Mono 版权归 Anthropic，仅个人离线使用
+   (来源: github.com/matthieuhuguet/anthropic-fonts)，不得随公开站点分发。
+   OFL 回退: Inter / Noto Serif / JetBrains Mono (SIL OFL)。
+   拉丁字体 unicode-range 只服务拉丁；中文走 LX CJK Serif
+   (Noto Serif SC, SIL OFL)，size-adjust:107% 补偿字面大小。
+   视觉层完全沿用原版：冷蓝灰 #E0E5EC / 强调 #2F6ED4 / 双向浮雕阴影。
+   ============================================================ */
+
+@font-face {
+  font-family: "AC sans";
+  src: url(fonts/AnthropicSans-Romans.woff2) format("woff2");
+  font-weight: 300 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "AC sans";
+  src: url(fonts/AnthropicSans-Italics.woff2) format("woff2");
+  font-weight: 300 800; font-style: italic; font-display: swap;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "AC serif";
+  src: url(fonts/AnthropicSerif-Romans.woff2) format("woff2");
+  font-weight: 300 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "AC serif";
+  src: url(fonts/AnthropicSerif-Italics.woff2) format("woff2");
+  font-weight: 300 800; font-style: italic; font-display: swap;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "AC mono";
+  src: url(fonts/AnthropicMono.woff2) format("woff2");
+  font-weight: 300 800; font-style: normal; font-display: swap;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face { font-family: "LX Inter"; src: url(fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "LX Serif"; src: url(fonts/NotoSerifVariable.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2116, U+2122, U+2191, U+2193, U+2212, U+2215; }
+
+@font-face { font-family: "LX Mono"; src: url(fonts/JetBrainsMonoVariable.woff2) format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* ---------- 中文衬线（OFL，可随公开站分发；size-adjust 补偿字面偏小） ---------- */
+@font-face {
+  font-family: "LX CJK Serif";
+  src: url(fonts/noto-serif-sc-chinese-simplified-400-normal.woff2) format("woff2");
+  font-weight: 300 450; font-style: normal; font-display: swap;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "LX CJK Serif";
+  src: url(fonts/noto-serif-sc-chinese-simplified-500-normal.woff2) format("woff2");
+  font-weight: 460 620; font-style: normal; font-display: swap;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "LX CJK Serif";
+  src: url(fonts/noto-serif-sc-chinese-simplified-700-normal.woff2) format("woff2");
+  font-weight: 630 900; font-style: normal; font-display: swap;
+  size-adjust: 107%;
+}
+
+
 :root {
   --bg: #E0E5EC;
   --bg-soft: #E6EAF0;
@@ -27,10 +100,11 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "AC sans", "LX Inter", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 button { font-family: inherit; font-size: inherit; cursor: pointer; border: none; background: none; color: inherit; }
@@ -248,13 +322,13 @@ h2.section {
   font-weight: 400;
   letter-spacing: 0.005em;
   line-height: 1.25;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   word-break: break-word;
   color: #2B2E33;
 }
 .qprompt.zh { font-family: inherit; font-size: 26px; }
 .qprompt.sentence {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   font-size: 22px;
   line-height: 1.8;
   text-align: left;
@@ -268,7 +342,7 @@ h2.section {
 
 .learn-body { text-align: left; }
 .learn-word {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   font-size: 40px;
   line-height: 1.2;
   text-align: center;
@@ -294,7 +368,7 @@ h2.section {
 .learn-ex {
   margin-top: 14px;
   color: var(--ink-2);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   font-size: 16px;
   line-height: 1.75;
 }
@@ -330,7 +404,7 @@ h2.section {
   border-radius: 14px;
   padding: 0 18px;
   font-size: 19px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   caret-color: var(--accent);
   box-shadow: var(--press-sm);
   transition: box-shadow var(--t);
@@ -500,7 +574,7 @@ h2.section {
 }
 .wrongitem + .wrongitem { box-shadow: 0 -1px 0 rgba(184, 188, 194, 0.4); }
 .wrongitem .w {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "AC serif", "LX Serif", Georgia, "Times New Roman", serif;
   font-size: 17px;
   min-width: 130px;
   color: var(--ink);
@@ -522,7 +596,7 @@ h2.section {
 .field input:focus, .field textarea:focus { box-shadow: var(--press-xs); }
 .field textarea {
   min-height: 130px;
-  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-family: "AC mono", "LX Mono", ui-monospace, "SF Mono", Consolas, monospace;
   font-size: 13px;
   line-height: 1.8;
   resize: vertical;
@@ -597,7 +671,7 @@ h2.section {
 }
 .warnbar b { font-weight: 600; }
 .warnbar code {
-  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-family: "AC mono", "LX Mono", ui-monospace, "SF Mono", Consolas, monospace;
   font-size: 12px;
   background: rgba(139, 61, 53, 0.09);
   padding: 1px 5px;
@@ -781,4 +855,49 @@ h2.section {
   .clay-hero img { width: 80px; height: 80px; }
   .finish-card { min-height: 420px; padding: 32px 22px 30px; gap: 20px; }
   .finish-card .clay-hero img { width: 84px; height: 84px; }
+}
+
+
+/* ============================================================
+   中文排版层（方案 B）：Noto Serif SC + Claude 同款中文参数
+   size-adjust:107% 已在 @font-face 里补偿字面大小；
+   这里只调行高/字距/字重——英文与数字不受影响。
+   ============================================================ */
+html[lang="zh-CN"] body {
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+}
+html[lang="zh-CN"] .qprompt.zh,
+html[lang="zh-CN"] .brand,
+html[lang="zh-CN"] .lock-brand,
+html[lang="zh-CN"] .finish-card .finish-title,
+html[lang="zh-CN"] .empty .big {
+  font-family: "LX CJK Serif", "AC serif", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+html[lang="zh-CN"] .learn-def,
+html[lang="zh-CN"] .qprompt.zh,
+html[lang="zh-CN"] .wrongitem .t,
+html[lang="zh-CN"] .field label,
+html[lang="zh-CN"] .small,
+html[lang="zh-CN"] .muted {
+  font-family: "LX CJK Serif", "AC serif", Georgia, serif;
+}
+/* 交互控件（右上标签、按钮、选项、书签、词书名）：同样换中文衬线 */
+html[lang="zh-CN"] .btn,
+html[lang="zh-CN"] .tab,
+html[lang="zh-CN"] .opt,
+html[lang="zh-CN"] .book-name,
+html[lang="zh-CN"] .chip {
+  font-family: "LX CJK Serif", "AC serif", Georgia, serif;
+}
+/* 中文大段阅读：行高更松、字距微张 */
+html[lang="zh-CN"] .card p,
+html[lang="zh-CN"] .warnbar,
+html[lang="zh-CN"] .note-box,
+html[lang="zh-CN"] .feedback {
+  line-height: 1.85;
+  letter-spacing: 0.02em;
 }

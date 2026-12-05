@@ -1,8 +1,19 @@
-var CACHE = 'lexilume-v64';
+var CACHE = 'lexilume-v68';
 var ASSETS = [
   './',
   './index.html',
   './assets/style.css',
+  './assets/fonts/AnthropicSans-Romans.woff2',
+  './assets/fonts/AnthropicSans-Italics.woff2',
+  './assets/fonts/AnthropicSerif-Romans.woff2',
+  './assets/fonts/AnthropicSerif-Italics.woff2',
+  './assets/fonts/AnthropicMono.woff2',
+  './assets/fonts/noto-serif-sc-chinese-simplified-400-normal.woff2',
+  './assets/fonts/noto-serif-sc-chinese-simplified-500-normal.woff2',
+  './assets/fonts/noto-serif-sc-chinese-simplified-700-normal.woff2',
+  './assets/fonts/InterVariable.woff2',
+  './assets/fonts/NotoSerifVariable.woff2',
+  './assets/fonts/JetBrainsMonoVariable.woff2',
   './assets/emoji/party_popper_3d.png',
   './assets/emoji/trophy_3d.png',
   './assets/emoji/sparkles_3d.png',
