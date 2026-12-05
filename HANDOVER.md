@@ -92,9 +92,10 @@
 
 ### 存储与同步
 
-- localStorage，键前缀 `wl.`：进度 `wl.progress.v1.<bookId>`、日志 `wl.log.v1`（含练习 pr 字段）、配置 `wl.config.v1`（cfgVersion 3，默认 activeTypes ['en2cn','cn2en']）、自建词书 `wl.books.v1`、同步 `wl.sync.v1`（含 token 与 verified）
+- localStorage，键前缀 `wl.`：进度 `wl.progress.v1.<bookId>`、日志 `wl.log.v1`（含练习 pr 字段）、配置 `wl.config.v1`（cfgVersion 3，默认 activeTypes ['en2cn','cn2en']；`cfgStamp` 记录配置最后改动时刻，跨设备合并用）、自建词书 `wl.books.v1`、同步 `wl.sync.v1`（含 token 与 verified）
 - 同步文件是仓库根目录的 **`progress.json`**；同步数据体积在设置页有估算与预警（>800KB 提示拆分）
 - 合并规则：**每个词取最后一次复习时间更晚的那份**；日志按天取各字段较大值（含 pr）。合并是幂等的
+- **学习配置也跨设备同步**（2026-12-05，载荷 v1→v2）：`progress.json` 增 `config` 字段（`lookupKey` 在 `exportAll`/`mergeData` 两处剥离，永不进文件）。合并按 `cfgStamp` 谁新用谁（相同取远端，结果确定避免抖动）——场景：家里改复习上限 60→40，下次同步后学校机打开自动变 40。注意 `importAll` 对 config 是**合并写**（保护本机 lookupKey 不被抹掉），别改回整份覆盖
 - **内容无变化就不提交**（stableStringify 键排序对比），否则每次打开页面都会多一个空 commit
 - 已知边界：①「清空词表进度」会被下次同步从远端合并回来（删除不传播，防误删）；②两台机器同一天各学 20 词，日志只记 20（按天取 max）
 - 备份（exportAll）包含 userBooks（自建词书定义），恢复时自动并入；导入有结构校验与数据范围确认

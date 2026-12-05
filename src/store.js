@@ -67,6 +67,10 @@ window.WL = window.WL || {};
   function setConfig(patch) {
     var c = getConfig();
     Object.assign(c, patch);
+    // 记录真实改动的时刻：跨设备同步时配置按 cfgStamp「谁新用谁」合并
+    // （lookupKey 是本机专属，不参与合并，改动它不刷新时间戳）
+    var real = Object.keys(patch).some(function (k) { return k !== 'lookupKey' && k !== 'cfgStamp'; });
+    if (real) c.cfgStamp = Date.now();
     cache.config = c;
     writeJSON(K.config, c);
     return c;
@@ -202,7 +206,16 @@ window.WL = window.WL || {};
 
   function importAll(data) {
     if (!data || !data.books) throw new Error('文件格式不对');
-    if (data.config) writeJSON(K.config, data.config);
+    if (data.config) {
+      // 合并而非整份覆盖：同步/备份载荷里不含 lookupKey（源头已剥），
+      // 直接 writeJSON 会把本机密钥从文件里抹掉
+      var cur = readJSON(K.config, {});
+      Object.keys(data.config).forEach(function (k) {
+        if (k === 'lookupKey') return;   // 双保险：哪怕文件里混进了密钥也不落盘
+        cur[k] = data.config[k];
+      });
+      writeJSON(K.config, cur);
+    }
     if (data.userBooks && Array.isArray(data.userBooks)) saveUserBooks(data.userBooks);
     if (Array.isArray(data.lookupWords)) writeJSON(K.lookup, data.lookupWords);
     if (Array.isArray(data.mineRemoved)) writeJSON(K.mineDel, data.mineRemoved);

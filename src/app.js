@@ -3240,7 +3240,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v61 · 查词功能可用');
+    var ver = el('div', 'small muted', 'v62 · 查词功能可用');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);

@@ -207,6 +207,31 @@ ok('同日日志按字段取较大值（不相加）', ml['2026-01-01'].nw === 2
 const md = m.mergeData({ books: { a: { w1: sa } }, log: {} }, { books: { b: { w9: sb } }, log: {} });
 ok('合并按词书取并集', Object.keys(md.books).length === 2 && Object.keys(md.books.a).length === 1 && Object.keys(md.books.b).length === 1);
 
+// 配置同步合并（2026-12-05 起）：按 cfgStamp 谁新用谁，密钥永不进合并结果
+const mdc1 = m.mergeData(
+  { books: {}, log: {}, config: { reviewLimit: 40, cfgStamp: 200, lookupKey: 'sk-local' } },
+  { books: {}, log: {}, config: { reviewLimit: 80, cfgStamp: 300 } }
+);
+ok('远端配置更新（cfgStamp 更大）→ 采用远端', mdc1.config && mdc1.config.reviewLimit === 80, JSON.stringify(mdc1.config));
+ok('合并结果永不带 lookupKey', mdc1.config && mdc1.config.lookupKey === undefined);
+const mdc2 = m.mergeData(
+  { books: {}, log: {}, config: { reviewLimit: 40, cfgStamp: 900 } },
+  { books: {}, log: {}, config: { reviewLimit: 80, cfgStamp: 300 } }
+);
+ok('本地配置更新 → 保留本地', mdc2.config && mdc2.config.reviewLimit === 40 && mdc2.config.cfgStamp === 900, JSON.stringify(mdc2.config));
+const mdc3 = m.mergeData(
+  { books: {}, log: {}, config: { reviewLimit: 40, cfgStamp: 100 } },
+  { books: {}, log: {} }
+);
+ok('远端是旧格式（无 config）→ 保留本地', mdc3.config && mdc3.config.reviewLimit === 40, JSON.stringify(mdc3.config));
+const mdc4 = m.mergeData({ books: {}, log: {} }, { books: {}, log: {} });
+ok('两边都没有 config → 结果不带 config 字段', mdc4.config === undefined);
+const mdc5 = m.mergeData(
+  { books: {}, log: {}, config: { reviewLimit: 40, cfgStamp: 500 } },
+  { books: {}, log: {}, config: { reviewLimit: 80, cfgStamp: 500 } }
+);
+ok('时间戳相同取远端（确定性结果，避免来回抖动）', mdc5.config && mdc5.config.reviewLimit === 80);
+
 console.log('\n[13] 新学模拟与预测整合');
 const fw = [gk.words[0], gk.words[1], gk.words[2]];
 const nowS = 100 * DAY;

@@ -65,8 +65,9 @@ window.WL = window.WL || {};
   // 同步数据体积估算（progress.json 写入前的字节数），用于上限预警
   function payloadSize() {
     try {
+      var ex = WL.store.exportAll();
       return JSON.stringify({
-        v: 1, updatedAt: 0, books: WL.store.exportAll().books, log: WL.store.getLog()
+        v: 2, updatedAt: 0, books: ex.books, log: ex.log, config: ex.config
       }).length;
     } catch (e) { return 0; }
   }
@@ -145,7 +146,17 @@ window.WL = window.WL || {};
     Object.keys(ids).forEach(function (id) {
       books[id] = mergeProgress(lb[id], rb[id]);
     });
-    return { books: books, log: mergeLog(local && local.log, remote && remote.log) };
+    var out = { books: books, log: mergeLog(local && local.log, remote && remote.log) };
+    // 配置（复习上限等）同样跨设备同步：按 cfgStamp 谁新用谁。
+    // 老文件没有 config 字段时保持本地不动；合并结果永不带 lookupKey。
+    var lc = (local && local.config) || null;
+    var rc = (remote && remote.config) || null;
+    if (lc || rc) {
+      var cfg = ((rc && (rc.cfgStamp || 0)) >= (lc.cfgStamp || 0)) ? rc : lc;
+      delete cfg.lookupKey;
+      out.config = cfg;
+    }
+    return out;
   }
 
   /* ---------- 网络 ---------- */
@@ -229,7 +240,7 @@ window.WL = window.WL || {};
       var local = WL.store.exportAll();
       var merged = mergeData(local, remote.data);
 
-      WL.store.importAll({ v: 1, books: merged.books, log: merged.log });
+      WL.store.importAll({ v: 2, books: merged.books, log: merged.log, config: merged.config });
 
       // 内容与远端一致就不再提交，避免每次打开页面都多一个空 commit
       if (remote.data && stableStringify(remote.data) === stableStringify(merged)) {
@@ -243,10 +254,11 @@ window.WL = window.WL || {};
       }
 
       var payload = JSON.stringify({
-        v: 1,
+        v: 2,
         updatedAt: Date.now(),
         books: merged.books,
-        log: merged.log
+        log: merged.log,
+        config: merged.config
       });
       try {
         await putRemote(payload, remote.sha);
@@ -255,10 +267,10 @@ window.WL = window.WL || {};
         if (/冲突/.test(e.message)) {
           var again = await fetchRemote();
           var merged2 = mergeData(WL.store.exportAll(), again.data);
-          WL.store.importAll({ v: 1, books: merged2.books, log: merged2.log });
+          WL.store.importAll({ v: 2, books: merged2.books, log: merged2.log, config: merged2.config });
           if (again.data && stableStringify(again.data) !== stableStringify(merged2)) {
             await putRemote(JSON.stringify({
-              v: 1, updatedAt: Date.now(), books: merged2.books, log: merged2.log
+              v: 2, updatedAt: Date.now(), books: merged2.books, log: merged2.log, config: merged2.config
             }), again.sha);
           }
         } else {
