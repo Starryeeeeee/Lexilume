@@ -11,7 +11,8 @@ window.WL = window.WL || {};
     session: 'wl.session.v1',      // 未完成会话的快照（断点续学）
     daily: 'wl.daily.v1',          // 已导入的时文词表文件名
     lookup: 'wl.lookup.v1',        // 查词收藏的词条（并入「我的积累」词书）
-    mineDel: 'wl.mineDel.v1'       // 「我的积累」里被删掉的词（内置词删了不能复活）
+    mineDel: 'wl.mineDel.v1',      // 「我的积累」里被删掉的词（内置词删了不能复活）
+    meta: 'wl.meta.v1'            // 本地改动时间戳（userBooksAt / lookupAt，跨设备合并用）
   };
 
   var DEFAULT_CONFIG = {
@@ -201,6 +202,7 @@ window.WL = window.WL || {};
     // 查词收藏与「我的积累」删除名单也要带走，否则恢复后收藏的词会消失
     out.lookupWords = getLookupWords();
     out.mineRemoved = getMineRemoved();
+    out.meta = readMeta();   // 改动时间戳随载荷走，跨设备合并词书/收藏用
     return out;
   }
 
@@ -216,9 +218,20 @@ window.WL = window.WL || {};
       });
       writeJSON(K.config, cur);
     }
-    if (data.userBooks && Array.isArray(data.userBooks)) saveUserBooks(data.userBooks);
+    if (data.userBooks && Array.isArray(data.userBooks)) writeUserBooks(data.userBooks);
     if (Array.isArray(data.lookupWords)) writeJSON(K.lookup, data.lookupWords);
     if (Array.isArray(data.mineRemoved)) writeJSON(K.mineDel, data.mineRemoved);
+    // 时间戳：同步载荷带 meta → 取两边较大值（不刷 now，避免把刚采纳的远端内容标成「本机最新」）；
+    // 备份恢复不带 meta → 内容刚被本地替换，刷成 now，让下次同步以本地为准
+    if (data.meta && (data.meta.userBooksAt || data.meta.lookupAt)) {
+      var m = readMeta();
+      m.userBooksAt = Math.max(m.userBooksAt || 0, data.meta.userBooksAt || 0);
+      m.lookupAt = Math.max(m.lookupAt || 0, data.meta.lookupAt || 0);
+      writeJSON(K.meta, m);
+    } else {
+      if (data.userBooks && Array.isArray(data.userBooks)) touchMeta('userBooks');
+      if (Array.isArray(data.lookupWords)) touchMeta('lookup');
+    }
     Object.keys(data.books).forEach(function (id) {
       writeJSON(K.progress + id, data.books[id]);
       cache[id] = null;
@@ -252,8 +265,24 @@ window.WL = window.WL || {};
     return readJSON(K.books, []);
   }
 
-  function saveUserBooks(list) {
+  function writeUserBooks(list) {
     writeJSON(K.books, list);
+  }
+
+  /* 本地改动时间戳：跨设备合并自建词书/查词收藏时「谁新用谁」的依据 */
+  function readMeta() {
+    return readJSON(K.meta, {});
+  }
+
+  function touchMeta(name) {
+    var m = readMeta();
+    m[name + 'At'] = Date.now();
+    writeJSON(K.meta, m);
+  }
+
+  function saveUserBooks(list) {
+    writeUserBooks(list);
+    touchMeta('userBooks');
   }
 
   function upsertUserBook(book) {
@@ -312,6 +341,7 @@ window.WL = window.WL || {};
     list = list.filter(function (x) { return (x.w || '').toLowerCase() !== key; });
     list.push(word);
     writeJSON(K.lookup, list);
+    touchMeta('lookup');
     return list;
   }
 
@@ -320,6 +350,7 @@ window.WL = window.WL || {};
     saveLookupWords(getLookupWords().filter(function (x) {
       return (x.w || '').toLowerCase() !== key;
     }));
+    touchMeta('lookup');
   }
 
   function saveLookupWords(list) {

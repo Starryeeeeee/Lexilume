@@ -446,5 +446,40 @@ ok('备份不含查词密钥', dump.config.lookupKey === undefined);
 ok('备份含收藏词条', Array.isArray(dump.lookupWords) && dump.lookupWords.length > 0);
 ok('备份含删除名单', Array.isArray(dump.mineRemoved) && dump.mineRemoved.indexOf('deleteme') >= 0);
 
+console.log('\n[14] 自建词书 / 收藏 / 删除名单同步');
+const s1 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ub', name: '本地' }], meta: { userBooksAt: 100, lookupAt: 50 } },
+  { userBooks: [{ id: 'ub', name: '远端' }], meta: { userBooksAt: 200, lookupAt: 50 } }
+);
+ok('词书：远端更新（meta 更大）→ 采用远端', s1.userBooks && s1.userBooks[0].name === '远端');
+ok('meta 取两边较大值单调前进', s1.meta && s1.meta.userBooksAt === 200 && s1.meta.lookupAt === 50);
+const s2 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ub', name: '本地' }], meta: { userBooksAt: 300 } },
+  { userBooks: [{ id: 'ub', name: '远端' }], meta: { userBooksAt: 200 } }
+);
+ok('词书：本地更新 → 保留本地', s2.userBooks && s2.userBooks[0].name === '本地');
+const s3 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ub', name: '本地' }], meta: { userBooksAt: 200 } },
+  { userBooks: [{ id: 'ub', name: '远端' }], meta: { userBooksAt: 200 } }
+);
+ok('词书：时间戳相同取远端（确定性，避免抖动）', s3.userBooks && s3.userBooks[0].name === '远端');
+const s4 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ub', name: '本地' }], meta: { userBooksAt: 100 } },
+  {}
+);
+ok('词书：远端老格式（无字段）→ 保留本地', s4.userBooks && s4.userBooks[0].name === '本地');
+const s5 = WL.sync.mergeData(
+  { lookupWords: [{ w: 'a' }], meta: { lookupAt: 10 } },
+  { lookupWords: [{ w: 'b' }], meta: { lookupAt: 20 } }
+);
+ok('收藏：按 meta.lookupAt 谁新用谁', s5.lookupWords && s5.lookupWords.length === 1 && s5.lookupWords[0].w === 'b');
+const s6 = WL.sync.mergeData(
+  { mineRemoved: ['x', 'y'] },
+  { mineRemoved: ['y', 'z'] }
+);
+ok('删除名单：并集去重', s6.mineRemoved.join(',') === 'x,y,z', JSON.stringify(s6.mineRemoved));
+const s7 = WL.sync.mergeData({}, {});
+ok('两边都没有这些内容 → 结果不带 meta', s7.meta === undefined);
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

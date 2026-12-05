@@ -67,7 +67,8 @@ window.WL = window.WL || {};
     try {
       var ex = WL.store.exportAll();
       return JSON.stringify({
-        v: 2, updatedAt: 0, books: ex.books, log: ex.log, config: ex.config
+        v: 3, updatedAt: 0, books: ex.books, log: ex.log,
+        config: ex.config, userBooks: ex.userBooks, lookupWords: ex.lookupWords
       }).length;
     } catch (e) { return 0; }
   }
@@ -156,6 +157,37 @@ window.WL = window.WL || {};
       delete cfg.lookupKey;
       out.config = cfg;
     }
+    // 自建词书 / 查词收藏：整列表按 meta 时间戳「谁更晚改过谁生效」（平手取远端，结果确定）
+    out.userBooks = pickNewer((local && local.meta), (remote && remote.meta), 'userBooksAt', local && local.userBooks, remote && remote.userBooks);
+    out.lookupWords = pickNewer((local && local.meta), (remote && remote.meta), 'lookupAt', local && local.lookupWords, remote && remote.lookupWords);
+    // 「我的积累」删除名单：并集（去重）——删除只累积，两边删过的词都不复活
+    out.mineRemoved = unionMine((local && local.mineRemoved) || [], (remote && remote.mineRemoved) || []);
+    // 时间戳取两边较大值单调前进，避免来回推送
+    var meta = { userBooksAt: 0, lookupAt: 0 };
+    [local && local.meta, remote && remote.meta].forEach(function (mm) {
+      if (mm) {
+        meta.userBooksAt = Math.max(meta.userBooksAt, mm.userBooksAt || 0);
+        meta.lookupAt = Math.max(meta.lookupAt, mm.lookupAt || 0);
+      }
+    });
+    if (meta.userBooksAt || meta.lookupAt) out.meta = meta;
+    return out;
+  }
+
+  // 整列表「谁新用谁」：按 meta[field] 时间戳比较；远端缺字段（老格式）时保留本地
+  function pickNewer(lm, rm, field, lv, rv) {
+    var ls = (lm && lm[field]) || 0;
+    var rs = (rm && rm[field]) || 0;
+    if (rs >= ls && rv != null) return rv;
+    if (ls > rs && lv != null) return lv;
+    return rv != null ? rv : lv;
+  }
+
+  function unionMine(a, b) {
+    var seen = {}, out = [];
+    a.concat(b).forEach(function (w) {
+      if (w && !seen[w]) { seen[w] = 1; out.push(w); }
+    });
     return out;
   }
 
@@ -240,7 +272,11 @@ window.WL = window.WL || {};
       var local = WL.store.exportAll();
       var merged = mergeData(local, remote.data);
 
-      WL.store.importAll({ v: 2, books: merged.books, log: merged.log, config: merged.config });
+      WL.store.importAll({
+        v: 3, books: merged.books, log: merged.log, config: merged.config,
+        userBooks: merged.userBooks, lookupWords: merged.lookupWords,
+        mineRemoved: merged.mineRemoved, meta: merged.meta
+      });
 
       // 内容与远端一致就不再提交，避免每次打开页面都多一个空 commit
       if (remote.data && stableStringify(remote.data) === stableStringify(merged)) {
@@ -254,11 +290,15 @@ window.WL = window.WL || {};
       }
 
       var payload = JSON.stringify({
-        v: 2,
+        v: 3,
         updatedAt: Date.now(),
         books: merged.books,
         log: merged.log,
-        config: merged.config
+        config: merged.config,
+        userBooks: merged.userBooks,
+        lookupWords: merged.lookupWords,
+        mineRemoved: merged.mineRemoved,
+        meta: merged.meta
       });
       try {
         await putRemote(payload, remote.sha);
@@ -267,10 +307,17 @@ window.WL = window.WL || {};
         if (/冲突/.test(e.message)) {
           var again = await fetchRemote();
           var merged2 = mergeData(WL.store.exportAll(), again.data);
-          WL.store.importAll({ v: 2, books: merged2.books, log: merged2.log, config: merged2.config });
+          WL.store.importAll({
+            v: 3, books: merged2.books, log: merged2.log, config: merged2.config,
+            userBooks: merged2.userBooks, lookupWords: merged2.lookupWords,
+            mineRemoved: merged2.mineRemoved, meta: merged2.meta
+          });
           if (again.data && stableStringify(again.data) !== stableStringify(merged2)) {
             await putRemote(JSON.stringify({
-              v: 2, updatedAt: Date.now(), books: merged2.books, log: merged2.log, config: merged2.config
+              v: 3, updatedAt: Date.now(),
+              books: merged2.books, log: merged2.log, config: merged2.config,
+              userBooks: merged2.userBooks, lookupWords: merged2.lookupWords,
+              mineRemoved: merged2.mineRemoved, meta: merged2.meta
             }), again.sha);
           }
         } else {
