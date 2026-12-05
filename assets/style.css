@@ -737,6 +737,11 @@ h2.section {
   background: #E4EAF4;
   box-shadow: var(--press-xs);
 }
+/* 首轮结构词卡：在容器内水平居中（用户/追问气泡保持对话式左右对齐） */
+.lk-msg.result {
+  margin-left: auto;
+  margin-right: auto;
+}
 .lk-who {
   font-size: 11px;
   letter-spacing: 0.1em;
