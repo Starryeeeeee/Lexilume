@@ -90,6 +90,20 @@
   --press: inset 6px 6px 12px var(--sh-dark), inset -6px -6px 12px var(--sh-light);
   --press-sm: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
   --press-xs: inset 2px 2px 5px var(--sh-dark), inset -2px -2px 5px var(--sh-light);
+
+  /* 图表/进度环语义色（JS 读取，深色模式覆盖） */
+  --ring-track: #DFE3EA;
+  --ring-ink: #2B2E33;
+  --ring-done: #2E7D6E;
+  --ring-go: #2F6BD4;
+  --chart-track: #EDEAE2;
+  --m-none: #D2CDBF;
+  --m-learning: #8FB3A4;
+  --m-familiar: #5C8A76;
+  --m-mastered: #2E5C4E;
+  --m-risk: #A4473C;
+  --m-cut: #AEB4BF;
+  --note-ink: #5E6470;
   --t: 220ms cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -901,3 +915,116 @@ html[lang="zh-CN"] .feedback {
   line-height: 1.85;
   letter-spacing: 0.02em;
 }
+
+
+/* ============================================================
+   深色模式（data-theme="dark"，手动开关，不随系统）
+   色板取自 dsh-claude-style 的 palette=claude + data-ds-dark-theme：
+     canvas #191919 / layer #212121 / #282828 / #323232
+     border rgba(255,255,255,.09/.18/.3) · ink #fdfdfd/#beb6b8/#9c9395
+     coral #d97757 / hover #eb9170 · shadow 0 4px 16px rgba(0,0,0,.3)
+   保留原版拟物的“双向浮雕”，只把亮暗侧反转适配深底。
+   ============================================================ */
+html[data-theme="dark"] {
+  --bg: #191919;
+  --bg-soft: #282828;
+  --sh-dark: #0d0d0d;          /* 浮雕暗侧：近黑 */
+  --sh-light: #333333;         /* 浮雕亮侧：浅灰，产生凸起 */
+  --ink: #f3f1ec;              /* 主字：暖白（非纯白，护眼） */
+  --ink-2: #beb6b8;            /* 与 Claude 深色 secondary 一致 */
+  --ink-3: #9c9395;            /* tertiary */
+  --accent: #d97757;           /* Claude 深色珊瑚不变 */
+  --accent-deep: #eb9170;      /* 深色 hover 更亮 */
+  --right: #45c98c;            /* 深色数据绿 */
+  --wrong: #ff7b78;            /* 深色数据红 */
+  --raise: 7px 7px 14px var(--sh-dark), -7px -7px 14px var(--sh-light);
+  --raise-sm: 5px 5px 10px var(--sh-dark), -5px -5px 10px var(--sh-light);
+  --raise-xs: 3px 3px 6px var(--sh-dark), -3px -3px 6px var(--sh-light);
+  --press: inset 6px 6px 12px var(--sh-dark), inset -6px -6px 12px var(--sh-light);
+  --press-sm: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+  --press-xs: inset 2px 2px 5px var(--sh-dark), inset -2px -2px 5px var(--sh-light);
+  --ring-track: #3a3a3a;
+  --ring-ink: #f3f1ec;
+  --ring-done: #45c98c;
+  --ring-go: #d97757;
+  --chart-track: #2b2b2b;
+  --m-none: #4a4a4a;
+  --m-learning: #5f9c86;
+  --m-familiar: #7fc0a4;
+  --m-mastered: #a8e0c6;
+  --m-risk: #ff8b84;
+  --m-cut: #6f6f6f;
+  --note-ink: #beb6b8;
+  color-scheme: dark;
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+/* 卡片在深底上略提一档，才浮得起来 */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .qcard,
+html[data-theme="dark"] .ov-cell,
+html[data-theme="dark"] .book,
+html[data-theme="dark"] .opt,
+html[data-theme="dark"] .btn { background: #212121; }
+/* 主按钮必须在通用 .btn 之后重申，否则被上面的 #212121 盖掉。
+   深色下珊瑚底 + 白字只有 3.12:1（正文不达标），改用近黑字 5.72:1，
+   同时保留 Claude 的原色珊瑚，不把按钮压成暗红。 */
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .btn.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1714;
+  text-shadow: none;
+}
+html[data-theme="dark"] .btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+html[data-theme="dark"] .btn.primary:active { background: #c46343; border-color: #c46343; }
+/* 深底上白色描边会形成毛边，品牌名两处都去掉 */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .lock-brand { text-shadow: none; }
+
+/* 登录门/顶栏/移动端标签栏：写死的浅色要覆盖 */
+html[data-theme="dark"] .lock-brand,
+html[data-theme="dark"] .qprompt,
+html[data-theme="dark"] .learn-word { color: var(--ink); }
+html[data-theme="dark"] .brand { text-shadow: none; }
+html[data-theme="dark"] .lk-msg.user { background: #48261b; }
+
+/* 对/错态：深色下换成深绿/深红底 + 亮字 */
+html[data-theme="dark"] .opt.right { background: #1d3a2b; color: #7ee0a8; }
+html[data-theme="dark"] .opt.right .key { color: #7ee0a8; }
+html[data-theme="dark"] .opt.right .opt-en,
+html[data-theme="dark"] .opt.right .opt-zh,
+html[data-theme="dark"] .feedback.right { color: #7ee0a8; }
+html[data-theme="dark"] .spellbox input.right { color: #7ee0a8; }
+html[data-theme="dark"] .opt.wrong { background: #3d2020; color: #ff9d9a; }
+html[data-theme="dark"] .opt.wrong .key { color: #ff9d9a; }
+html[data-theme="dark"] .feedback.wrong,
+html[data-theme="dark"] .spellbox input.wrong,
+html[data-theme="dark"] .spell-correct { color: #ff9d9a; }
+
+/* 按钮禁用 / 主按钮禁用 */
+html[data-theme="dark"] .btn.primary:disabled { background: #4a4a4a; color: #bdbdbd; }
+
+/* 热力图、分隔线、进度条、开关滑块 */
+html[data-theme="dark"] .heat i { background: #333; box-shadow: inset 1px 1px 2px #111; }
+html[data-theme="dark"] .wrongitem + .wrongitem { box-shadow: 0 -1px 0 rgba(255,255,255,.08); }
+html[data-theme="dark"] .sw.on { box-shadow: inset 2px 2px 5px rgba(0,0,0,.5); }
+html[data-theme="dark"] .sw.on::after { background: #f3f1ec; }
+html[data-theme="dark"] .sw::after { background: #beb6b8; }
+html[data-theme="dark"] .clay-hero img { filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+
+/* 警告条 */
+html[data-theme="dark"] .warnbar { background: #3d2020; border-color: #7a3b38; color: #ffb3ae; }
+html[data-theme="dark"] .warnbar code { background: rgba(255,179,174,.1); }
+
+/* 移动端底部标签栏 */
+html[data-theme="dark"] .tabs { background: #212121; box-shadow: 0 -6px 14px rgba(0,0,0,.4); }
+
+/* 原生表面：选区、滚动条、光标 */
+html[data-theme="dark"] ::selection { background: #48261b; color: #f3f1ec; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #4a4a4a; border-color: var(--bg); }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #5c5c5c; }
+html[data-theme="dark"] a { color: #8ab4f8; }
+
+/* 深色下输入框占位符 */
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: var(--ink-3); }

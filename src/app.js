@@ -1002,11 +1002,11 @@ window.WL = window.WL || {};
     var circ = (2 * Math.PI * 22).toFixed(1);
     var full = ringFrac >= 1;
     ring.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56">' +
-      '<circle cx="28" cy="28" r="22" fill="none" stroke="#DFE3EA" stroke-width="7"/>' +
-      '<circle cx="28" cy="28" r="22" fill="none" stroke="' + (full ? '#2E7D6E' : '#2F6BD4') + '" stroke-width="7" ' +
+      '<circle cx="28" cy="28" r="22" fill="none" stroke="var(--ring-track)" stroke-width="7"/>' +
+      '<circle cx="28" cy="28" r="22" fill="none" stroke="' + (full ? 'var(--ring-done)' : 'var(--ring-go)') + '" stroke-width="7" ' +
       'stroke-linecap="round" stroke-dasharray="' + (circ * ringFrac).toFixed(1) + ' ' + circ + '" ' +
       'transform="rotate(-90 28 28)"/>' +
-      '<text x="28" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#2B2E33">' +
+      '<text x="28" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ring-ink)">' +
       (full ? '✓' : Math.round(ringFrac * 100) + '%') + '</text></svg>';
     head.appendChild(ring);
     startCard.appendChild(head);
@@ -2800,15 +2800,15 @@ window.WL = window.WL || {};
     var c1 = el('div', 'card');
     c1.appendChild(el('h2', 'section', '掌握分布'));
     var segs = [
-      ['未学', newN, '#D2CDBF'],
-      ['学习中', buckets.learning, '#8FB3A4'],
-      ['熟悉', buckets.familiar, '#5C8A76'],
-      ['已掌握', buckets.mastered, '#2E5C4E'],
-      ['遗忘风险', buckets.risk, '#A4473C'],
-      ['已斩', cutN, '#AEB4BF']
+      ['未学', newN, 'var(--m-none)'],
+      ['学习中', buckets.learning, 'var(--m-learning)'],
+      ['熟悉', buckets.familiar, 'var(--m-familiar)'],
+      ['已掌握', buckets.mastered, 'var(--m-mastered)'],
+      ['遗忘风险', buckets.risk, 'var(--m-risk)'],
+      ['已斩', cutN, 'var(--m-cut)']
     ];
     var barWrap = el('div');
-    barWrap.style.cssText = 'display:flex;height:12px;border-radius:3px;overflow:hidden;background:#EDEAE2';
+    barWrap.style.cssText = 'display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--chart-track)';
     segs.forEach(function (sg) {
       if (!sg[1] || !total) return;
       var d = el('div');
@@ -3215,6 +3215,15 @@ window.WL = window.WL || {};
     row3.appendChild(sw2);
     pref.appendChild(row3);
     pref.appendChild(h('<div class="small muted" style="margin-top:14px">朗读使用系统语音合成，Edge 与 Chrome 自带，不需要下载音频。</div>'));
+
+    var row4 = el('div', 'spread');
+    row4.style.marginTop = '18px';
+    row4.appendChild(el('span', null, '深色模式'));
+    var sw3 = el('div', 'sw' + (document.documentElement.getAttribute('data-theme') === 'dark' ? ' on' : ''));
+    sw3.onclick = function () { toggleTheme(); };
+    row4.appendChild(sw3);
+    pref.appendChild(row4);
+
     grid.appendChild(pref);
 
     var ck = el('div', 'card');
@@ -3240,7 +3249,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v70 · 拟物 + Claude 字体');
+    var ver = el('div', 'small muted', 'v71 · 深色模式');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);
@@ -3330,7 +3339,7 @@ window.WL = window.WL || {};
     var c5 = el('div', 'card');
     c5.appendChild(el('h2', 'section', '关于'));
     c5.appendChild(h(
-      '<div class="small" style="color:#5E6470;line-height:1.9">' +
+      '<div class="small" style="color:var(--note-ink);line-height:1.9">' +
       '调度模型：每个词维护难度 D 与稳定度 S，保留率 R = 1/(1+t/9S)，按 90% 保留率反解下次复习时间。<br>' +
       '答错时稳定度缩水但不清零，避免难词被永久打回原点。<br>' +
       '流程：复习到期词 → 新学（看一张卡立刻测一个）→ 拼写环节（复习与新学的词都会进入，可跳过）。<br>' +
@@ -3395,7 +3404,24 @@ window.WL = window.WL || {};
     });
   }
 
+  // 深色模式：本地偏好，wl.theme.v1 单独存，不进 config/同步/备份
+  function applyTheme() {
+    var t = 'light';
+    try { t = localStorage.getItem('wl.theme.v1') || 'light'; } catch (e) {}
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('wl.theme.v1', next); } catch (e) {}
+    applyTheme();
+    toast(next === 'dark' ? '已切换到深色' : '已切换到浅色');
+    render();
+  }
+
   function boot() {
+    applyTheme();
     var cfg = WL.store.getConfig();
     mergeUserBooks();
     mergeLookupIntoMine();
