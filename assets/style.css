@@ -206,7 +206,7 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
   gap: 16px;
 }
 /* 标签与主题开关作为右侧整体，避免被 space-between 摊开 */
-.topbar-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.topbar-right { display: flex; align-items: center; gap: 14px; flex: none; }
 .topbar-theme { display: flex; align-items: center; flex: none; }
 .brand {
   font-size: 24px;
