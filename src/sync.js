@@ -35,6 +35,7 @@ window.WL = window.WL || {};
     var c = load();
     Object.keys(patch).forEach(function (k) { c[k] = patch[k]; });
     c.lastError = '';
+    c.clockWarn = '';
     save();
     return c;
   }
@@ -58,6 +59,7 @@ window.WL = window.WL || {};
       lastError: c.lastError || '',
       verified: !!c.verified,
       pending: !!timer,
+      clockWarn: c.clockWarn || '',
       result: lastResult
     };
   }
@@ -258,6 +260,34 @@ window.WL = window.WL || {};
     return res.json();
   }
 
+  /* ---------- 时钟偏差提示 ---------- */
+
+  // 远端文件的 updatedAt 是「写出这份数据的机器的时间」。
+  // 本机现在与它相差过大，说明至少有一台机器的时钟不准。
+  // 阈值取 6 小时：正常时区/夏令时差异不会超过这个数，手动调错时间才会。
+  var CLOCK_SKEW_MS = 6 * 60 * 60 * 1000;
+
+  function clockSkewMsg(remoteData) {
+    if (!remoteData || !remoteData.updatedAt) return '';
+    var diff = Date.now() - remoteData.updatedAt;
+    if (Math.abs(diff) < CLOCK_SKEW_MS) return '';
+    var h = Math.round(Math.abs(diff) / 3600000);
+    return diff > 0
+      ? '本机时间比同步记录晚约 ' + h + ' 小时，建议校准系统时间'
+      : '本机时间比同步记录早约 ' + h + ' 小时，建议校准系统时间';
+  }
+
+  // 同步成功的统一收尾：刷新状态并检查时钟
+  function markSyncOk(remoteData) {
+    var c = load();
+    c.lastSync = Date.now();
+    c.lastError = '';
+    c.verified = true;
+    c.clockWarn = clockSkewMsg(remoteData);
+    save();
+    return c;
+  }
+
   /* ---------- 对外 ---------- */
 
   async function run(silent) {
@@ -280,11 +310,9 @@ window.WL = window.WL || {};
 
       // 内容与远端一致就不再提交，避免每次打开页面都多一个空 commit
       if (remote.data && stableStringify(remote.data) === stableStringify(merged)) {
-        var cSame = load();
-        cSame.lastSync = Date.now();
-        cSame.lastError = '';
-        cSame.verified = true;
-        save();
+        // 内容没变化恰恰是时钟不准的常见表现：远端文件一直停在旧的 updatedAt 上，
+        // 所以这条路径也要检查，不能只在真正提交后才检查。
+        markSyncOk(remote.data);
         lastResult = { ok: true, msg: '已同步（内容无变化）' };
         return lastResult;
       }
@@ -325,11 +353,7 @@ window.WL = window.WL || {};
         }
       }
 
-      var c = load();
-      c.lastSync = Date.now();
-      c.lastError = '';
-      c.verified = true;
-      save();
+      markSyncOk(remote.data);
       lastResult = { ok: true, msg: '已同步' };
       return lastResult;
     } catch (e) {

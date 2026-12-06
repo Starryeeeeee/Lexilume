@@ -616,5 +616,37 @@ ok('回顾进出不动队列索引', s17.i === beforeI);
 ok('回顾进出不改队列内容', JSON.stringify(s17.items) === beforeItems);
 ok('回顾不产生 prevCard 残留', s17.prevCard === null);
 
+console.log('\n[18] 时钟偏差提示：只提醒，不改合并结果');
+
+// 复刻 sync.js 里的判定
+const CLOCK_SKEW_MS = 6 * 60 * 60 * 1000;
+function skewMsg(remoteData, nowMs) {
+  if (!remoteData || !remoteData.updatedAt) return '';
+  var diff = nowMs - remoteData.updatedAt;
+  if (Math.abs(diff) < CLOCK_SKEW_MS) return '';
+  var h = Math.round(Math.abs(diff) / 3600000);
+  return diff > 0 ? '本机晚 ' + h + 'h' : '本机早 ' + h + 'h';
+}
+const T = 1796523168000;   // 任意基准时刻
+
+ok('时差 5 分钟 → 不提示', skewMsg({ updatedAt: T - 5 * 60000 }, T) === '');
+ok('时差 1 小时 → 不提示', skewMsg({ updatedAt: T - 3600000 }, T) === '');
+ok('时差 5 小时 → 不提示（阈值内）', skewMsg({ updatedAt: T - 5 * 3600000 }, T) === '');
+ok('时差 7 小时 → 提示', skewMsg({ updatedAt: T - 7 * 3600000 }, T) !== '');
+ok('本机快 1 天 → 提示偏快', skewMsg({ updatedAt: T - 24 * 3600000 }, T).indexOf('晚') >= 0);
+ok('本机慢 1 天 → 提示偏慢', skewMsg({ updatedAt: T + 24 * 3600000 }, T).indexOf('早') >= 0);
+ok('远端没有 updatedAt → 不提示', skewMsg({}, T) === '');
+ok('远端为 null → 不提示', skewMsg(null, T) === '');
+
+// 关键：提示不能影响合并结果本身
+const skewA = { books: { gk: { w1: { ch: { r: { last: T - 365 * 86400000 } } } } }, log: {} };
+const skewB = { books: { gk: { w1: { ch: { r: { last: T + 365 * 86400000 } } } } }, log: {} };
+const m1 = WL.sync.mergeData(skewB, skewA);
+const m2 = WL.sync.mergeData(skewA, skewB);
+ok('时钟偏差下合并仍然确定（顺序无关）',
+  JSON.stringify(m1.books) === JSON.stringify(m2.books));
+ok('时钟偏差下取较晚的那份（快机器赢）',
+  m1.books.gk.w1.ch.r.last === T + 365 * 86400000);
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.8.0';
+  var APP_VERSION = 'v1.8.1';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -3311,6 +3311,14 @@ window.WL = window.WL || {};
     }
     srow.appendChild(sv);
     card.appendChild(srow);
+
+    // 时钟偏差提示：不阻断同步，只是提醒本机时间可能不准
+    if (sy.clockWarn) {
+      var cw = el('div', 'small');
+      cw.style.cssText = 'color:var(--wrong);line-height:1.7;padding:0 0 14px';
+      cw.textContent = sy.clockWarn;
+      card.appendChild(cw);
+    }
 
     var sizeRow = el('div', 'spread');
     sizeRow.style.padding = '0 0 14px';
