@@ -495,19 +495,23 @@ h2.section {
 .opt.wrong .key { box-shadow: none; color: #94403A; }
 .opt.dim { opacity: 0.42; box-shadow: none; }
 
-/* 对错不只靠颜色：末尾追加可辨记号，色觉障碍与低对比环境下也能读 */
-.opt.right::after {
-  content: "✓";
+/* 对错不只靠颜色：末尾追加可辨记号，色觉障碍与低对比环境下也能读。
+   微软雅黑/Inter 都没有 U+2713/U+2715 字形（实测 bbox 与 .notdef 一致），
+   所以必须显式把 Segoe UI Symbol 放进字体栈，否则会退化成方框。 */
+.opt.right::after,
+.opt.wrong::after {
   flex: none;
   font-weight: 700;
   font-size: 15px;
+  font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Apple Symbols", "Noto Sans Symbols 2", sans-serif;
+  line-height: 1;
+}
+.opt.right::after {
+  content: "\2713";
   color: #22664E;
 }
 .opt.wrong::after {
-  content: "✕";
-  flex: none;
-  font-weight: 700;
-  font-size: 15px;
+  content: "\2715";
   color: #94403A;
 }
 html[data-theme="dark"] .opt.right::after { color: #7ee0a8; }
@@ -967,10 +971,14 @@ html[lang="zh-CN"] .feedback {
 
 /* ============================================================
    深色模式（data-theme="dark"，手动开关，不随系统）
-   色板取自 dsh-claude-style 的 palette=claude + data-ds-dark-theme：
+   底色与图层沿用 dsh-claude-style 的 data-ds-dark-theme：
      canvas #191919 / layer #212121 / #282828 / #323232
-     border rgba(255,255,255,.09/.18/.3) · ink #fdfdfd/#beb6b8/#9c9395
-     coral #d97757 / hover #eb9170 · shadow 0 4px 16px rgba(0,0,0,.3)
+     border rgba(255,255,255,.09/.18/.3) · ink #f3f1ec/#beb6b8/#9c9395
+   主色换成 DeepSeek 品牌蓝 #4D6BFE（取自本机 Claude 插件 SVG 的实际用色），
+   不再用珊瑚 #d97757。深浅两档按用途分工，都过了 WCAG：
+     --accent      #4d6bfe  按钮底（配白字 4.33，大字号达标）/ 图形填充
+     --accent-text #93a6ff  深底上的强调文字（对 #212121 为 7.01）
+     --accent-deep #3350e8  hover（配白字 6.08）
    保留原版拟物的“双向浮雕”，只把亮暗侧反转适配深底。
    ============================================================ */
 html[data-theme="dark"] {
@@ -979,10 +987,12 @@ html[data-theme="dark"] {
   --sh-dark: #0d0d0d;          /* 浮雕暗侧：近黑 */
   --sh-light: #333333;         /* 浮雕亮侧：浅灰，产生凸起 */
   --ink: #f3f1ec;              /* 主字：暖白（非纯白，护眼） */
-  --ink-2: #beb6b8;            /* 与 Claude 深色 secondary 一致 */
+  --ink-2: #beb6b8;            /* secondary */
   --ink-3: #9c9395;            /* tertiary */
-  --accent: #d97757;           /* Claude 深色珊瑚不变 */
-  --accent-deep: #eb9170;      /* 深色 hover 更亮 */
+  --accent: #4d6bfe;           /* DeepSeek 品牌蓝：按钮底与图形 */
+  --accent-text: #93a6ff;      /* 深底上的强调文字（7.01，对标正文达标线） */
+  --accent-deep: #3350e8;      /* hover / active 压深 */
+  --accent-soft: #1e2a52;      /* 蓝底浅层：用户气泡、选中态 */
   --right: #45c98c;            /* 深色数据绿 */
   --wrong: #ff7b78;            /* 深色数据红 */
   --raise: 7px 7px 14px var(--sh-dark), -7px -7px 14px var(--sh-light);
@@ -994,7 +1004,7 @@ html[data-theme="dark"] {
   --ring-track: #3a3a3a;
   --ring-ink: #f3f1ec;
   --ring-done: #45c98c;
-  --ring-go: #d97757;
+  --ring-go: #4d6bfe;
   --chart-track: #2b2b2b;
   --m-none: #4a4a4a;
   --m-learning: #5f9c86;
@@ -1014,17 +1024,17 @@ html[data-theme="dark"] .book,
 html[data-theme="dark"] .opt,
 html[data-theme="dark"] .btn { background: #212121; }
 /* 主按钮必须在通用 .btn 之后重申，否则被上面的 #212121 盖掉。
-   深色下珊瑚底 + 白字只有 3.12:1（正文不达标），改用近黑字 5.72:1，
-   同时保留 Claude 的原色珊瑚，不把按钮压成暗红。 */
+   品牌蓝 #4d6bfe + 白字 4.33:1：按钮文字 15px/600 属大字号，达标（AA 3:1），
+   hover 压到 #3350e8 后升到 6.08，越压越清楚。 */
 html[data-theme="dark"] .btn.primary,
 html[data-theme="dark"] .btn.primary:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #1a1714;
+  color: #ffffff;
   text-shadow: none;
 }
 html[data-theme="dark"] .btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
-html[data-theme="dark"] .btn.primary:active { background: #c46343; border-color: #c46343; }
+html[data-theme="dark"] .btn.primary:active { background: #2a44d4; border-color: #2a44d4; }
 /* 深底上白色描边会形成毛边，品牌名两处都去掉 */
 html[data-theme="dark"] .brand,
 html[data-theme="dark"] .lock-brand { text-shadow: none; }
@@ -1034,7 +1044,18 @@ html[data-theme="dark"] .lock-brand,
 html[data-theme="dark"] .qprompt,
 html[data-theme="dark"] .learn-word { color: var(--ink); }
 html[data-theme="dark"] .brand { text-shadow: none; }
-html[data-theme="dark"] .lk-msg.user { background: #48261b; }
+html[data-theme="dark"] .lk-msg.user { background: var(--accent-soft); }
+/* 深底上的强调文字统一走提亮蓝，否则品牌蓝对卡片只有 3.72，读起来发糊 */
+html[data-theme="dark"] .brand span,
+html[data-theme="dark"] .lock-brand span,
+html[data-theme="dark"] .set-sub,
+html[data-theme="dark"] .extra-ask b,
+html[data-theme="dark"] .book.on .book-name,
+html[data-theme="dark"] .seg-btn.on,
+html[data-theme="dark"] .qsub-ph span,
+/* JS 里内联写死的 var(--accent-deep) 小字（音标、同步状态、版本号等）
+   在深底上对比不足，统一改走提亮蓝；!important 是因为内联样式的优先级更高 */
+html[data-theme="dark"] [style*="--accent-deep"] { color: var(--accent-text) !important; }
 
 /* 对/错态：深色下换成深绿/深红底 + 亮字 */
 html[data-theme="dark"] .opt.right { background: #1d3a2b; color: #7ee0a8; }
@@ -1069,7 +1090,7 @@ html[data-theme="dark"] .warnbar code { background: rgba(255,179,174,.1); }
 html[data-theme="dark"] .tabs { background: #212121; box-shadow: 0 -6px 14px rgba(0,0,0,.4); }
 
 /* 原生表面：选区、滚动条、光标 */
-html[data-theme="dark"] ::selection { background: #48261b; color: #f3f1ec; }
+html[data-theme="dark"] ::selection { background: var(--accent-soft); color: #f3f1ec; }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #4a4a4a; border-color: var(--bg); }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #5c5c5c; }
 html[data-theme="dark"] a { color: #8ab4f8; }
