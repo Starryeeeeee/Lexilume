@@ -110,6 +110,38 @@
 
 * { box-sizing: border-box; }
 
+/* ---------- 滚动条 ----------
+   scrollbar-gutter: stable 是关键：始终为滚动条预留位置，
+   内容从「不满一屏」变成「需要滚动」时页面不会左右位移。
+   这是页面「跳动/突变」的真正来源，不只是外观问题。 */
+html {
+  scrollbar-gutter: stable;
+}
+/* 自定义滚动条：细、圆、无轨道背景，与整体气质一致 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 118, 134, 0.35);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 118, 134, 0.6);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox 走标准属性 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(110, 118, 134, 0.35) transparent;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -1151,35 +1183,42 @@ textarea:focus-visible {
 .lk-card {
   display: flex;
   flex-direction: column;
-  height: min(68vh, 640px);
-  min-height: 380px;
+  /* 用 dvh 而不是 vh：移动端地址栏收放时不会把卡片顶出视野 */
+  height: min(72dvh, 680px);
+  min-height: 420px;
+  /* 卡片自身留白加大，内容不贴边 */
+  padding: 26px 28px 22px;
 }
 .lk-chat {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: 14px 0 0;
-  padding-right: 6px;   /* 给滚动条留位，避免内容贴边 */
+  /* 上下各留一点呼吸，首条气泡不顶到标题、末条不压到分隔线 */
+  margin: 18px 0 0;
+  padding: 4px 8px 4px 2px;
+  /* 滚动条已经全局做过样式，这里不再额外让位 */
+  scrollbar-gutter: stable;
 }
 .lk-foot {
   flex: none;
-  padding-top: 16px;
-  margin-top: 14px;
+  padding-top: 18px;
+  margin-top: 18px;
   border-top: 1px solid rgba(0, 0, 0, 0.07);
 }
 html[data-theme="dark"] .lk-foot { border-top-color: rgba(255, 255, 255, 0.09); }
 
 /* 气泡基类：宽度跟随内容，但有下限，避免「你」「正在思考…」窄成一条 */
 .lk-msg {
-  padding: 14px 16px;
+  padding: 16px 18px;
   border-radius: 14px;
   background: var(--bg-soft);
   box-shadow: var(--raise-xs);
   width: fit-content;
   min-width: 88px;
   max-width: 88%;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
+.lk-msg:last-child { margin-bottom: 4px; }
 .lk-msg.user {
   margin-left: auto;
   background: #E4EAF4;
@@ -1432,8 +1471,8 @@ html[data-theme="dark"] .tabs { background: #212121; box-shadow: 0 -6px 14px rgb
 
 /* 原生表面：选区、滚动条、光标 */
 html[data-theme="dark"] ::selection { background: var(--accent-soft); color: #f3f1ec; }
-html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #4a4a4a; border-color: var(--bg); }
-html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #5c5c5c; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #4a4a4a; border: 3px solid transparent; background-clip: content-box; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #5c5c5c; background-clip: content-box; }
 html[data-theme="dark"] a { color: #8ab4f8; }
 
 /* 深色下输入框占位符 */
