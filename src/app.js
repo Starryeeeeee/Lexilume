@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.8.3';
+  var APP_VERSION = 'v1.8.4';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2274,6 +2274,9 @@ window.WL = window.WL || {};
     // 之前删过这个词的话，重新收藏要把它从删除名单里放出来
     WL.store.removeMineRemoved(word);
     mergeLookupIntoMine();
+    // 收藏也要触发一次推送：否则要等页面切走/下次开机才会上传，
+    // 期间另一台设备收藏别的词就会把这条覆盖掉（lookupWords 是整表「谁新用谁」）
+    if (WL.sync) WL.sync.markDirty();
     S.lookup.collect = null;
     toast('已收藏到「我的积累」');
   }
@@ -2452,6 +2455,7 @@ window.WL = window.WL || {};
           WL.store.removeLookupWord(w.w);
           WL.store.addMineRemoved(w.w);
           mergeLookupIntoMine();
+          if (WL.sync) WL.sync.markDirty();
           toast('已删除「' + w.w + '」');
           render();
         };

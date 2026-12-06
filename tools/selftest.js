@@ -682,6 +682,12 @@ W19.lookup.merge();
 ok('重复合并不重复添加', W19.books[0].words.length === before19);
 
 // 6) 查词历史不进同步载荷（隐私/体积）
+// 收藏路径必须触发推送，否则另一台设备同窗口收藏会互相覆盖
+const collectSrc = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
+const collectBody = collectSrc.slice(collectSrc.indexOf('function collectLookup'));
+const collectFnBody = collectBody.slice(0, collectBody.indexOf('\n  }'));
+ok('收藏后触发同步推送', collectFnBody.indexOf('markDirty') >= 0);
+
 ok('查词历史不在同步载荷里', dump19.lookupHist === undefined);
 ok('lastImport 不在同步载荷里', dump19.lastImport === undefined);
 
