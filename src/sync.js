@@ -155,9 +155,12 @@ window.WL = window.WL || {};
     var lc = (local && local.config) || null;
     var rc = (remote && remote.config) || null;
     if (lc || rc) {
-      var cfg = ((rc && (rc.cfgStamp || 0)) >= (lc.cfgStamp || 0)) ? rc : lc;
-      delete cfg.lookupKey;
-      out.config = cfg;
+      var cfg = ((rc && (rc.cfgStamp || 0)) >= (lc && lc.cfgStamp || 0)) ? rc : lc;
+      // 只在真的拿到对象时再删，否则 lc 为空会抛「Cannot convert undefined to object」
+      if (cfg) {
+        delete cfg.lookupKey;
+        out.config = cfg;
+      }
     }
     // 自建词书 / 查词收藏：整列表按 meta 时间戳「谁更晚改过谁生效」（平手取远端，结果确定）
     out.userBooks = pickNewer((local && local.meta), (remote && remote.meta), 'userBooksAt', local && local.userBooks, remote && remote.userBooks);
@@ -366,6 +369,11 @@ window.WL = window.WL || {};
       return lastResult;
     } finally {
       busy = false;
+      // 同步是双向的：拉下来的收藏词条与删除名单要立刻反映到「我的积累」，
+      // 不能等下次刷新。挂在 finally 里，所有调用路径（开机/定时/手动）都覆盖到。
+      if (lastResult && lastResult.ok && WL.app && WL.app.afterSync) {
+        try { WL.app.afterSync(); } catch (e2) { /* 合并失败不影响同步结果 */ }
+      }
       if (!silent && WL.app && WL.app.render) WL.app.render();
     }
   }

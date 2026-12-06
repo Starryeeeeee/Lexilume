@@ -249,6 +249,11 @@ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 8
 ### 我的积累
 
 - 收藏写入 `wl.lookup.v1`（`store.saveLookupWord`），启动时 `mergeLookupIntoMine()` 把词并进内置书 `mine`，按小写去重。
+- **同步成功后也会再合并一次**（2026-12-06 补）：`sync.run()` 的 finally 里调 `WL.app.afterSync()`。
+  不补这一步的话，另一台设备刚收藏的词在本机要等下次刷新才出现。
+  注意 `mine` 是**内置词书**（`isUserBook('mine')` 为 false），词条定义不随同步走，
+  真正同步的是 `lookupWords` 记录，靠合并重现词条——所以别把 `mine.words` 当成持久数据。
+- 往「我的积累」手动导入词会转成收藏条目（写 `wl.lookup.v1`），否则刷新就没了、也不跨设备。
 - 这本书里斩词走 `cutMineWord()`：从 `mine.words` 移除 → 删进度 → 移出收藏 → **写进 `wl.mineDel.v1` 删除名单**。少最后一步，刷新后 `books.js` 会把它重建回来（踩过）。
 - 重新收藏同一个词时会 `removeMineRemoved()` 把它放出来。
 - 其他书的斩仍然走 `markCut()`（打标记、不删词条），两条分支不要混。

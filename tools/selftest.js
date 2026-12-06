@@ -648,5 +648,42 @@ ok('时钟偏差下合并仍然确定（顺序无关）',
 ok('时钟偏差下取较晚的那份（快机器赢）',
   m1.books.gk.w1.ch.r.last === T + 365 * 86400000);
 
+console.log('\n[19] 查词收藏的同步链路完整');
+
+const W19 = W4;
+ok('afterSync 钩子已导出', typeof W19.app.afterSync === 'function');
+
+// 1) 收藏词条必须出现在同步载荷里
+W19.store.saveLookupWord({ id: 'lk-x', w: 'persevere', tr: '坚持' });
+const dump19 = W19.store.exportAll();
+ok('exportAll 带 lookupWords', Array.isArray(dump19.lookupWords));
+ok('新收藏的词在载荷里', dump19.lookupWords.some(function (x) { return x.w === 'persevere'; }));
+
+// 2) 经过 mergeData 后仍然存在（不会被同步丢掉）
+const m19 = W19.sync.mergeData(dump19, { books: {}, log: {} });
+ok('同步合并后收藏仍在', Array.isArray(m19.lookupWords) &&
+  m19.lookupWords.some(function (x) { return x.w === 'persevere'; }));
+
+// 3) 对方设备收到后，afterSync 能并进「我的积累」
+//    注意：mergeLookupIntoMine 走 getBook()，它带缓存；测试要复用同一个 book 对象，
+//    直接替换 WL.books 会让缓存继续指向旧对象，测出来是假失败。
+const mineRef = W19.books[0];
+ok('我的积累词书是同一个对象', mineRef && mineRef.id === 'mine');
+W19.lookup.merge();
+ok('收藏已并入我的积累', W19.books[0].words.some(function (w) { return w.w === 'persevere'; }));
+
+// 4) mine 是内置词书，不该被当成 userBook
+ok('mine 不是 userBook（所以词条定义不随同步走）', W19.store.isUserBook('mine') === false);
+ok('但收藏记录会走同步', Array.isArray(W19.store.getLookupWords()));
+
+// 5) 重复合并幂等
+const before19 = W19.books[0].words.length;
+W19.lookup.merge();
+ok('重复合并不重复添加', W19.books[0].words.length === before19);
+
+// 6) 查词历史不进同步载荷（隐私/体积）
+ok('查词历史不在同步载荷里', dump19.lookupHist === undefined);
+ok('lastImport 不在同步载荷里', dump19.lastImport === undefined);
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

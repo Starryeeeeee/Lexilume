@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.8.2';
+  var APP_VERSION = 'v1.8.3';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2650,14 +2650,28 @@ window.WL = window.WL || {};
         kept.forEach(function (r, i) { r.id = prefix + i; target.words.push(r); });
         target.byId = null;
         bookCache[target.id] = null;
-        if (WL.store.isUserBook(target.id)) WL.store.upsertUserBook(target);
+        if (WL.store.isUserBook(target.id)) {
+          WL.store.upsertUserBook(target);
+        } else if (target.id === 'mine') {
+          // 「我的积累」是内置词书，改写不会落盘，刷新就没了。
+          // 把它当收藏处理：写进 wl.lookup.v1，这样既持久也能跨设备同步。
+          kept.forEach(function (r) {
+            WL.store.saveLookupWord({
+              id: 'lk-' + r.id, w: r.w, ph: r.ph, pos: r.pos,
+              tr: r.tr, ex: r.ex, exCn: r.exCn
+            });
+            WL.store.removeMineRemoved(r.w);
+          });
+          mergeLookupIntoMine();
+        }
         // 追加式导入，撤销 = 只移除这批词 id
         WL.store.saveLastImport({
           bookId: target.id, bookName: target.name, mode: 'append',
           count: kept.length, ids: kept.map(function (r) { return r.id; }), at: Date.now()
         });
         toast('已追加 ' + kept.length + ' 词到「' + target.name + '」' + dupNote +
-          (WL.store.isUserBook(target.id) ? '' : '（内置词书的追加内容刷新后不保留，长期使用建议新建词表）'));
+          (WL.store.isUserBook(target.id) || target.id === 'mine'
+            ? '' : '（内置词书的追加内容刷新后不保留，长期使用建议新建词表）'));
       }
       ta.value = '';
       render();
@@ -3814,6 +3828,7 @@ window.WL = window.WL || {};
         render();
         return;
       }
+      // 收藏合并已由 sync.run 在 finally 里统一触发（WL.app.afterSync）
       render();
     });
   }
@@ -3833,7 +3848,13 @@ window.WL = window.WL || {};
     }
   });
 
-  WL.app = { boot: boot, startSession: startSession, render: render, state: S };
+  // 同步成功后要做的本地整理：把拉下来的收藏并进「我的积累」
+  function afterSync() {
+    mergeLookupIntoMine();
+    bookCache = {};
+  }
+
+  WL.app = { boot: boot, startSession: startSession, render: render, state: S, afterSync: afterSync };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
