@@ -150,15 +150,20 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* 显式声明：flex 跨轴默认虽然也是 stretch，但一旦子项带 auto margin
+     就会退化成「按内容收缩」。写明后行为可预期，不再依赖默认值。 */
+  align-items: stretch;
 }
-/* 主内容吃掉剩余高度，页脚才会被推到最下面 */
+/* 主内容吃掉剩余高度，页脚才会被推到最下面。
+   注意：这里只改纵向 flex，不要再横向约束宽度——宽度交给各视图自己声明。 */
 .app > .stack,
-.app > .app-body { flex: 1 0 auto; }
+.app > .app-body { flex: 1 0 auto; min-width: 0; }
 
-/* 学习流程页（答题 / 词卡 / 拼写 / 锁屏 / 结算）：居中窄栏，专注不散焦 */
-/* width:100% 不能省：.app 现在是 flex 容器，跨轴上的 margin:auto
-   会让子项「收缩并居中」而不是撑满，导致窄栏页面被压成内容宽度 */
-.narrow { width: 100%; max-width: 760px; margin: 0 auto; }
+/* 学习流程页（答题 / 词卡 / 拼写 / 锁屏 / 结算）：居中窄栏，专注不散焦。
+   两侧 margin:auto 负责居中，width 交给父级 stretch；
+   但 flex 子项在跨轴上遇到 auto margin 会收缩，所以这里显式给 width，
+   并用 flex-basis:auto + box-sizing 兜住。 */
+.narrow { width: 100%; max-width: 760px; margin: 0 auto; flex: none; }
 
 /* ---------- 顶栏 ---------- */
 .topbar {
@@ -168,8 +173,9 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
   margin-bottom: 30px;
   gap: 16px;
 }
-/* 主题开关紧跟标签右侧，与标签整体靠右 */
-.topbar-theme { display: flex; align-items: center; margin-left: 2px; flex: none; }
+/* 标签与主题开关作为右侧整体，避免被 space-between 摊开 */
+.topbar-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.topbar-theme { display: flex; align-items: center; flex: none; }
 .brand {
   font-size: 24px;
   font-weight: 600;

@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.9.3';
+  var APP_VERSION = 'v1.9.4';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -1037,12 +1037,15 @@ window.WL = window.WL || {};
       };
       tabs.appendChild(b);
     });
-    bar.appendChild(tabs);
 
-    // 主题开关跟在标签后面，不单独占一行
+    // 主题开关与标签同属右侧一组：
+    // topbar 是 space-between，若各自作为独立子项会被摊成三等分（标签居中、开关贴边）
+    var right = el('div', 'topbar-right');
+    right.appendChild(tabs);
     var themeBox = el('div', 'topbar-theme');
     themeBox.appendChild(themeSwitch());
-    bar.appendChild(themeBox);
+    right.appendChild(themeBox);
+    bar.appendChild(right);
 
     return bar;
   }
