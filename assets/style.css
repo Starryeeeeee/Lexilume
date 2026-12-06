@@ -660,6 +660,24 @@ textarea:focus-visible {
   width: 100%;
 }
 .field input:focus, .field textarea:focus { box-shadow: var(--press-xs); }
+
+/* 查词输入行：与设置页输入框同一套新拟态内凹，只是比表单略窄一些
+   （它和「讲解」按钮并排，不能像 .field 那样占满整行） */
+.lk-input-row { margin-top: 14px; flex-wrap: nowrap; gap: 10px; }
+.lk-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  box-shadow: var(--press-sm);
+  transition: box-shadow var(--t);
+}
+.lk-input:focus { box-shadow: var(--press-xs); }
+.lk-input::placeholder { color: var(--ink-3); }
+/* 并排时按钮按输入框高度对齐，不被 btn 的内边距拽高 */
+.lk-input-row .btn { height: 48px; padding: 0 24px; flex: none; }
 .field textarea {
   min-height: 130px;
   font-family: "AC mono", "LX Mono", ui-monospace, "SF Mono", Consolas, monospace;
@@ -824,6 +842,23 @@ textarea:focus-visible {
 .settings-grid > .card { break-inside: avoid; margin: 0 0 24px; }
 
 /* ---------- 学习词卡的动作行：斩 + 继续 ---------- */
+/* 首页「本次学习强度」：配额与模式并排，放在开始按钮正上方 */
+.pace-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.pace-cell { display: flex; align-items: center; gap: 10px; }
+.pace-label {
+  font-size: 13px;
+  color: var(--ink-3);
+  flex: none;
+  letter-spacing: 0.02em;
+}
+.pace-cell .seg { margin: 0; }
+.pace-cell .seg-btn { padding: 7px 14px; font-size: 13px; }
+
 .learn-actions { display: flex; gap: 12px; margin-top: 26px; }
 .learn-actions .btn { margin-top: 0; }
 .learn-actions .btn-cut {

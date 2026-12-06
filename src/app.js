@@ -1019,6 +1019,39 @@ window.WL = window.WL || {};
     head.appendChild(ring);
     startCard.appendChild(head);
 
+    // 本次学习强度：配额档位与短时模式放在「开始」按钮正上方，
+    // 点之前一眼能看见、点了立刻生效，不用绕去设置页
+    var paceRow = el('div', 'pace-row');
+
+    var curPreset = (cfg.newLimit === QUOTA_PRESETS.low.newLimit &&
+      cfg.reviewLimit === QUOTA_PRESETS.low.reviewLimit) ? 'low' : 'normal';
+    var presetBox = el('div', 'pace-cell');
+    presetBox.appendChild(el('div', 'pace-label', '配额'));
+    presetBox.appendChild(segGroup(
+      [['low', '低档 10/40'], ['normal', '常规 20/60']],
+      curPreset,
+      function (v) {
+        var q = QUOTA_PRESETS[v];
+        if (!q) return;
+        WL.store.setConfig({ newLimit: q.newLimit, reviewLimit: q.reviewLimit });
+        toast('已切到' + (v === 'low' ? '低档' : '常规') + '配额');
+      }
+    ));
+    paceRow.appendChild(presetBox);
+
+    var modeBox = el('div', 'pace-cell');
+    modeBox.appendChild(el('div', 'pace-label', '本次'));
+    modeBox.appendChild(segGroup(
+      [['normal', '常规'], ['quick', '短时']],
+      cfg.quickMode ? 'quick' : 'normal',
+      function (v) {
+        WL.store.setConfig({ quickMode: v === 'quick' });
+        toast(v === 'quick' ? '短时模式：只清到期复习' : '已回到常规模式');
+      }
+    ));
+    paceRow.appendChild(modeBox);
+    startCard.appendChild(paceRow);
+
     var goRow = el('div', 'learn-actions');
     var ro = el('button', 'btn lg btn-go', '复习');
     ro.disabled = !dueN;
@@ -2211,12 +2244,10 @@ window.WL = window.WL || {};
     card.appendChild(chat);
 
     // 输入行：有上文时是追问，没有时是查词
-    var row = el('div', 'row');
-    row.style.marginTop = '14px';
-    var input = el('input');
+    var row = el('div', 'row lk-input-row');
+    var input = el('input', 'lk-input');
     input.type = 'text';
     input.placeholder = st.msgs.length ? '继续追问…' : '输入单词或短语';
-    input.style.cssText = 'flex:1;min-width:0';
     input.enterkeyhint = 'send';
     // 首轮失败后把上次输的词留在框里，直接回车即可重试
     if (!st.msgs.length && st.q) input.value = st.q;
@@ -3245,39 +3276,7 @@ window.WL = window.WL || {};
 
     pref.appendChild(h('<div class="small muted">复习上限到了不会丢词，没复习完的会在之后几天优先补上。</div>'));
 
-    // 配额两档：不用每次去改两个数字框
-    var curPreset = (cfg.newLimit === QUOTA_PRESETS.low.newLimit && cfg.reviewLimit === QUOTA_PRESETS.low.reviewLimit)
-      ? 'low' : 'normal';
-    var presetRow = el('div');
-    presetRow.style.marginTop = '10px';
-    presetRow.appendChild(segGroup(
-      [['low', '低档 · 10/40'], ['normal', '常规 · 20/60']],
-      curPreset,
-      function (v) {
-        var q = QUOTA_PRESETS[v];
-        if (!q) return;
-        WL.store.setConfig({ newLimit: q.newLimit, reviewLimit: q.reviewLimit });
-        toast('已切到' + (v === 'low' ? '低档配额' : '常规配额'));
-      }
-    ));
-    pref.appendChild(presetRow);
-
-    // 轻量短时模式
-    var quickRow = el('div', 'spread');
-    quickRow.style.marginTop = '18px';
-    var quickLeft = el('div');
-    quickLeft.appendChild(el('div', null, '轻量短时模式'));
-    quickLeft.appendChild(el('div', 'small muted', '只清到期复习；没有到期词时才给 5 个新词'));
-    quickRow.appendChild(quickLeft);
-    var quickSw = el('div', 'sw' + (cfg.quickMode ? ' on' : ''));
-    quickSw.onclick = function () {
-      var v = !WL.store.getConfig().quickMode;
-      WL.store.setConfig({ quickMode: v });
-      quickSw.classList.toggle('on', v);
-      toast(v ? '已开启轻量短时模式' : '已关闭轻量短时模式');
-    };
-    quickRow.appendChild(quickSw);
-    pref.appendChild(quickRow);
+    pref.appendChild(h('<div class="small muted" style="margin-top:10px">配额的档位与短时模式在首页「今天的学习」里选，学之前点一下即可。</div>'));
 
     pref.appendChild(h('<div class="set-sub" style="margin-top:18px">训练题型</div>'));
 
@@ -3399,7 +3398,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v73 · 深色模式品牌蓝');
+    var ver = el('div', 'small muted', 'v74 · 首页学习强度');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);
