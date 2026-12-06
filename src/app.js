@@ -1695,7 +1695,8 @@ window.WL = window.WL || {};
 
   function viewDone() {
     var s = S.session;
-    var wrap = el('div', 'stack');
+    // 结算页沿用学习过程的窄栏：宽屏下不该拉成 1440px 的一条长卡
+    var wrap = el('div', 'stack narrow');
     var card = el('div', 'card finish-card');
     card.style.textAlign = 'center';
     var totalDone = s.right + s.wrong;
@@ -3446,7 +3447,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v75 · 错题循环');
+    var ver = el('div', 'small muted', 'v76 · 结算页收窄');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);

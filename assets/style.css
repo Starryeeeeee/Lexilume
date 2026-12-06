@@ -728,20 +728,38 @@ textarea:focus-visible {
   user-select: none;
 }
 
-/* 完成页大卡：纵向撑开、留白拉满，避免内容挤成一条扁卡 */
+/* 完成页大卡：纵向撑开、留白拉满，避免内容挤成一条扁卡。
+   viewDone 走 .narrow（760px），卡内再加一层居中约束，
+   四列统计才不会跟着整页宽度拉成长条。 */
 .finish-card {
   padding: 40px 32px 36px;
-  min-height: 500px;
+  min-height: 460px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 26px;
+  align-items: center;
+  gap: 22px;
 }
+.finish-card > * { width: 100%; }
 .finish-card .finish-title { font-size: 26px; margin: 0; }
 .finish-card .muted { font-size: 15px; line-height: 1.8; }
 .finish-card .clay-hero { margin: 0; }
 .finish-card .clay-hero img { width: 120px; height: 120px; }
-.finish-card .overview { margin: 0; }
+.finish-card .overview {
+  margin: 0;
+  /* 结算的统计块自己收窄，不跟着卡片整宽铺开 */
+  max-width: 460px;
+  align-self: center;
+  gap: 10px;
+}
+.finish-card .ov-cell { padding: 14px 10px; }
+.finish-card .ov-num { font-size: 22px; }
+.finish-card .ov-label { font-size: 12px; }
+/* 两个按钮也收窄，与统计块同宽 */
+.finish-card > .btn {
+  max-width: 460px;
+  align-self: center;
+}
 
 .warnbar {
   background: #F2E3E0;
