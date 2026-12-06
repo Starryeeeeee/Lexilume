@@ -525,5 +525,52 @@ ok('books 为空 → 拒绝', typeof IMP.validateBackup({ books: {} }) === 'stri
 const vb = IMP.validateBackup({ books: { gk: { a: 1, b: 2 } }, log: { '2026-12-01': {} } });
 ok('合法备份返回统计', typeof vb === 'object' && vb.bookN === 1 && vb.wordN === 2 && vb.dayN === 1, JSON.stringify(vb));
 
+console.log('\n[16] 错题重排：不封顶，做对后必须再确认');
+
+const RT = W4.retry;
+ok('错题重排逻辑已导出', !!(RT && RT.requeueWrong && RT.requeueConfirm));
+
+// 新建一个复习队列，模拟答错后的排队
+function mkSession(n) {
+  const items = [];
+  for (let k = 0; k < n; k++) items.push({ wid: 'W' + k, from: 'review', retry: 0, needConfirm: false });
+  return { items: items, i: 0, total: items.length };
+}
+
+// 第一次答错：立刻重做（插在当前题后一位），不是隔三道
+let s16 = mkSession(5);
+RT.requeueWrong(s16, s16.items[0]);
+ok('第一次答错 → 立刻重做', s16.items[1].wid === 'W0' && s16.items[1].retry === 1,
+  JSON.stringify(s16.items.map(function (x) { return x.wid + (x.retry ? '*' : ''); })));
+ok('立刻重做不会被排到三道之后', s16.items[1].wid === 'W0' && s16.items[3].wid !== 'W0');
+ok('队列长度 +1，分母同步', s16.items.length === 6 && s16.total === 6,
+  'items=' + s16.items.length + ' total=' + s16.total);
+
+// 第二次答错：隔三道再来
+s16 = mkSession(6);
+RT.requeueWrong(s16, { wid: 'A', from: 'review', retry: 1 });
+ok('第二次答错 → 隔三道', s16.items[4].wid === 'A' && s16.items[4].retry === 2,
+  JSON.stringify(s16.items.map(function (x) { return x.wid; })));
+
+// 第三次、第五次答错都要继续排队（不封顶）
+s16 = mkSession(6);
+RT.requeueWrong(s16, { wid: 'A', from: 'review', retry: 2 });
+ok('第三次答错仍然入队（无次数上限）', s16.items.some(function (x) { return x.wid === 'A'; }));
+s16 = mkSession(6);
+RT.requeueWrong(s16, { wid: 'A', from: 'review', retry: 8 });
+ok('第十次答错也照样入队', s16.items.some(function (x) { return x.wid === 'A'; }));
+
+// 错过之后做对：必须再排一次确认，排在队尾
+s16 = mkSession(3);
+RT.requeueConfirm(s16, { wid: 'A', from: 'review', retry: 1, needConfirm: false });
+ok('错过之后做对 → 排一次确认', s16.items[s16.items.length - 1].wid === 'A' &&
+  s16.items[s16.items.length - 1].needConfirm === true);
+s16 = mkSession(3);
+RT.requeueConfirm(s16, { wid: 'A', from: 'review', retry: 1, needConfirm: true });
+ok('确认题本身做对 → 不再重复排队', s16.items.length === 3);
+s16 = mkSession(3);
+RT.requeueConfirm(s16, { wid: 'A', from: 'review', retry: 0, needConfirm: false });
+ok('一次没错过的词做对 → 不排确认', s16.items.length === 3);
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

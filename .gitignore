@@ -6,6 +6,9 @@ _prof*/
 .DS_Store
 node_modules/
 
+# agent 之间的沟通文件，不推送到 GitHub
+修改反馈.md
+
 # Python（每日时文词生成器）
 __pycache__/
 *.pyc

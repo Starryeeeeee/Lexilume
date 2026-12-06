@@ -481,6 +481,8 @@ window.WL = window.WL || {};
     s.spellGraded = false;
     s.spellMissed = false;
     s.itemGraded = false;
+    // 重做 / 确认的题目带 graded=true：grade() 据此不重复计分
+    s.itemGradedAlready = !!cur.graded;
 
     // 换题先掐掉上一题的尾音
     WL.quiz.stop();
@@ -490,6 +492,33 @@ window.WL = window.WL || {};
     var autoSound = type === 'audio2cn' || type === 'spell' ||
       (type === 'en2cn' && (cur.from === 'review' || cur.from === 'practice' || cur.from === 'sprint'));
     if (autoSound) WL.quiz.speak(word.w, cfg.sound);
+  }
+
+  /* ---------- 错题循环：一直没有次数上限，做对为止 ----------
+     规则（2026-12-06 用户定）：
+       1. 答错 → 立刻重做这一个词；再错还没对 → 隔 3 题再来，如此往复，不封顶
+       2. 错过之后做对 → 暂时放行，但必须在后面再出现一次做确认
+       3. 确认那次做对 → 才算真正通过；确认那次又错 → 回到第 1 步
+     调度只认第一次出现（grade 里的 graded 标记），重做与确认不重复抬高稳定度。 */
+
+  // 答错后排队：第一次错插在下一题（立刻重做），之后每次隔 3 题
+  function requeueWrong(s, cur) {
+    var n = (cur.retry || 0) + 1;
+    var gap = n === 1 ? 0 : 3;
+    s.items.splice(Math.min(s.items.length, s.i + 1 + gap), 0, {
+      wid: cur.wid, from: cur.from, retry: n, needConfirm: false, graded: true
+    });
+    s.total = s.items.length;
+  }
+
+  // 错过之后做对：排一次确认，排到队尾；确认过的就不再排
+  function requeueConfirm(s, cur) {
+    if ((cur.retry || 0) > 0 && !cur.needConfirm) {
+      s.items.push({
+        wid: cur.wid, from: cur.from, retry: cur.retry, needConfirm: true, graded: true
+      });
+      s.total = s.items.length;
+    }
   }
 
   // 答对：只让选项变绿，随即进入下一题，不再追加任何反馈条
@@ -509,31 +538,43 @@ window.WL = window.WL || {};
     }
     render();
     if (ok) {
-      // 答对后停留久一点，让用户读完各选项对应的单词与释义；点击任意选项可提前继续
+      // 答对：若这是「错过之后的确认」，到这里就算通过；否则看是否需要排一次确认
       setTimeout(function () {
-        if (S.session === s && s.answered && s.answered.ok) advanceCorrect();
-      }, 2600);
+        if (S.session !== s || !s.answered || !s.answered.ok) return;
+        var cur2 = currentItem();
+        if (cur2 && !cur2.needConfirm && cur2.from !== 'practice' && cur2.from !== 'sprint') {
+          requeueConfirm(s, cur2);
+        }
+        var done = cur2 && cur2.needConfirm;
+        advanceCorrect();
+        if (done) toast('已确认「' + (wordOf(cur2.wid) || {}).w + '」，通过');
+      }, done2okTimeout());
     } else {
       setTimeout(function () {
         if (S.session === s && s.answered && !s.answered.ok) {
           var cur2 = currentItem();
           if (!cur2) return;
-          if (cur2.from === 'practice' || cur2.from === 'sprint') {
-            // 练习/冲刺错题：看一眼正确答案后排到队尾稍后再答，重复直到答对
-            var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] && WL.store.getProgress(s.bookId)[cur2.wid].cut;
-            if (!cutNow) {
-              s.items.push({ wid: cur2.wid, from: cur2.from, retry: (cur2.retry || 0) + 1 });
-              s.total = s.items.length;
-            }
-            advanceCorrect();
-          } else if (cur2.from === 'spell') {
+          var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
+            WL.store.getProgress(s.bookId)[cur2.wid].cut;
+          if (cur2.from === 'spell') {
+            // 拼写题：留在本题就地重拼，不前进队列
             spellRetryInPlace();
-          } else {
-            enterRetry();
+            return;
           }
+          // 其他题型：先把错题排进队列（第一次错=下一题就是它），
+          // 再看一眼词卡，点继续后立刻重做这一个
+          if (!cutNow) requeueWrong(s, cur2);
+          enterRetry();
         }
       }, 720);
     }
+  }
+
+  // 答对后的停留：错过两次以上的词看得更久一点，方便对照
+  function done2okTimeout() {
+    var s = S.session;
+    var cur = currentItem();
+    return cur && (cur.retry || 0) > 0 ? 3200 : 2600;
   }
 
   function answerSpell(value) {
@@ -550,35 +591,39 @@ window.WL = window.WL || {};
     if (ok) {
       setTimeout(function () {
         if (S.session !== s || !s.answered || !s.answered.ok) return;
-        // 这一次出现是「拼错后纠正过来的」：把词排到队列最后，稍后再拼一次确认记忆；
-        // 再拼对就过，再拼错就重复这个循环，直到验证正确（「跳过剩余拼写」随时可退出）
-        if (s.spellMissed) {
-          var cur2 = currentItem();
-          s.answered = null;
-          var cutNow = cur2 && WL.store.getProgress(s.bookId)[cur2.wid] && WL.store.getProgress(s.bookId)[cur2.wid].cut;
-          if (cur2 && !cutNow) {
-            s.items.push({ wid: cur2.wid, from: 'spell', retry: (cur2.retry || 0) + 1 });
+        var cur2 = currentItem();
+        s.answered = null;
+        // 错过的词：排一次确认（队尾），确认那次再对才算通过
+        if (cur2 && cur2.spellMissed) {
+          var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
+            WL.store.getProgress(s.bookId)[cur2.wid].cut;
+          if (!cutNow) {
+            s.items.push({
+              wid: cur2.wid, from: 'spell',
+              retry: (cur2.retry || 0) + 1, spellMissed: true, graded: true
+            });
             s.total = s.items.length;
           }
-          advanceCorrect();
-          return;
         }
         advanceCorrect();
       }, 420);
     } else {
+      // 拼错就地重拼，不限次数，做到对为止（「跳过剩余拼写」随时可退出）
       setTimeout(function () {
         if (S.session === s && s.answered && !s.answered.ok) spellRetryInPlace();
       }, 900);
     }
   }
 
-  // 拼写答错：留在当前题，亮出正确拼写和读音按钮，清空输入框重新拼，并自动重听读音
+  // 拼写答错：留在当前题，亮出正确拼写和读音按钮，清空输入框重新拼，并自动重听读音。
+  // 不限次数：一直拼到对为止。spellMissed 同时写进题目，答对时才据此排确认。
   function spellRetryInPlace() {
     var s = S.session;
     if (!s) return;
     s.spellMissed = true;
-    s.answered = null;
     var cur = currentItem();
+    if (cur) cur.spellMissed = true;
+    s.answered = null;
     var w = cur && wordOf(cur.wid);
     if (w) WL.quiz.speak(w.w, true);
     render();
@@ -589,6 +634,14 @@ window.WL = window.WL || {};
     var cur = currentItem();
     if (!cur) return;
     s.itemGraded = true;
+    // 同一个词的第 2+ 次出现（重做或确认）不计分、不写调度：
+    // 否则一个词在一次会话里反复答对会把稳定度抬得虚高。
+    // 但答错仍然记 bad，错词统计和 lapses 需要它。
+    if (cur.graded && ok) {
+      s.right++;
+      s.itemEcho = true;
+      return;
+    }
     if (cur.from === 'practice') {
       // 练习模式：不计入记忆调度，但计入每日练习量（激励用）
       if (ok) s.right++; else s.wrong++;
@@ -669,7 +722,8 @@ window.WL = window.WL || {};
     render();
   }
 
-  // 答错：先停在该词的介绍页，看完再回队列，该词稍后重考
+  // 答错：先停在该词的介绍页，看完再回队列。
+  // 拼写题不走这里——拼写就地重拼，不跳走。
   function enterRetry() {
     var s = S.session;
     if (!s) return;
@@ -678,28 +732,15 @@ window.WL = window.WL || {};
     render();
   }
 
+  // 词卡看完继续：这里只负责前进。
+  // 错题的重新入队发生在 answer() 里（requeueWrong），不要在这里再插一次，
+  // 否则同一个词会被排进队列两遍。
   function leaveRetry() {
     var s = S.session;
     var cur = currentItem();
     if (!cur) return;
-    var retry = cur.retry || 0;
     s.retryCard = false;
-
-    if (retry < 2) {
-      var copy = { wid: cur.wid, from: cur.from, retry: retry + 1 };
-      var at = Math.min(s.items.length, s.i + 3);
-      s.items.splice(at, 0, copy);
-    }
-    s.i++;
-    s.q = null;
-    s.answered = null;
-
-    if (s.i >= s.items.length) {
-      queueDrained();
-      return;
-    }
-    prepare();
-    render();
+    advanceCorrect();
   }
 
   /* ============ 视图 ============ */
@@ -1565,7 +1606,8 @@ window.WL = window.WL || {};
       card.appendChild(hear);
 
       // 拼错过：就地亮出正确拼写，听读音后重新拼，不跳下一词
-      if (s.spellMissed) {
+      var missed = (currentItem() || {}).spellMissed;
+      if (missed) {
         card.appendChild(h('<div class="spell-reveal"><div class="spell-correct">拼错了，正确拼写是 <b>' + q.answer + '</b></div></div>'));
       }
 
@@ -1930,6 +1972,12 @@ window.WL = window.WL || {};
     parseRows: parseRows,
     splitLine: splitLine,
     validateBackup: validateBackup
+  };
+
+  // 错题重排规则导出：纯队列运算，selftest 用假 session 直接验证
+  WL.retry = {
+    requeueWrong: requeueWrong,
+    requeueConfirm: requeueConfirm
   };
 
   // 打开词表页时静默检查：有没导入过的就并入《时文积累》。十分钟内只查一次。
@@ -3398,7 +3446,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v74 · 首页学习强度');
+    var ver = el('div', 'small muted', 'v75 · 错题循环');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);
