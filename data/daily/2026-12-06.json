@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-06",
+  "source": "Shanghai breaks century-old December temperature record",
+  "url": "https://www.chinadaily.com.cn/a/202612/06/WS6b14988de4b03ebf851a0808.html",
+  "words": [
+    {
+      "word": "surpass",
+      "phonetic": "/səˈpɑːs/",
+      "pos": "v.",
+      "meaning": "超过、超越",
+      "example": "The reading, recorded at the Xujiahui meteorological station, surpassed the previous record of 24.1 degrees Celsius set at the same station on Dec.",
+      "exampleCn": "记录在徐家汇气象站的数据超过了1921年12月16日在同一气象站创下的24.1摄氏度的前纪录."
+    },
+    {
+      "word": "span",
+      "phonetic": "/spæn/",
+      "pos": "n./v.",
+      "meaning": "跨、延伸；跨度",
+      "example": "The station has a continuous weather record spanning more than 150 years.",
+      "exampleCn": "该气象站有超过150年的连续气象记录."
+    },
+    {
+      "word": "monsoon",
+      "phonetic": "/mənˈsuːn/",
+      "pos": "n.",
+      "meaning": "季风",
+      "example": "Historically, the East Asian winter monsoon tends to be weaker in winters when El Nino develops, increasing the likelihood of warmer-than-normal temperatures in China, Xin added.",
+      "exampleCn": "辛说,历史上,当厄尔尼诺现象发生时,东亚冬季季风往往较弱,增加了中国气温高于正常值的概率."
+    },
+    {
+      "word": "persist",
+      "phonetic": "/pəˈsɪst/",
+      "pos": "v.",
+      "meaning": "持续、坚持",
+      "example": "The World Meteorological Organization said Thursday that the current El Nino, the strongest since modern records began in 1950, is expected to persist until at least March 2027.",
+      "exampleCn": "世界气象组织周四表示,目前的厄尔尼诺现象是自1950年现代记录开始以来最强烈的,预计至少将持续到2027年3月."
+    },
+    {
+      "word": "likelihood",
+      "phonetic": "/ˈlaɪklɪhʊd/",
+      "pos": "n.",
+      "meaning": "可能性",
+      "example": "It also forecast an increased likelihood of above-normal temperatures across nearly all land regions worldwide from December to February.",
+      "exampleCn": "它还预测,从12月到2月,全球几乎所有陆地地区高于正常气温的可能性将增加."
+    },
+    {
+      "word": "fluctuation",
+      "phonetic": "/ˌflʌktjuˈeɪʃən/",
+      "pos": "n.",
+      "meaning": "波动、起伏",
+      "example": "Gao Rong, deputy director of China's National Climate Center, said at a news conference on Thursday that the country is expected to experience a generally warmer-than-normal winter, but with considerable temperature fluctuations and more frequent cold waves.",
+      "exampleCn": "国家气候中心副主任高融周四在新闻发布会上表示,预计该国将经历总体偏暖的冬天,但气温波动较大,寒潮发生更频繁."
+    },
+    {
+      "word": "episode",
+      "phonetic": "/ˈepɪsəʊd/",
+      "pos": "n.",
+      "meaning": "插曲、片段；（某现象的）一段时期",
+      "example": "Winter precipitation is expected to be above normal overall, with a high risk of heavy snowfall in northern China and episodes of low temperatures, rain, snow and freezing conditions in the south, Gao said.",
+      "exampleCn": "高说,预计冬季降水总体高于正常值,中国北方有暴雪高风险,南方则会出现低温、雨雪和冰冻等天气过程."
+    },
+    {
+      "word": "mitigate",
+      "phonetic": "/ˈmɪtɪɡeɪt/",
+      "pos": "v.",
+      "meaning": "减轻、缓和",
+      "example": "Chinese authorities have taken steps to mitigate the potential impacts of El Nino, including measures to protect agricultural production and ensure winter power supplies.",
+      "exampleCn": "中国当局已采取措施减轻厄尔尼诺现象可能带来的影响,包括保护农业生产和确保冬季电力供应的措施."
+    },
+    {
+      "word": "spell",
+      "phonetic": "/spel/",
+      "pos": "n.",
+      "meaning": "时段；（天气等的）持续一段时间",
+      "example": "The northward shift of the subtropical high, warm and moist southerly airflows over southeastern China, and relatively weak cold air from the north have jointly contributed to the recent warm spell, said Zhu Jiarong, chief forecaster at the Shanghai Meteorological Observatory.",
+      "exampleCn": "上海气象台首席预报员朱佳荣说,副热带高压北移、中国东南部温暖潮湿的偏南气流以及北方相对较弱的冷空气共同导致了近期的暖周期."
+    },
+    {
+      "word": "precipitation",
+      "phonetic": "/prɪˌsɪpɪˈteɪʃn/",
+      "pos": "n.",
+      "meaning": "降水、降雨（量）",
+      "example": "Winter precipitation is expected to be above normal overall, with a high risk of heavy snowfall in northern China and episodes of low temperatures, rain, snow and freezing conditions in the south, Gao said.",
+      "exampleCn": "高说,预计冬季降水总体高于正常值,中国北方有暴雪高风险,南方则会出现低温、雨雪和冰冻等天气过程."
+    }
+  ],
+  "notes": [
+    {
+      "word": "span",
+      "text": "spanning more than 150 years：分词短语作后置定语,修饰 record."
+    },
+    {
+      "word": "persist",
+      "text": "persist until + 时间点：表示某种状态持续到某个时间,强调持续性."
+    },
+    {
+      "word": "mitigate",
+      "text": "mitigate the impacts：高频搭配,表示减轻、缓和（影响/风险等）."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-06T10:53:24+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 328,
+    "articlePublished": "2026-12-06",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/06/WS6b14988de4b03ebf851a0808.html"
+    ],
+    "probes": 1,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 2946,
+      "prompt_tokens": 5927,
+      "total_tokens": 8873
+    },
+    "learner": {
+      "learned": 261,
+      "bands": {
+        "learning": 169,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 92
+      },
+      "medianStability": 3.3,
+      "cut": 34
+    },
+    "exclusions": {
+      "cut": 4,
+      "mastered": 0,
+      "recent": 1
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
