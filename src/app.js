@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.8.4';
+  var APP_VERSION = 'v1.9.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -1045,6 +1045,12 @@ window.WL = window.WL || {};
     var cfg = WL.store.getConfig();
     var book = curBook();
     var wrap = el('div', 'stack narrow');
+
+    // 首页顶部的主题开关：深浅切换不用再进设置页
+    var themeRow = el('div', 'home-theme-row');
+    themeRow.appendChild(themeSwitch());
+    wrap.appendChild(themeRow);
+
     if (!book) {
       wrap.appendChild(h('<div class="empty"><div class="big">还没有词表</div><div>去「词表」导入一份吧</div></div>'));
       return wrap;
@@ -3547,13 +3553,7 @@ window.WL = window.WL || {};
     pref.appendChild(row3);
     pref.appendChild(h('<div class="small muted" style="margin-top:14px">朗读使用系统语音合成，Edge 与 Chrome 自带，不需要下载音频。</div>'));
 
-    var row4 = el('div', 'spread');
-    row4.style.marginTop = '18px';
-    row4.appendChild(el('span', null, '深色模式'));
-    var sw3 = el('div', 'sw' + (document.documentElement.getAttribute('data-theme') === 'dark' ? ' on' : ''));
-    sw3.onclick = function () { toggleTheme(); };
-    row4.appendChild(sw3);
-    pref.appendChild(row4);
+    // 深色切换已移到首页顶部（那里更容易够到），设置页不再重复放一个
 
     grid.appendChild(pref);
 
@@ -3773,13 +3773,66 @@ window.WL = window.WL || {};
     if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
   }
-  function toggleTheme() {
-    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    var next = cur === 'dark' ? 'light' : 'dark';
+  function isDark() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+  function setTheme(next) {
     try { localStorage.setItem('wl.theme.v1', next); } catch (e) {}
     applyTheme();
+  }
+  function toggleTheme() {
+    var next = isDark() ? 'light' : 'dark';
+    setTheme(next);
     toast(next === 'dark' ? '已切换到深色' : '已切换到浅色');
     render();
+  }
+
+  // 首页的主题开关（样式来自 Uiverse by Galahhad）。
+  // 用 checkbox 驱动 CSS 的 :checked 兄弟选择器，所以点击交给原生 input，
+  // 不用自己算位置，键盘（空格/回车）也能操作。
+  var STAR_PATH = 'M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z';
+
+  function themeSwitch() {
+    var label = el('label', 'theme-switch');
+    label.title = isDark() ? '切换到浅色' : '切换到深色';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'theme-switch__checkbox';
+    cb.checked = isDark();
+    cb.setAttribute('aria-label', '深色模式');
+    cb.onchange = function () { setTheme(cb.checked ? 'dark' : 'light'); };
+    label.appendChild(cb);
+
+    var box = el('div', 'theme-switch__container');
+
+    var clouds = el('div', 'theme-switch__clouds');
+    box.appendChild(clouds);
+
+    var stars = el('div', 'theme-switch__stars-container');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 144 55');
+    svg.setAttribute('fill', 'none');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('fill-rule', 'evenodd');
+    p.setAttribute('clip-rule', 'evenodd');
+    p.setAttribute('d', STAR_PATH);
+    p.setAttribute('fill', 'currentColor');
+    svg.appendChild(p);
+    stars.appendChild(svg);
+    box.appendChild(stars);
+
+    var circle = el('div', 'theme-switch__circle-container');
+    var sunMoon = el('div', 'theme-switch__sun-moon-container');
+    var moon = el('div', 'theme-switch__moon');
+    moon.appendChild(el('div', 'theme-switch__spot'));
+    moon.appendChild(el('div', 'theme-switch__spot'));
+    moon.appendChild(el('div', 'theme-switch__spot'));
+    sunMoon.appendChild(moon);
+    circle.appendChild(sunMoon);
+    box.appendChild(circle);
+
+    label.appendChild(box);
+    return label;
   }
 
   function boot() {
