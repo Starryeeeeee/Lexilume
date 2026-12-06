@@ -761,6 +761,31 @@ textarea:focus-visible {
   align-self: center;
 }
 
+/* 答题页顶部右侧：上一题按钮 + 对错计数 */
+.study-top-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.btn-step {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 10px;
+  flex: none;
+}
+.btn-step:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
+/* 对错计数：不用分隔点，靠间距区分 */
+.study-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.study-stat .stat-ok { color: var(--right); }
+.study-stat .stat-bad { color: var(--wrong); }
+
 /* 页脚：只放版本号，安静地待在页面最下面 */
 .page-foot {
   margin-top: 40px;

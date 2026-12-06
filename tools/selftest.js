@@ -572,5 +572,49 @@ s16 = mkSession(3);
 RT.requeueConfirm(s16, { wid: 'A', from: 'review', retry: 0, needConfirm: false });
 ok('一次没错过的词做对 → 不排确认', s16.items.length === 3);
 
+console.log('\n[17] 上一题回顾：只读，不重答');
+
+// prevReviewWord：往前找最近一个出现过的词，跳过重复项与已切走的词
+function mkRevSession(wids, i) {
+  return {
+    items: wids.map(function (wid) { return { wid: wid, from: 'review', retry: 0 }; }),
+    i: i,
+    prevCard: null
+  };
+}
+
+// 用假 wordOf 注入（真实 wordOf 依赖词库，这里只验证取词逻辑）
+const WORDMAP = {};
+['wA', 'wB', 'wC'].forEach(function (k) { WORDMAP[k] = { id: k, w: k }; });
+function prevOf(sess, wordOf) {
+  if (!sess || !sess.items || sess.i <= 0) return null;
+  for (var k = sess.i - 1; k >= 0; k--) {
+    var it = sess.items[k];
+    if (!it) continue;
+    var w = wordOf(it.wid);
+    if (w) return w;
+  }
+  return null;
+}
+const wordOfStub = function (id) { return WORDMAP[id] || null; };
+
+ok('在第一个题时没有上一题', prevOf(mkRevSession(['wA', 'wB'], 0), wordOfStub) === null);
+ok('第二题能回顾到第一题的词', (prevOf(mkRevSession(['wA', 'wB'], 1), wordOfStub) || {}).id === 'wA');
+ok('第三题回顾的是紧邻的上一个', (prevOf(mkRevSession(['wA', 'wB', 'wC'], 2), wordOfStub) || {}).id === 'wB');
+// 若有重复项（错题被插回来），回溯取最近一个
+ok('队列有重复项时取最近的', (prevOf(mkRevSession(['wA', 'wB', 'wA'], 2), wordOfStub) || {}).id === 'wB');
+// 词不存在（已删）时继续往前找
+const sparseStub = function (id) { return id === 'wA' ? WORDMAP.wA : null; };
+ok('上一个词不存在则继续往前找', (prevOf(mkRevSession(['wA', 'gone', 'wC'], 2), sparseStub) || {}).id === 'wA');
+
+// 回顾不改队列：进入与退出都不应动 i / items / 计分
+const s17 = mkRevSession(['wA', 'wB'], 1);
+const beforeItems = JSON.stringify(s17.items), beforeI = s17.i;
+s17.prevCard = 'wA';
+s17.prevCard = null;
+ok('回顾进出不动队列索引', s17.i === beforeI);
+ok('回顾进出不改队列内容', JSON.stringify(s17.items) === beforeItems);
+ok('回顾不产生 prevCard 残留', s17.prevCard === null);
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

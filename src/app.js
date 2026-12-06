@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.6.0';
+  var APP_VERSION = 'v1.7.0';
 
   // 页脚：只显示语义化版本号，安静地待在页面最下面
   function pageFoot() {
@@ -416,6 +416,43 @@ window.WL = window.WL || {};
   }
 
   // 一段队列走完之后去哪，由当前阶段决定
+  /* ---------- 上一题回顾 ----------
+     只读：把当前题目暂时换成上一个词的词卡，看完点「继续做题」回到原题。
+     不前进队列、不重答、不改调度、不计分。 */
+
+  // 上一个词能不能回顾：往前找最近一个已经出现过的词，跳过重复项
+  function prevReviewWord() {
+    var s = S.session;
+    if (!s || !s.items || s.i <= 0) return null;
+    for (var k = s.i - 1; k >= 0; k--) {
+      var it = s.items[k];
+      if (!it) continue;
+      var w = wordOf(it.wid);
+      if (w) return w;
+    }
+    return null;
+  }
+
+  function canReviewPrev() {
+    return !!prevReviewWord();
+  }
+
+  function showPrevCard() {
+    var s = S.session;
+    var w = prevReviewWord();
+    if (!s || !w) { toast('还没有上一题'); return; }
+    s.prevCard = w.id;
+    s.retryCard = false;
+    render();
+  }
+
+  function closePrevCard() {
+    var s = S.session;
+    if (!s) return;
+    s.prevCard = null;
+    render();
+  }
+
   function queueDrained() {
     var s = S.session;
     if (s.phase === 'review') {
@@ -496,6 +533,7 @@ window.WL = window.WL || {};
     s.spellGraded = false;
     s.spellMissed = false;
     s.itemGraded = false;
+    s.prevCard = null;   // 换题时一定退出回顾态
     // 重做 / 确认的题目带 graded=true：grade() 据此不重复计分
     s.itemGradedAlready = !!cur.graded;
 
@@ -1263,7 +1301,23 @@ window.WL = window.WL || {};
 
     var top = el('div', 'study-top');
     top.appendChild(el('div', null, stage + ' · ' + where));
-    top.appendChild(el('div', null, '对 ' + s.right + ' · 错 ' + s.wrong));
+    var topRight = el('div', 'study-top-right');
+
+    // 上一题：换到回顾页，看完点「继续做题」回到原题，不重答、不改队列。
+    // 已经在回顾态时，这个按钮变成「返回本题」
+    var inReview = !!s.prevCard;
+    var backBtn = el('button', 'btn ghost btn-step', inReview ? '返回本题' : '上一题');
+    backBtn.title = inReview ? '回到刚才那道题（快捷键 S）' : '回顾上一题的词卡（快捷键 S）';
+    backBtn.disabled = !inReview && !canReviewPrev();
+    backBtn.onclick = inReview ? closePrevCard : showPrevCard;
+    topRight.appendChild(backBtn);
+
+    // 对错计数：不用分隔点，靠间距分开
+    var stat = el('div', 'study-stat');
+    stat.appendChild(el('span', 'stat-ok', '正确 ' + s.right));
+    stat.appendChild(el('span', 'stat-bad', '错误 ' + s.wrong));
+    topRight.appendChild(stat);
+    top.appendChild(topRight);
     wrap.appendChild(top);
 
     var bar = el('div', 'bar');
@@ -1277,7 +1331,16 @@ window.WL = window.WL || {};
     bar.appendChild(fill);
     wrap.appendChild(bar);
 
-    if (s.retryCard) {
+    if (s.prevCard) {
+      // 回顾上一题：只读词卡，点「继续做题」回到原题
+      var pw = wordOf(s.prevCard);
+      if (pw) {
+        wrap.appendChild(learnCard(pw, '继续做题', closePrevCard));
+      } else {
+        s.prevCard = null;
+        wrap.appendChild(questionCard(word));
+      }
+    } else if (s.retryCard) {
       wrap.appendChild(learnCard(word, '看懂了，继续', leaveRetry));
     } else {
       wrap.appendChild(questionCard(word));
@@ -3565,9 +3628,39 @@ window.WL = window.WL || {};
 
   /* ============ 事件 ============ */
 
+  // 光标在输入框 / 文本域里时，键盘事件交给控件自己处理
+  // （拼写框的 Ctrl+Z 是它自己的撤销，不能被我们截走当「斩」）
+  function typingInField(e) {
+    var t = e.target;
+    if (!t) return false;
+    var tag = (t.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable;
+  }
+
   document.addEventListener('keydown', function (e) {
     var s = S.session;
     if (!s) return;
+
+    // Ctrl/Cmd+Z：斩当前词。放在最前面，全局生效；但在输入框里让给控件自己撤销
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey &&
+        (e.key === 'z' || e.key === 'Z')) {
+      if (typingInField(e)) return;          // 拼写框里是撤销输入，不是斩
+      if (S.view !== 'study') return;
+      if (s.prevCard) return;                // 回顾态不斩
+      e.preventDefault();
+      cutCurrent();
+      return;
+    }
+
+    // S：回顾上一题的词卡 / 退出回顾
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 's' || e.key === 'S')) {
+      if (typingInField(e)) return;
+      if (S.view !== 'study') return;
+      e.preventDefault();
+      if (s.prevCard) closePrevCard();
+      else showPrevCard();
+      return;
+    }
 
     if (S.view === 'learn') {
       var lw = wordOf(s.learn[s.li]);
@@ -3579,6 +3672,12 @@ window.WL = window.WL || {};
       return;
     }
     if (S.view !== 'study') return;
+
+    // 回顾态：只有 S 能退出，其他按键不打断回顾
+    if (s.prevCard) {
+      if (e.key === 'Enter') { e.preventDefault(); closePrevCard(); }
+      return;
+    }
 
     var cur = currentItem();
     if (!cur) return;
