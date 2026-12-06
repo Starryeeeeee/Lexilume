@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.9.0';
+  var APP_VERSION = 'v1.9.1';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -1038,6 +1038,12 @@ window.WL = window.WL || {};
       tabs.appendChild(b);
     });
     bar.appendChild(tabs);
+
+    // 主题开关跟在标签后面，不单独占一行
+    var themeBox = el('div', 'topbar-theme');
+    themeBox.appendChild(themeSwitch());
+    bar.appendChild(themeBox);
+
     return bar;
   }
 
@@ -1045,11 +1051,6 @@ window.WL = window.WL || {};
     var cfg = WL.store.getConfig();
     var book = curBook();
     var wrap = el('div', 'stack narrow');
-
-    // 首页顶部的主题开关：深浅切换不用再进设置页
-    var themeRow = el('div', 'home-theme-row');
-    themeRow.appendChild(themeSwitch());
-    wrap.appendChild(themeRow);
 
     if (!book) {
       wrap.appendChild(h('<div class="empty"><div class="big">还没有词表</div><div>去「词表」导入一份吧</div></div>'));

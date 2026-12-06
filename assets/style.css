@@ -166,6 +166,8 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
   margin-bottom: 30px;
   gap: 16px;
 }
+/* 主题开关紧跟标签右侧，与标签整体靠右 */
+.topbar-theme { display: flex; align-items: center; margin-left: 2px; flex: none; }
 .brand {
   font-size: 24px;
   font-weight: 600;
@@ -175,7 +177,7 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
 }
 .brand span { color: var(--accent); }
 
-.tabs { display: flex; gap: 10px; }
+.tabs { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; }
 .tab {
   padding: 9px 16px;
   border-radius: 12px;
@@ -797,7 +799,7 @@ textarea:focus-visible {
 
 /* 首页顶部的主题开关（组件样式来自 Uiverse by Galahhad，按需精简）
    尺寸全部走 font-size 的 em 单位，改 --toggle-size 就能整体缩放 */
-.home-theme-row { display: flex; justify-content: flex-end; }
+
 
 .theme-switch {
   --toggle-size: 14px;
