@@ -109,6 +109,7 @@ sprint（首页进入）──▶ done
 
 1. **跑自检**：`node tools/selftest.js`，109 项全过再谈改完。改调度/合并/连胜保护/词书增删必须补用例（store 层有独立 localStorage 桩的测试；`WL.daily`、`WL.lookup` 两处纯逻辑可直接调用）。
 2. **bump 缓存**：任何前端资源改动都要 `sw.js` 的 `CACHE +1`，并在推送后用线上地址 grep 验证。
+   同时按语义化改 `src/app.js` 的 `APP_VERSION`（页脚显示）：**patch** 修 bug/调样式，**minor** 加功能，**major** 数据格式或同步载荷变更；升哪一档就把低位归零（v1.6.1 → v1.7.0 → v2.0.0）。两者互不替代。
    - **为什么光 bump 还不够**：`sw.js` 的 fetch 是 **cache-first**——命中缓存就直接 `return hit`，新版本只在后台静默写入。所以**客户端第一次打开必定还是旧代码**，第二次才生效。bump 只保证"缓存会被换掉"，不保证"当次就换"。
    - **`index.html` 已加更新提示**：发现新 SW 时右下角弹「有新版本，点此刷新」，点击会 `postMessage({type:'SKIP_WAITING'})` 再 `reload()`。判据是 `navigator.serviceWorker.controller` 非空（首次安装没有旧版本，不提示）。
    - **用户报「某个功能在别的机器上没有」时，先问是不是没刷新**，再看代码——2026-12-03 查词卡"消失"就是这么来的：设置页代码一直在，机器上是旧 `app.js`。

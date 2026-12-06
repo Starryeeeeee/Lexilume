@@ -17,6 +17,21 @@ window.WL = window.WL || {};
   // 每日配额的低 / 常规两档（与 store 里同一份定义，避免两处漂移）
   var QUOTA_PRESETS = WL.store.QUOTA_PRESETS;
 
+  /* 版本号：语义化 vX.Y.Z
+       patch —— 修 bug、调样式，行为不变
+       minor —— 加功能，旧数据仍兼容
+       major —— 数据格式 / 同步载荷变更，旧版可能读不了
+     改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
+     与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
+  var APP_VERSION = 'v1.6.0';
+
+  // 页脚：只显示语义化版本号，安静地待在页面最下面
+  function pageFoot() {
+    var f = el('div', 'page-foot');
+    f.appendChild(el('span', null, APP_VERSION));
+    return f;
+  }
+
   // 练习模式一轮的题数
   var PRACTICE_SIZE = 10;
 
@@ -757,6 +772,7 @@ window.WL = window.WL || {};
       // 登录门：没有令牌只能看到锁屏
       if (!WL.store.available()) app.appendChild(storageBanner());
       app.appendChild(lockBody());
+      app.appendChild(pageFoot());
       if (S.toast) {
         var lt = el('div', 'toast', S.toast);
         lt.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1E1C19;color:#fff;padding:9px 16px;border-radius:6px;font-size:13px;z-index:99';
@@ -779,6 +795,7 @@ window.WL = window.WL || {};
     else body = viewHome();
 
     app.appendChild(body);
+    app.appendChild(pageFoot());
 
     // 断点续学：会话快照随渲染保存；没有会话时清掉残留快照
     if (loggedIn() && S.session) {
@@ -3446,11 +3463,6 @@ window.WL = window.WL || {};
       '退出登录时自动清除，下次要用再填。可在 api.agnes-ai.cn 注册获取。</div>'));
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
-    // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v76 · 结算页收窄');
-    ver.style.marginTop = '8px';
-    ver.style.color = 'var(--accent-deep)';
-    ck.appendChild(ver);
     // 数据与备份：存储状态 + 导出 / 恢复 / 清空合并为一张卡
     var dataCard = el('div', 'card');
     dataCard.appendChild(el('h2', 'section', '数据与备份'));

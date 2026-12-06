@@ -761,6 +761,18 @@ textarea:focus-visible {
   align-self: center;
 }
 
+/* 页脚：只放版本号，安静地待在页面最下面 */
+.page-foot {
+  margin-top: 40px;
+  padding-bottom: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
 .warnbar {
   background: #F2E3E0;
   color: #8B3D35;
