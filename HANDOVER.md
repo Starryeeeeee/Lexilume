@@ -132,9 +132,9 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
 scripts/daily_words/  时文词生成器（纯标准库；含 81 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
-sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v71；cache-first，需配合 index.html 的更新提示）
+sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v72；cache-first，需配合 index.html 的更新提示）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
-tools/selftest.js     93 项核心自检：node tools/selftest.js
+tools/selftest.js     109 项核心自检：node tools/selftest.js
 tools/build-books.js  大词书重新生成（需先下载源数据，见文件头说明）
 tools/make-icons.js   重新生成图标（纯 Node 手写 PNG 编码）
 改进方向.md           滚动待办清单（做完即删，勿当存档）
@@ -175,7 +175,7 @@ HANDOVER.md           本文档
 ## 七、验证手段（改完必跑）
 
 ```bash
-node tools/selftest.js          # 93 项，全过才算动过核心（含 WL.daily / WL.lookup 的纯逻辑）
+node tools/selftest.js          # 109 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
 python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 81 项
 ```
 

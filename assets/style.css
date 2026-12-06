@@ -425,8 +425,16 @@ h2.section {
 }
 .spellbox input::placeholder { color: var(--ink-2); }
 .spellbox input:focus { box-shadow: var(--press-xs); }
-.spellbox input.right { box-shadow: var(--press-xs); color: #22664E; }
-.spellbox input.wrong { box-shadow: var(--press-xs); color: #94403A; }
+.spellbox input.right {
+  box-shadow: var(--press-xs);
+  color: #22664E;
+  background: #DCE9E3;   /* 底色也不只靠字色区分 */
+}
+.spellbox input.wrong {
+  box-shadow: var(--press-xs);
+  color: #94403A;
+  background: #EFDFDC;
+}
 .spell-ok { flex: none; width: 96px; height: 52px; padding: 0; font-size: 16px; }
 
 /* 加量询问：当天新学配额用完后，再点「新学」时出现 */
@@ -486,6 +494,46 @@ h2.section {
 }
 .opt.wrong .key { box-shadow: none; color: #94403A; }
 .opt.dim { opacity: 0.42; box-shadow: none; }
+
+/* 对错不只靠颜色：末尾追加可辨记号，色觉障碍与低对比环境下也能读 */
+.opt.right::after {
+  content: "✓";
+  flex: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: #22664E;
+}
+.opt.wrong::after {
+  content: "✕";
+  flex: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: #94403A;
+}
+html[data-theme="dark"] .opt.right::after { color: #7ee0a8; }
+html[data-theme="dark"] .opt.wrong::after { color: #ff9d9a; }
+
+/* 键盘焦点：只对键盘操作显示焦点环，鼠标点击不出现 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn:focus-visible,
+.opt:focus-visible,
+.seg-btn:focus-visible,
+.tab:focus-visible,
+.book:focus-visible,
+.sw:focus-visible,
+.speak:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: var(--raise-xs);
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ---------- 反馈 ---------- */
 .feedback {
@@ -994,7 +1042,8 @@ html[data-theme="dark"] .opt.right .key { color: #7ee0a8; }
 html[data-theme="dark"] .opt.right .opt-en,
 html[data-theme="dark"] .opt.right .opt-zh,
 html[data-theme="dark"] .feedback.right { color: #7ee0a8; }
-html[data-theme="dark"] .spellbox input.right { color: #7ee0a8; }
+html[data-theme="dark"] .spellbox input.right { color: #7ee0a8; background: #1d3a2b; }
+html[data-theme="dark"] .spellbox input.wrong { color: #ff9d9a; background: #3d2020; }
 html[data-theme="dark"] .opt.wrong { background: #3d2020; color: #ff9d9a; }
 html[data-theme="dark"] .opt.wrong .key { color: #ff9d9a; }
 html[data-theme="dark"] .feedback.wrong,

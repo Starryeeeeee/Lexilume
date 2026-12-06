@@ -481,5 +481,49 @@ ok('删除名单：并集去重', s6.mineRemoved.join(',') === 'x,y,z', JSON.str
 const s7 = WL.sync.mergeData({}, {});
 ok('两边都没有这些内容 → 结果不带 meta', s7.meta === undefined);
 
+console.log('\n[15] 导入解析与备份校验');
+
+const IMP = W4.importer;
+ok('导入解析逻辑已导出', !!(IMP && IMP.parseRows && IMP.splitLine && IMP.validateBackup));
+
+// 引号包裹：字段内含逗号与转义双引号
+const csv = 'abandon, /əˈbændən/, v., 放弃；抛弃, She said "no", 她说"不"\n' +
+  'absorb, /əbˈzɔːb/, v., 吸收；理解, Plants absorb water., 植物吸收水分。';
+const parsedCsv = IMP.parseRows(csv);
+ok('引号内的逗号不被切开', parsedCsv.rows.length === 2, '解析出 ' + parsedCsv.rows.length + ' 行');
+ok('双引号内转义还原', parsedCsv.rows[0].ex === 'She said "no"', JSON.stringify(parsedCsv.rows[0].ex));
+ok('正常行没有进拒绝清单', parsedCsv.rejected.length === 0, JSON.stringify(parsedCsv.rejected));
+
+// 制表符分隔优先于逗号
+const tsv = IMP.parseRows('grasp\t/grasp/\tv.\t抓住，领会');
+ok('制表符分隔可解析', tsv.rows.length === 1 && tsv.rows[0].tr === '抓住，领会');
+
+// 逐行拒绝必须给出原因，而不是静默跳过
+const badIn = IMP.parseRows([
+  'onlyword',
+  '123abc, 数字开头',
+  '中文词, 不是英文',
+  'sound, /saʊnd/, v.',
+  '',
+  '# 这是注释'
+].join('\n'));
+ok('无效行全部进拒绝清单', badIn.rejected.length === 4, '拒绝了 ' + badIn.rejected.length + ' 行');
+ok('拒绝项带行号与原因', badIn.rejected.every(function (r) { return r.line > 0 && !!r.why; }));
+ok('只有单词 → 提示缺释义', badIn.rejected[0].why.indexOf('释义') >= 0, badIn.rejected[0].why);
+ok('非英文单词 → 明确说明', badIn.rejected[1].why.indexOf('不是英文单词') >= 0, badIn.rejected[1].why);
+ok('音标后无释义 → 明确说明', badIn.rejected[3].why.indexOf('没有释义') >= 0, badIn.rejected[3].why);
+ok('不合格输入不会产出词条', badIn.rows.length === 0);
+
+// 只有 word + 释义也能收
+const minimal = IMP.parseRows('vivid, 生动的');
+ok('word + 释义 最少两列可导入', minimal.rows.length === 1 && minimal.rows[0].tr === '生动的');
+
+// 备份校验
+ok('非对象 → 拒绝', typeof IMP.validateBackup(null) === 'string');
+ok('缺 books 字段 → 拒绝', typeof IMP.validateBackup({ log: {} }) === 'string');
+ok('books 为空 → 拒绝', typeof IMP.validateBackup({ books: {} }) === 'string');
+const vb = IMP.validateBackup({ books: { gk: { a: 1, b: 2 } }, log: { '2026-12-01': {} } });
+ok('合法备份返回统计', typeof vb === 'object' && vb.bookN === 1 && vb.wordN === 2 && vb.dayN === 1, JSON.stringify(vb));
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
 process.exit(fail ? 1 : 0);

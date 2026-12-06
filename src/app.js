@@ -14,6 +14,9 @@ window.WL = window.WL || {};
 
   var bookCache = {};
 
+  // 每日配额的低 / 常规两档（与 store 里同一份定义，避免两处漂移）
+  var QUOTA_PRESETS = WL.store.QUOTA_PRESETS;
+
   // 练习模式一轮的题数
   var PRACTICE_SIZE = 10;
 
@@ -131,13 +134,18 @@ window.WL = window.WL || {};
     due.sort(function (a, b) {
       return WL.srs.overdueDays(b.st, now, chs) - WL.srs.overdueDays(a.st, now, chs);
     });
-    due = due.slice(0, cfg.reviewLimit);
+    // 轻量短时模式：只清到期复习，且复习量封顶 30；实在没有到期词才给几个新词，不空转
+    var quick = !!cfg.quickMode && mode !== 'new';
+    var QUICK_REVIEW_CAP = 30;
     if (mode === 'new') due = [];
+    else due = due.slice(0, quick ? Math.min(cfg.reviewLimit, QUICK_REVIEW_CAP) : cfg.reviewLimit);
 
     var fresh = mode === 'review' ? [] : book.words.filter(function (w) { return !prog[w.id]; });
     if (cfg.shuffleNew) fresh = WL.quiz.shuffle(fresh);
     // extraNew：配额用完后用户主动选择的加学数量，仅本次会话生效
-    fresh = fresh.slice(0, extraNew || cfg.newLimit);
+    var freshCap = extraNew || cfg.newLimit;
+    if (quick) freshCap = due.length ? 0 : Math.min(freshCap, 5);
+    fresh = fresh.slice(0, freshCap);
 
     if (!due.length && !fresh.length) {
       toast(mode === 'review' ? '当前没有到期复习的词' : '当前没有要学的内容，可以先导入词表');
@@ -1884,6 +1892,13 @@ window.WL = window.WL || {};
     collect: collectLookup
   };
 
+  // 导入与备份校验的纯逻辑导出（selftest 直接测解析与拒绝原因）
+  WL.importer = {
+    parseRows: parseRows,
+    splitLine: splitLine,
+    validateBackup: validateBackup
+  };
+
   // 打开词表页时静默检查：有没导入过的就并入《时文积累》。十分钟内只查一次。
   var autoDaily = { busy: false, last: 0 };
 
@@ -2011,6 +2026,8 @@ window.WL = window.WL || {};
       ];
       S.lookup.collect = obj;
       S.lookup.loading = false;
+      // 查词历史落本机，刷新不丢（上限 50 条，不参与同步）
+      WL.store.pushLookupHistory(word, obj);
       render();
     }).catch(function (e) {
       S.lookup.loading = false;
@@ -2243,6 +2260,17 @@ window.WL = window.WL || {};
         var it = el('div', 'wrongitem');
         it.appendChild(el('span', 'w', w.w));
         it.appendChild(el('span', 't', w.tr || ''));
+        // 删除：只删收藏不写删除名单的话，刷新会被 books.js 重建回来，所以两步都要做
+        var del = el('button', 'btn ghost', '删除');
+        del.style.cssText = 'padding:6px 14px;margin-left:auto;flex:none';
+        del.onclick = function () {
+          WL.store.removeLookupWord(w.w);
+          WL.store.addMineRemoved(w.w);
+          mergeLookupIntoMine();
+          toast('已删除「' + w.w + '」');
+          render();
+        };
+        it.appendChild(del);
         list.appendChild(it);
       });
       sc.appendChild(list);
@@ -2375,13 +2403,30 @@ window.WL = window.WL || {};
     taField.appendChild(ta);
     imp.appendChild(taField);
 
+    // 解析失败的行就摆在这里说清楚，不静默吞掉
+    var rejectBox = el('div', 'small');
+    rejectBox.style.cssText = 'display:none;margin-top:10px;line-height:1.8;color:var(--wrong)';
+    imp.appendChild(rejectBox);
+
     var row = el('div', 'row');
     row.style.marginTop = '12px';
     var doImport = el('button', 'btn primary', '导入');
     doImport.onclick = function () {
       var text = ta.value.trim();
       if (!text) { toast('先粘贴一些内容'); return; }
-      var rows = parseRows(text);
+      var parsed = parseRows(text);
+      var rows = parsed.rows;
+      // 逐行拒绝必须有话可说：部分失败时把前三条原因摆出来，不静默吞
+      if (parsed.rejected.length) {
+        var why = parsed.rejected.slice(0, 3).map(function (r) {
+          return '第 ' + r.line + ' 行：' + r.why;
+        }).join('；');
+        rejectBox.textContent = '跳过 ' + parsed.rejected.length + ' 行 —— ' + why +
+          (parsed.rejected.length > 3 ? ' 等' : '');
+        rejectBox.style.display = 'block';
+      } else {
+        rejectBox.style.display = 'none';
+      }
       if (!rows.length) { toast('没有解析到有效单词'); return; }
       var bookName = nameInput.value.trim();
       var target = curBook();
@@ -2411,6 +2456,8 @@ window.WL = window.WL || {};
         bookCache[id] = null;
         WL.store.setConfig({ book: id });
         S.bookId = id;
+        // 整本新建的词书，撤销 = 删掉这本书
+        WL.store.saveLastImport({ bookId: id, bookName: bookName, mode: 'book', count: kept.length, at: Date.now() });
         toast('已新建「' + bookName + '」，导入 ' + kept.length + ' 词' + dupNote);
       } else if (target) {
         var start = target.words.length;
@@ -2419,6 +2466,11 @@ window.WL = window.WL || {};
         target.byId = null;
         bookCache[target.id] = null;
         if (WL.store.isUserBook(target.id)) WL.store.upsertUserBook(target);
+        // 追加式导入，撤销 = 只移除这批词 id
+        WL.store.saveLastImport({
+          bookId: target.id, bookName: target.name, mode: 'append',
+          count: kept.length, ids: kept.map(function (r) { return r.id; }), at: Date.now()
+        });
         toast('已追加 ' + kept.length + ' 词到「' + target.name + '」' + dupNote +
           (WL.store.isUserBook(target.id) ? '' : '（内置词书的追加内容刷新后不保留，长期使用建议新建词表）'));
       }
@@ -2433,6 +2485,50 @@ window.WL = window.WL || {};
     };
     row.appendChild(tmpl);
     imp.appendChild(row);
+
+    // 撤销上一次导入：整本新建的删书，追加的按词 id 精确移除
+    var lastImp = WL.store.getLastImport();
+    if (lastImp && lastImp.count) {
+      var undo = el('button', 'btn ghost block', '撤销上次导入（' + lastImp.count + ' 词）');
+      undo.style.marginTop = '10px';
+      undo.onclick = function () {
+        var b = getBook(lastImp.bookId);
+        if (lastImp.mode === 'book') {
+          if (!b) { WL.store.clearLastImport(); toast('那本词表已经不在了'); render(); return; }
+          if (!confirm('撤销会删除刚建好的「' + lastImp.bookName + '」及其 ' +
+            Object.keys(WL.store.getProgress(lastImp.bookId)).length + ' 条进度。确定吗？')) return;
+          WL.books = (WL.books || []).filter(function (x) { return x.id !== lastImp.bookId; });
+          WL.store.removeUserBook(lastImp.bookId);
+          WL.store.resetBook(lastImp.bookId);
+          delete bookCache[lastImp.bookId];
+          if (WL.store.getConfig().book === lastImp.bookId) {
+            WL.store.setConfig({ book: (WL.books[0] || {}).id });
+            S.bookId = (WL.books[0] || {}).id;
+          }
+        } else {
+          if (!b) { WL.store.clearLastImport(); toast('那本词表已经不在了'); render(); return; }
+          var drop = {};
+          (lastImp.ids || []).forEach(function (id) { drop[id] = 1; });
+          var progB = WL.store.getProgress(lastImp.bookId);
+          var before = b.words.length;
+          b.words = b.words.filter(function (w) {
+            if (!drop[w.id]) return true;
+            delete progB[w.id];          // 顺带清掉这批词的学习进度
+            return false;
+          });
+          b.byId = {};
+          b.words.forEach(function (w) { b.byId[w.id] = w; });
+          WL.store.flush();
+          bookCache[lastImp.bookId] = null;
+          if (WL.store.isUserBook(lastImp.bookId)) WL.store.upsertUserBook(b);
+          if (WL.sync) WL.sync.markDirty();
+          toast('已移除 ' + (before - b.words.length) + ' 词');
+        }
+        WL.store.clearLastImport();
+        render();
+      };
+      imp.appendChild(undo);
+    }
     wrap.appendChild(imp);
 
     var daily = el('div', 'card');
@@ -2536,18 +2632,32 @@ window.WL = window.WL || {};
     return out.map(function (s) { return s.trim(); });
   }
 
-  function parseRows(text) {
+  // 解析导入文本。返回 { rows, rejected }：
+  // rejected 里是没能收下的行与原因，调用方必须把它显示出来，不能静默吞掉。
+  function parseRows(text, stamp) {
     var lines = text.split(/\r?\n/);
     var out = [];
-    var stamp = Date.now().toString(36);
+    var rejected = [];
+    stamp = stamp || Date.now().toString(36);
     lines.forEach(function (line, i) {
-      line = line.trim();
-      if (!line || /^#/.test(line)) return;
-      var sep = line.indexOf('\t') >= 0 ? '\t' : ',';
-      var p = splitLine(line, sep);
-      if (p.length < 2) return;
+      var raw = line.trim();
+      if (!raw || /^#/.test(raw)) return;   // 空行与注释是有意为之，不算拒绝
+      var lineNo = i + 1;
+      var sep = raw.indexOf('\t') >= 0 ? '\t' : ',';
+      var p = splitLine(raw, sep);
+      if (p.length < 2) {
+        rejected.push({ line: lineNo, text: raw, why: '只有单词，缺少释义' });
+        return;
+      }
       var w = p[0];
-      if (!/^[a-zA-Z][a-zA-Z\s'\-\.]*$/.test(w)) return;
+      if (!w) {
+        rejected.push({ line: lineNo, text: raw, why: '第一个字段是空的' });
+        return;
+      }
+      if (!/^[a-zA-Z][a-zA-Z\s'\-\.]*$/.test(w)) {
+        rejected.push({ line: lineNo, text: raw, why: '「' + w.slice(0, 24) + '」不是英文单词（含数字、符号或中文）' });
+        return;
+      }
 
       var rec = { id: 'imp-' + stamp + '-' + i, w: w, ph: '', pos: '', tr: '', ex: '', exCn: '' };
       var rest = p.slice(1);
@@ -2556,14 +2666,20 @@ window.WL = window.WL || {};
       if (rest[k] && /^(n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|phr|aux)\./i.test(rest[k])) {
         rec.pos = rest[k]; k++;
       }
-      if (!rest[k]) return;
+      if (!rest[k]) {
+        rejected.push({ line: lineNo, text: raw, why: '音标/词性之后没有释义' });
+        return;
+      }
       rec.tr = rest[k]; k++;
       if (rest[k]) { rec.ex = rest[k]; k++; }
       if (rest[k]) { rec.exCn = rest[k]; }
-      if (!rec.tr) return;
+      if (!rec.tr) {
+        rejected.push({ line: lineNo, text: raw, why: '释义为空' });
+        return;
+      }
       out.push(rec);
     });
-    return out;
+    return { rows: out, rejected: rejected };
   }
 
   // 恢复前的备份校验：结构合法返回统计，否则返回错误原因字符串
@@ -3129,6 +3245,40 @@ window.WL = window.WL || {};
 
     pref.appendChild(h('<div class="small muted">复习上限到了不会丢词，没复习完的会在之后几天优先补上。</div>'));
 
+    // 配额两档：不用每次去改两个数字框
+    var curPreset = (cfg.newLimit === QUOTA_PRESETS.low.newLimit && cfg.reviewLimit === QUOTA_PRESETS.low.reviewLimit)
+      ? 'low' : 'normal';
+    var presetRow = el('div');
+    presetRow.style.marginTop = '10px';
+    presetRow.appendChild(segGroup(
+      [['low', '低档 · 10/40'], ['normal', '常规 · 20/60']],
+      curPreset,
+      function (v) {
+        var q = QUOTA_PRESETS[v];
+        if (!q) return;
+        WL.store.setConfig({ newLimit: q.newLimit, reviewLimit: q.reviewLimit });
+        toast('已切到' + (v === 'low' ? '低档配额' : '常规配额'));
+      }
+    ));
+    pref.appendChild(presetRow);
+
+    // 轻量短时模式
+    var quickRow = el('div', 'spread');
+    quickRow.style.marginTop = '18px';
+    var quickLeft = el('div');
+    quickLeft.appendChild(el('div', null, '轻量短时模式'));
+    quickLeft.appendChild(el('div', 'small muted', '只清到期复习；没有到期词时才给 5 个新词'));
+    quickRow.appendChild(quickLeft);
+    var quickSw = el('div', 'sw' + (cfg.quickMode ? ' on' : ''));
+    quickSw.onclick = function () {
+      var v = !WL.store.getConfig().quickMode;
+      WL.store.setConfig({ quickMode: v });
+      quickSw.classList.toggle('on', v);
+      toast(v ? '已开启轻量短时模式' : '已关闭轻量短时模式');
+    };
+    quickRow.appendChild(quickSw);
+    pref.appendChild(quickRow);
+
     pref.appendChild(h('<div class="set-sub" style="margin-top:18px">训练题型</div>'));
 
     // 基底题型：看词选义，始终启用
@@ -3249,7 +3399,7 @@ window.WL = window.WL || {};
     // 修复：2bd6e89 排版重构把 wrap.appendChild(ck) 删掉后只补回了 c5，查词卡从此不再渲染
     grid.appendChild(ck);
     // 版本水印：缓存卡住时，用户一眼能看出自己拿的是不是旧版
-    var ver = el('div', 'small muted', 'v71 · 深色模式');
+    var ver = el('div', 'small muted', 'v72 · 短时模式与撤销导入');
     ver.style.marginTop = '8px';
     ver.style.color = 'var(--accent-deep)';
     ck.appendChild(ver);

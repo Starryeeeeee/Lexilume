@@ -12,7 +12,9 @@ window.WL = window.WL || {};
     daily: 'wl.daily.v1',          // 已导入的时文词表文件名
     lookup: 'wl.lookup.v1',        // 查词收藏的词条（并入「我的积累」词书）
     mineDel: 'wl.mineDel.v1',      // 「我的积累」里被删掉的词（内置词删了不能复活）
-    meta: 'wl.meta.v1'            // 本地改动时间戳（userBooksAt / lookupAt，跨设备合并用）
+    meta: 'wl.meta.v1',           // 本地改动时间戳（userBooksAt / lookupAt，跨设备合并用）
+    lastImport: 'wl.lastImport.v1',// 最近一次导入批次（用于撤销）
+    lookupHist: 'wl.lookup.hist.v1'// 查词历史（本机留存，上限 50 条，不参与同步）
   };
 
   var DEFAULT_CONFIG = {
@@ -23,8 +25,12 @@ window.WL = window.WL || {};
     sound: true,
     shuffleNew: false,
     activeTypes: ['en2cn', 'cn2en'],
+    quickMode: false,  // 轻量短时模式：本次只做复习，有新词就少放几个
     lookupKey: ''   // 查词用的 Agnes API Key（只存本机，不上云、不进仓库）
   };
+
+  // 每日配额的低 / 常规两档（低档只压新学，复习上限不动，避免到期词积压）
+  var QUOTA_PRESETS = { low: { newLimit: 10, reviewLimit: 40 }, normal: { newLimit: 20, reviewLimit: 60 } };
 
   var cache = {};
   var dirty = {};
@@ -386,6 +392,47 @@ window.WL = window.WL || {};
     saveMineRemoved(getMineRemoved().filter(function (x) { return x !== key; }));
   }
 
+
+  /* 导入批次撤销：记住最近一次导入写进去的词 id，误导入后一键移除 */
+  function saveLastImport(batch) {
+    writeJSON(K.lastImport, batch);
+  }
+
+  function getLastImport() {
+    return readJSON(K.lastImport, null);
+  }
+
+  function clearLastImport() {
+    try { localStorage.removeItem(K.lastImport); } catch (e) { /* 忽略 */ }
+  }
+
+  /* 查词历史：刷新不丢，上限 50 条，只存本机（不进同步、不进备份） */
+  var HIST_MAX = 50;
+
+  function getLookupHistory() {
+    return readJSON(K.lookupHist, []);
+  }
+
+  function pushLookupHistory(word, result) {
+    var key = String(word || '').toLowerCase();
+    if (!key) return [];
+    var list = getLookupHistory().filter(function (h) { return h.w !== key; });
+    list.unshift({
+      w: key,
+      at: Date.now(),
+      tr: (result && result.meaning) || '',
+      ph: (result && result.phonetic) || '',
+      pos: (result && result.pos) || ''
+    });
+    list = list.slice(0, HIST_MAX);
+    writeJSON(K.lookupHist, list);
+    return list;
+  }
+
+  function clearLookupHistory() {
+    try { localStorage.removeItem(K.lookupHist); } catch (e) { /* 忽略 */ }
+  }
+
   function usage() {
     var total = 0;
     try {
@@ -417,6 +464,7 @@ window.WL = window.WL || {};
   }
 
   WL.store = {
+    QUOTA_PRESETS: QUOTA_PRESETS,
     getConfig: getConfig,
     setConfig: setConfig,
     getProgress: getProgress,
@@ -453,6 +501,12 @@ window.WL = window.WL || {};
     getMineRemoved: getMineRemoved,
     addMineRemoved: addMineRemoved,
     removeMineRemoved: removeMineRemoved,
+    saveLastImport: saveLastImport,
+    getLastImport: getLastImport,
+    clearLastImport: clearLastImport,
+    getLookupHistory: getLookupHistory,
+    pushLookupHistory: pushLookupHistory,
+    clearLookupHistory: clearLookupHistory,
     usage: usage,
     available: available,
     origin: origin
