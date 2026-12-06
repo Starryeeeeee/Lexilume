@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.7.0';
+  var APP_VERSION = 'v1.7.1';
 
   // 页脚：只显示语义化版本号，安静地待在页面最下面
   function pageFoot() {
@@ -417,7 +417,7 @@ window.WL = window.WL || {};
 
   // 一段队列走完之后去哪，由当前阶段决定
   /* ---------- 上一题回顾 ----------
-     只读：把当前题目暂时换成上一个词的词卡，看完点「继续做题」回到原题。
+     只读：把当前题目暂时换成上一个词的词卡，看完点「Got it!」回到原题。
      不前进队列、不重答、不改调度、不计分。 */
 
   // 上一个词能不能回顾：往前找最近一个已经出现过的词，跳过重复项
@@ -1303,7 +1303,7 @@ window.WL = window.WL || {};
     top.appendChild(el('div', null, stage + ' · ' + where));
     var topRight = el('div', 'study-top-right');
 
-    // 上一题：换到回顾页，看完点「继续做题」回到原题，不重答、不改队列。
+    // 上一题：换到回顾页，看完点「Got it!」回到原题，不重答、不改队列。
     // 已经在回顾态时，这个按钮变成「返回本题」
     var inReview = !!s.prevCard;
     var backBtn = el('button', 'btn ghost btn-step', inReview ? '返回本题' : '上一题');
@@ -1332,16 +1332,16 @@ window.WL = window.WL || {};
     wrap.appendChild(bar);
 
     if (s.prevCard) {
-      // 回顾上一题：只读词卡，点「继续做题」回到原题
+      // 回顾上一题：只读词卡，点「Got it!」回到原题
       var pw = wordOf(s.prevCard);
       if (pw) {
-        wrap.appendChild(learnCard(pw, '继续做题', closePrevCard));
+        wrap.appendChild(learnCard(pw, 'Got it!', closePrevCard));
       } else {
         s.prevCard = null;
         wrap.appendChild(questionCard(word));
       }
     } else if (s.retryCard) {
-      wrap.appendChild(learnCard(word, '看懂了，继续', leaveRetry));
+      wrap.appendChild(learnCard(word, 'Got it!', leaveRetry));
     } else {
       wrap.appendChild(questionCard(word));
     }
