@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.9.1';
+  var APP_VERSION = 'v1.9.2';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2326,19 +2326,18 @@ window.WL = window.WL || {};
     var st = S.lookup = S.lookup || { msgs: [], loading: false, error: null, collect: null };
     if (!st.msgs) st.msgs = [];
 
-    var card = el('div', 'card');
+    var card = el('div', 'card lk-card');
     card.appendChild(el('h2', 'section', '查词'));
     if (!cfg.lookupKey) {
       card.appendChild(h('<div class="small muted" style="line-height:1.8">' +
         '还没有 Agnes Key。到「设置 → 查词」粘贴一次（<code>sk-</code> 开头，只存本机、退出登录即清除）。</div>'));
     }
 
-    // 对话流
-    var chat = el('div');
-    chat.style.cssText = 'margin:14px 0 0';
+    // 对话流：独立滚动区，输入区固定在卡片底部（不随对话变长往下跑）
+    var chat = el('div', 'lk-chat');
 
     if (!st.msgs.length && !st.loading) {
-      chat.appendChild(h('<div class="small muted" style="line-height:1.8">' +
+      chat.appendChild(h('<div class="lk-hint">' +
         '输入一个单词或短语开始（如 inevitable、keep to oneself）。查完可以继续追问，比如「它和 unavoidable 有什么区别」。</div>'));
     }
 
@@ -2393,7 +2392,7 @@ window.WL = window.WL || {};
     });
 
     if (st.loading) {
-      var loading = el('div', 'lk-msg');
+      var loading = el('div', 'lk-msg loading');
       loading.appendChild(el('div', 'lk-who', 'Agnes'));
       loading.appendChild(el('div', 'lk-text muted', '正在思考…'));
       chat.appendChild(loading);
@@ -2406,6 +2405,9 @@ window.WL = window.WL || {};
     }
 
     card.appendChild(chat);
+
+    // 底部固定区：输入行 + 新查询，始终贴在卡片底边
+    var foot = el('div', 'lk-foot');
 
     // 输入行：有上文时是追问，没有时是查词
     var row = el('div', 'row lk-input-row');
@@ -2430,18 +2432,18 @@ window.WL = window.WL || {};
     goBtn.onclick = submit;
     input.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
 
-    card.appendChild(row);
+    foot.appendChild(row);
 
     // 已有对话时给一个「新查询」按钮
     if (st.msgs.length) {
-      var clearBtn = el('button', 'btn ghost', '新查询');
-      clearBtn.style.marginTop = '10px';
+      var clearBtn = el('button', 'btn ghost lk-clear', '新查询');
       clearBtn.onclick = function () {
         S.lookup = { msgs: [], loading: false, error: null, collect: null };
         render();
       };
-      card.appendChild(clearBtn);
+      foot.appendChild(clearBtn);
     }
+    card.appendChild(foot);
 
     wrap.appendChild(card);
 

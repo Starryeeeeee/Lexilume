@@ -674,7 +674,9 @@ textarea:focus-visible {
 
 /* 查词输入行：与设置页输入框同一套新拟态内凹，只是比表单略窄一些
    （它和「讲解」按钮并排，不能像 .field 那样占满整行） */
-.lk-input-row { margin-top: 14px; flex-wrap: nowrap; gap: 10px; }
+.lk-input-row { flex-wrap: nowrap; gap: 10px; }
+/* 「新查询」跟在输入行下方，始终在固定区内 */
+.lk-clear { margin-top: 10px; padding: 9px 16px; font-size: 13px; }
 .lk-input {
   flex: 1;
   min-width: 0;
@@ -1136,12 +1138,38 @@ textarea:focus-visible {
 .lock a:hover { text-decoration: underline; }
 
 /* ---------- 查词对话 ---------- */
+/* 查词卡片：固定高度 + 内部滚动，输入区常驻底部。
+   这样宽度与卡片高度都不随对话长度跳动。 */
+.lk-card {
+  display: flex;
+  flex-direction: column;
+  height: min(68vh, 640px);
+  min-height: 380px;
+}
+.lk-chat {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 14px 0 0;
+  padding-right: 6px;   /* 给滚动条留位，避免内容贴边 */
+}
+.lk-foot {
+  flex: none;
+  padding-top: 16px;
+  margin-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+html[data-theme="dark"] .lk-foot { border-top-color: rgba(255, 255, 255, 0.09); }
+
+/* 气泡基类：宽度跟随内容，但有下限，避免「你」「正在思考…」窄成一条 */
 .lk-msg {
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--bg-soft);
   box-shadow: var(--raise-xs);
-  max-width: 92%;
+  width: fit-content;
+  min-width: 88px;
+  max-width: 88%;
   margin-bottom: 12px;
 }
 .lk-msg.user {
@@ -1149,10 +1177,29 @@ textarea:focus-visible {
   background: #E4EAF4;
   box-shadow: var(--press-xs);
 }
-/* 首轮结构词卡：在容器内水平居中（用户/追问气泡保持对话式左右对齐） */
+/* 首轮结构词卡：本质是「文档卡片」而不是聊天气泡，
+   固定占满内容区宽度，宽度不再随释义长短跳动。 */
 .lk-msg.result {
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+}
+/* 空态提示：一直是满宽，不参与气泡宽度变化 */
+.lk-hint {
+  line-height: 1.8;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* 加载态预留高度，避免「从无到有」的高度突跳 */
+.lk-msg.loading {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .lk-who {
   font-size: 11px;
