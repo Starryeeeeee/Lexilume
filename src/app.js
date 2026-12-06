@@ -23,12 +23,37 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.7.1';
+  var APP_VERSION = 'v1.8.0';
 
-  // 页脚：只显示语义化版本号，安静地待在页面最下面
+  /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
+     许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
+  var LICENSES = [
+    ['Fluent Emoji 3D', 'Microsoft，MIT 许可，用于完成页插画'],
+    ['Noto Serif SC', 'SIL OFL 1.1，中文衬线字体'],
+    ['Inter · JetBrains Mono · Noto Serif', 'SIL OFL 1.1，拉丁与等宽字体'],
+    ['Anthropic Sans / Serif / Mono', 'Anthropic 版权所有；仅个人本机使用，不随公开站点分发']
+  ];
+
   function pageFoot() {
     var f = el('div', 'page-foot');
+    f.appendChild(el('span', null, '© ' + new Date().getFullYear() + ' Starryeeeeee'));
     f.appendChild(el('span', null, APP_VERSION));
+
+    var lic = el('button', 'foot-link', 'Licenses');
+    lic.onclick = function () {
+      var box = document.getElementById('lic-panel');
+      if (box) { box.parentNode.removeChild(box); return; }
+      box = el('div', 'lic-panel');
+      box.id = 'lic-panel';
+      LICENSES.forEach(function (it) {
+        var row = el('div', 'lic-row');
+        row.appendChild(el('span', 'lic-name', it[0]));
+        row.appendChild(el('span', 'lic-note', it[1]));
+        box.appendChild(row);
+      });
+      f.parentNode.insertBefore(box, f.nextSibling);
+    };
+    f.appendChild(lic);
     return f;
   }
 
