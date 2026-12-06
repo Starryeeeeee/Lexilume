@@ -132,9 +132,9 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
 scripts/daily_words/  时文词生成器（纯标准库；含 81 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
-sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v59；cache-first，需配合 index.html 的更新提示）
+sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v71；cache-first，需配合 index.html 的更新提示）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
-tools/selftest.js     79 项核心自检：node tools/selftest.js
+tools/selftest.js     93 项核心自检：node tools/selftest.js
 tools/build-books.js  大词书重新生成（需先下载源数据，见文件头说明）
 tools/make-icons.js   重新生成图标（纯 Node 手写 PNG 编码）
 改进方向.md           滚动待办清单（做完即删，勿当存档）
@@ -168,12 +168,14 @@ HANDOVER.md           本文档
 22. **音标仍可能出错**：词库里的音标是「'」和 `(ə)` 那套旧记法，不能直接覆盖模型的 IPA（`examine` 甚至带 `/ eg-/`）。实测 9 个词里 1 个错（require 写成 /rɪˈkɪə/）。目前只记在产物里，人工发现可 `force` 重生成。
 23. **内置词书的词删了会复活**（2026-11-28）：`data/books.js` 每次启动重建「我的积累」，光从内存 `filter` 掉，刷新就回来。必须写 `wl.mineDel.v1` 删除名单，`mergeLookupIntoMine()` 开头按名单过滤。
 24. **模型输出不能直接进 innerHTML**：追问回答里会带 `**加粗**`。正解是先 `esc()` 转义再放开 `**`（`lkRich()`），顺序反了就是 XSS 口子。
+26. **专有字体进了公开仓库**（2026-12-05）：`assets/fonts/Anthropic*.woff2` 是 Anthropic 的商用字体，`8a664fe` 恢复它们的前提是「仓库将设为私密」，但截至 2026-12-06 仓库仍是 public（API 查 `private: false`）。再分发或商用前必须确认授权，或换回 OFL 字体（`481a166` 那次的替代方案：Inter / JetBrains Mono / Noto Serif）。
+27. **SW 是 cache-first**：`sw.js` 命中缓存直接返回，新版本只后台写入，用户第一次打开必定是旧代码，第二次才生效。判断「功能没上线」前先 `grep` 线上文件，再怀疑缓存（`2026-12-03` 查词卡消失就是缓存，不是代码）。
 25. **localStorage 存密钥只防「泄露」，不防「拿到这台机器的人」**：用户问过安全性，已如实说明：公开仓库/备份都不是问题（已剔除），但浏览器里是明文。真要彻底不落地得走服务端代转。
 
 ## 七、验证手段（改完必跑）
 
 ```bash
-node tools/selftest.js          # 79 项，全过才算动过核心（含 WL.daily / WL.lookup 的纯逻辑）
+node tools/selftest.js          # 93 项，全过才算动过核心（含 WL.daily / WL.lookup 的纯逻辑）
 python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 81 项
 ```
 
@@ -221,6 +223,7 @@ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 8
 - 老版本按天一本的 `daily-YYYY-MM-DD` 会在首次打开时被 `migrateDailyBooks()` 吸收：**进度按词 id 原样搬到 `daily`**，旧书与旧进度键清掉，`cfg.book` 若指向被删的书会自动切到 `daily`。
 - 生成器侧 `learner.read_daily_history` 先查 `books['daily']`，再兼容旧的 `books['daily-<日期>']`，否则难度阶梯会突然读不到数据。
 - 代价：这本书会一直长（一年约 4000–5000 词、几百 KB）。真顶到 localStorage 上限时，优先按年份拆分。
+- **cron 延迟会跨天，导致整天空缺**（2026-12-02 实际缺失）：GitHub 对低活跃仓库的定时任务常晚 2–5 小时，两个时段（22:00 / 23:30 UTC）都落到次日北京时间时，前一天就再没有运行、也没有文件。补法：手动触发并填 `date` + `article_url`（两者必须同填，否则会被日期守卫拦下）。要彻底修得把「运行时的北京日期」改成「计划时段的日期」，代价是拿不到可靠的计划时间。
 
 ## 九、查词与「我的积累」（2026-11-28 上线）
 
