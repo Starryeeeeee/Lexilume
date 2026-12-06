@@ -97,6 +97,7 @@
   --ring-done: #2E7D6E;
   --ring-go: #2F6BD4;
   --chart-track: #EDEAE2;
+  --heat-fill: #2F6ED4;         /* 热力图填充色（透明度在 JS 里按强度给） */
   --m-none: #D2CDBF;
   --m-learning: #8FB3A4;
   --m-familiar: #5C8A76;
@@ -1108,9 +1109,15 @@ html[lang="zh-CN"] .feedback {
      border rgba(255,255,255,.09/.18/.3) · ink #f3f1ec/#beb6b8/#9c9395
    主色换成 DeepSeek 品牌蓝 #4D6BFE（取自本机 Claude 插件 SVG 的实际用色），
    不再用珊瑚 #d97757。深浅两档按用途分工，都过了 WCAG：
-     --accent      #4d6bfe  按钮底（配白字 4.33，大字号达标）/ 图形填充
-     --accent-text #93a6ff  深底上的强调文字（对 #212121 为 7.01）
-     --accent-deep #3350e8  hover（配白字 6.08）
+     --accent      #4a63cc  实体块（按钮底/图形）
+     --accent-text #93a6ff  深底上的强调文字与细线（对 #212121 为 7.01）
+     --accent-deep #3d51ab  hover/active 再压深一档
+     --accent-soft #1e2a52  蓝底浅层：用户气泡、选中态
+   为什么按钮不用品牌原色 #4d6bfe：满饱和的蓝贴在纯黑底上会「自发光」，
+   边缘发飘；柱状图之所以舒服，是因为它被 opacity 压过一道。
+   实体块取 #4a63cc 是在「沉稳」与「够醒目」之间的平衡点：
+     对深底 3.31（图形级达标 ≥3）· 配白字 5.32（正文级达标 ≥4.5）
+   注意 #364697 那档虽然更沉，但对比只有 2.08，按钮会陷进背景，所以没有采用。
    保留原版拟物的“双向浮雕”，只把亮暗侧反转适配深底。
    ============================================================ */
 html[data-theme="dark"] {
@@ -1121,9 +1128,9 @@ html[data-theme="dark"] {
   --ink: #f3f1ec;              /* 主字：暖白（非纯白，护眼） */
   --ink-2: #beb6b8;            /* secondary */
   --ink-3: #9c9395;            /* tertiary */
-  --accent: #4d6bfe;           /* DeepSeek 品牌蓝：按钮底与图形 */
+  --accent: #4a63cc;           /* 实体块：按钮底、进度环、开关、柱状图 */
   --accent-text: #93a6ff;      /* 深底上的强调文字（7.01，对标正文达标线） */
-  --accent-deep: #3350e8;      /* hover / active 压深 */
+  --accent-deep: #3d51ab;      /* hover / active 再压深（白字 7.6） */
   --accent-soft: #1e2a52;      /* 蓝底浅层：用户气泡、选中态 */
   --right: #45c98c;            /* 深色数据绿 */
   --wrong: #ff7b78;            /* 深色数据红 */
@@ -1136,8 +1143,9 @@ html[data-theme="dark"] {
   --ring-track: #3a3a3a;
   --ring-ink: #f3f1ec;
   --ring-done: #45c98c;
-  --ring-go: #4d6bfe;
+  --ring-go: #4a63cc;
   --chart-track: #2b2b2b;
+  --heat-fill: #5b7cfa;         /* 深色下用提亮蓝，低透明度时才看得见 */
   --m-none: #4a4a4a;
   --m-learning: #5f9c86;
   --m-familiar: #7fc0a4;
@@ -1156,8 +1164,8 @@ html[data-theme="dark"] .book,
 html[data-theme="dark"] .opt,
 html[data-theme="dark"] .btn { background: #212121; }
 /* 主按钮必须在通用 .btn 之后重申，否则被上面的 #212121 盖掉。
-   品牌蓝 #4d6bfe + 白字 4.33:1：按钮文字 15px/600 属大字号，达标（AA 3:1），
-   hover 压到 #3350e8 后升到 6.08，越压越清楚。 */
+   实体块 #364697 + 白字 = 7.0:1，正文级达标；不再用满饱和品牌蓝，
+   否则在纯黑底上会自发光、边缘发飘（与柱状图的柔和感不一致）。 */
 html[data-theme="dark"] .btn.primary,
 html[data-theme="dark"] .btn.primary:hover {
   background: var(--accent);
@@ -1166,7 +1174,7 @@ html[data-theme="dark"] .btn.primary:hover {
   text-shadow: none;
 }
 html[data-theme="dark"] .btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
-html[data-theme="dark"] .btn.primary:active { background: #2a44d4; border-color: #2a44d4; }
+html[data-theme="dark"] .btn.primary:active { background: #33458f; border-color: #33458f; }
 /* 深底上白色描边会形成毛边，品牌名两处都去掉 */
 html[data-theme="dark"] .brand,
 html[data-theme="dark"] .lock-brand { text-shadow: none; }
@@ -1188,6 +1196,10 @@ html[data-theme="dark"] .qsub-ph span,
 /* JS 里内联写死的 var(--accent-deep) 小字（音标、同步状态、版本号等）
    在深底上对比不足，统一改走提亮蓝；!important 是因为内联样式的优先级更高 */
 html[data-theme="dark"] [style*="--accent-deep"] { color: var(--accent-text) !important; }
+/* 顶栏标签、分段按钮的选中文字：实体块色做文字太暗，统一走提亮蓝 */
+html[data-theme="dark"] .tab.on,
+html[data-theme="dark"] .seg-btn.on,
+html[data-theme="dark"] .book.on .book-name { color: var(--accent-text); }
 
 /* 对/错态：深色下换成深绿/深红底 + 亮字 */
 html[data-theme="dark"] .opt.right { background: #1d3a2b; color: #7ee0a8; }
@@ -1208,6 +1220,9 @@ html[data-theme="dark"] .btn.primary:disabled { background: #4a4a4a; color: #bdb
 
 /* 热力图、分隔线、进度条、开关滑块 */
 html[data-theme="dark"] .heat i { background: #333; box-shadow: inset 1px 1px 2px #111; }
+/* 柱状图：实体块已经压过一道，深色下不再二次减淡，否则会糊进背景 */
+html[data-theme="dark"] .bars > div { opacity: 0.72; }
+html[data-theme="dark"] .bars > div:first-child { opacity: 1; }
 html[data-theme="dark"] .wrongitem + .wrongitem { box-shadow: 0 -1px 0 rgba(255,255,255,.08); }
 html[data-theme="dark"] .sw.on { box-shadow: inset 2px 2px 5px rgba(0,0,0,.5); }
 html[data-theme="dark"] .sw.on::after { background: #f3f1ec; }

@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.8.1';
+  var APP_VERSION = 'v1.8.2';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -3264,8 +3264,10 @@ window.WL = window.WL || {};
       var v2 = rec2 ? (rec2.nw + rec2.rv + (rec2.pr || 0)) : 0;
       var cell = el('i');
       if (v2 > 0) {
+        // 颜色由 CSS 变量决定，深浅两套自动跟随，不再在 JS 里写死 rgba
         var alpha = 0.22 + 0.78 * Math.min(1, v2 / maxV);
-        cell.style.background = 'rgba(47, 110, 212, ' + alpha.toFixed(2) + ')';
+        cell.style.background = 'var(--heat-fill)';
+        cell.style.opacity = alpha.toFixed(2);
         cell.style.boxShadow = 'none';
       }
       cell.title = k2 + (v2 ? ' · ' + v2 + ' 词' : ' · 未学');
