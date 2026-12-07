@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-07",
+  "source": "CR450 train clears design finalization",
+  "url": "https://www.chinadaily.com.cn/a/202612/07/WS6b15f42de4b03ebf851a09a5.html",
+  "words": [
+    {
+      "word": "milestone",
+      "phonetic": "/ˈmaɪlstəʊn/",
+      "pos": "n.",
+      "meaning": "里程碑；关键时刻",
+      "example": "The milestone followed a comprehensive review of the train, which was developed as part of a major project under the country's 14th Five-Year Plan (2021-25), China State Railway Group, the country's railway operator, said on Saturday.",
+      "exampleCn": "这一里程碑是在对列车进行综合审查之后出现的,该列车是国家“十四五”规划（2021-25）下一项重大项目的一部分,中国国家铁路集团有限公司（该国铁路运营商）周六称."
+    },
+    {
+      "word": "specify",
+      "phonetic": "/spɪˈsaɪfaɪ/",
+      "pos": "v.",
+      "meaning": "指定；明确规定",
+      "example": "The CR450 is expected to enter commercial service in the near future, the group said, without specifying a date.",
+      "exampleCn": "该集团表示,CR450预计将在近期投入商业运营,但未指定具体日期."
+    },
+    {
+      "word": "evaluation",
+      "phonetic": "/ɪˌvæljʊˈeɪʃn/",
+      "pos": "n.",
+      "meaning": "评价；评估",
+      "example": "Zhao Hongwei, chief researcher at the China Academy of Railway Sciences, said the design finalization involves comprehensive testing and evaluation of a train's design, technical parameters, performance and adaptability to railway environments.",
+      "exampleCn": "中国铁道科学研究院首席研究员赵宏伟表示,设计定型涉及对列车设计、技术参数、性能及适应铁路环境能力的全面测试与评估."
+    },
+    {
+      "word": "prototype",
+      "phonetic": "/ˈprəʊtətaɪp/",
+      "pos": "n.",
+      "meaning": "原型；样机",
+      "example": "According to information from China State Railway Group and the licensing requirements of the National Railway Administration, the development of a new high-speed train involves research and development, prototype manufacturing, type testing and operational assessments, followed by design finalization - the stage the CR450 has now reached.",
+      "exampleCn": "根据中国国家铁路集团有限公司的信息及国家铁路局的许可要求,新高速列车的开发涵盖研发、原型制造、型式试验和运营评估,随后是设计定型--CR450现已达到这一阶段."
+    },
+    {
+      "word": "infrastructure",
+      "phonetic": "/ˈɪnfərstrʌktʃə/",
+      "pos": "n.",
+      "meaning": "基础设施；硬件设备",
+      "example": "Next, we will conduct integrated tests on the Chengdu-Chongqing Central Line High-speed Railway to assess the compatibility of the trains with railway infrastructure,\" Zhao said.",
+      "exampleCn": "赵说：“接下来,我们将在成渝中线高铁上进行综合测试,以评估列车与铁路基础设施的兼容性.”"
+    },
+    {
+      "word": "deploy",
+      "phonetic": "/dɪˈplɔɪ/",
+      "pos": "v.",
+      "meaning": "部署；调遣",
+      "example": "The CR450 will be deployed on lines that meet the necessary requirements, depending on the research results, the group said.",
+      "exampleCn": "该集团表示,CR450将被部署在满足必要要求的线路上,具体取决于研究结果."
+    },
+    {
+      "word": "scenario",
+      "phonetic": "/səˈnaːriəʊ/",
+      "pos": "n.",
+      "meaning": "场景；情景",
+      "example": "\"The trains have been tested through all four seasons, in different railway scenarios and under different climatic conditions,\" chief researcher Zhao said, adding that many technical indicators had exceeded their original design targets.",
+      "exampleCn": "首席研究员赵说：“列车已历经四季、在不同铁路场景及不同气候条件下完成测试,”并补充称多项技术指标已超出原定设计目标."
+    },
+    {
+      "word": "comparable",
+      "phonetic": "/kəmˈpærəbl/",
+      "pos": "adj.",
+      "meaning": "可比较的；类似的",
+      "example": "Its energy consumption and emergency braking distance at 400 km/h are comparable to those of the CR400 at 350 km/h, the group said.",
+      "exampleCn": "该集团称,其在400公里/小时时的能耗和紧急制动距离与CR400在350公里/小时时的数据相当."
+    },
+    {
+      "word": "comprehensive",
+      "phonetic": "/kəmˈpreɪsɪv/",
+      "pos": "adj.",
+      "meaning": "全面的；详尽的",
+      "example": "\"The review committee concluded that the CR450 has advanced top-level technical indicators, a comprehensive technological framework and a complete testing and verification process, with its overall performance and key technologies reaching world-leading levels,\" Li said.",
+      "exampleCn": "审查委员会得出结论认为,CR450具有先进的顶级技术指标、全面的技术框架以及完整的测试和验证流程,其整体性能和关键技术达到世界领先水平."
+    },
+    {
+      "word": "assess",
+      "phonetic": "/əˈses/",
+      "pos": "v.",
+      "meaning": "评估；评定",
+      "example": "Next, we will conduct integrated tests on the Chengdu-Chongqing Central Line High-speed Railway to assess the compatibility of the trains with railway infrastructure,\" Zhao said.",
+      "exampleCn": "赵说：“接下来,我们将在成渝中线高铁上进行综合测试,以评估列车与铁路基础设施的兼容性.”"
+    }
+  ],
+  "notes": [
+    {
+      "word": "comprehensive",
+      "text": "常与 review, testing, framework 搭配,强调覆盖范围广、无遗漏,是科技与政策类文章高频词."
+    },
+    {
+      "word": "infrastructure",
+      "text": "常用于 railway, digital, urban 等语境,指支撑系统运行的物理或逻辑基础结构."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-07T10:57:08+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 558,
+    "articlePublished": "2026-12-07",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/07/WS6b15f42de4b03ebf851a09a5.html"
+    ],
+    "probes": 1,
+    "repairRounds": 2,
+    "usage": {
+      "completion_tokens": 4626,
+      "prompt_tokens": 15155,
+      "total_tokens": 19781
+    },
+    "learner": {
+      "learned": 289,
+      "bands": {
+        "learning": 206,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 83
+      },
+      "medianStability": 3.3,
+      "cut": 44
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 4
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
