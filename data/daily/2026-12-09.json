@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-09",
+  "source": "Advanced system targets drone swarms",
+  "url": "https://www.chinadaily.com.cn/a/202612/09/WS6b189547e4b03ebf851a1085.html",
+  "words": [
+    {
+      "word": "prominent",
+      "phonetic": "/ˈprɒmɪnənt/",
+      "pos": "adj.",
+      "meaning": "突出的；显著的",
+      "example": "As drones have played an increasingly prominent role on major battlefields in recent years, counter-drone technologies and solutions have become a booming segment of the global arms market.",
+      "exampleCn": "近年来,随着无人机在主要战场上的作用日益突出,反无人机技术和解决方案已成为全球军火市场的一个蓬勃发展的领域."
+    },
+    {
+      "word": "boom",
+      "phonetic": "/buːm/",
+      "pos": "v.",
+      "meaning": "迅速发展；繁荣",
+      "example": "As drones have played an increasingly prominent role on major battlefields in recent years, counter-drone technologies and solutions have become a booming segment of the global arms market.",
+      "exampleCn": "近年来,随着无人机在主要战场上的作用日益突出,反无人机技术和解决方案已成为全球军火市场的一个蓬勃发展的领域."
+    },
+    {
+      "word": "unveil",
+      "phonetic": "/ʌnˈveɪl/",
+      "pos": "v.",
+      "meaning": "揭开；公开；首次展示",
+      "example": "At a major defense exhibition underway in Zhuhai, Guangdong province, China Aerospace Science and Industry Corp, one of the country's largest defense contractors, has unveiled an upgraded counter-drone system.",
+      "exampleCn": "在广东省珠海正在举行的一场大型防务展览上,中国最大的国防承包商之一--中国航天科技集团,揭幕了一套升级版的反无人机系统."
+    },
+    {
+      "word": "escort",
+      "phonetic": "/ɪˈskɔːt/",
+      "pos": "n./v.",
+      "meaning": "护送；护卫",
+      "example": "The State-owned conglomerate said the new system integrates counter-drone and anti-missile capabilities and is designed for the defense of key sites, mobile escort operations, and urban security.",
+      "exampleCn": "该国有企业集团表示,新系统融合了反无人机和反导弹能力,旨在用于关键地点的防御、移动护卫行动和城市安全."
+    },
+    {
+      "word": "intercept",
+      "phonetic": "/ɪntəˈsept/",
+      "pos": "v.",
+      "meaning": "拦截；截获",
+      "example": "Centered on an intelligent management system, the integrated solution brings together multiple layers of hardware, ranging from early-warning detectors to interception systems.",
+      "exampleCn": "以智能管理系统为核心,这一综合方案集成了多层硬件,范围从预警探测器到拦截系统."
+    },
+    {
+      "word": "neutralize",
+      "phonetic": "/ˈnjuːtrəlaɪz/",
+      "pos": "v.",
+      "meaning": "使无效；消除威胁",
+      "example": "Through a tiered deployment that combines complementary capabilities across different altitude ranges, the system can detect and neutralize various types of drones operating at low and medium altitudes, forming a \"layered and seamless\" three-dimensional counter-drone network, according to CASIC.",
+      "exampleCn": "中国航天科技集团表示,通过在不同高度范围内结合互补能力的分层部署,该系统能够探测并消除在低空和中空运行的各种类型无人机,形成一个“分层且无缝”的三维反无人机网络."
+    },
+    {
+      "word": "coordination",
+      "phonetic": "/kəʊˌɔːdɪˈneɪʃn/",
+      "pos": "n.",
+      "meaning": "协调；协同",
+      "example": "At the heart of the system is a counter-drone engagement management platform that performs key functions including cross-domain coordination, intelligent situational assessment, and autonomous decision-making.",
+      "exampleCn": "该系统的核心是一个反无人机交战管理平台,执行包括跨域协调、智能态势评估和自主决策在内的关键功能."
+    },
+    {
+      "word": "classify",
+      "phonetic": "/ˈklæsɪfaɪ/",
+      "pos": "v.",
+      "meaning": "分类；归类",
+      "example": "It integrates detection data from multiple sources to create a comprehensive picture of the airspace, identify target characteristics and operational intentions, and automatically classify threat levels.",
+      "exampleCn": "它整合来自多个来源的探测数据,以创建空域的全面图像,识别目标特征和作战意图,并自动对威胁级别进行分类."
+    },
+    {
+      "word": "uninterrupted",
+      "phonetic": "/ˌʌnɪntəˈrʌptɪd/",
+      "pos": "adj.",
+      "meaning": "不间断的；连续的",
+      "example": "If the command center is hit and rendered inoperable, designated individual assets can immediately take over command according to preset plans, ensuring uninterrupted operations.",
+      "exampleCn": "如果指挥中心被击中并无法运作,指定的单个资产可以立即根据预设计划接管指挥,确保操作不间断."
+    },
+    {
+      "word": "jam",
+      "phonetic": "/dʒæm/",
+      "pos": "n./v.",
+      "meaning": "干扰；阻塞",
+      "example": "The system brings together a range of medium- and short-range air defense and counter-drone measures, including radars, electro-optical equipment, missiles, artillery guns, lasers, electromagnetic jamming devices, capture nets and kinetic interception systems.",
+      "exampleCn": "该系统汇集了一系列中短程防空和反无人机措施,包括雷达、光电设备、导弹、火炮、激光器、电磁干扰设备、捕捉网和动能拦截系统."
+    }
+  ],
+  "notes": [
+    {
+      "word": "neutralize",
+      "text": "军事语境中常指使敌方武器或威胁失效,搭配 neutralize a threat."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-09T14:16:51+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 631,
+    "articlePublished": "2026-12-09",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/09/WS6b189547e4b03ebf851a1085.html"
+    ],
+    "probes": 2,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 3198,
+      "prompt_tokens": 7314,
+      "total_tokens": 10512
+    },
+    "learner": {
+      "learned": 289,
+      "bands": {
+        "learning": 186,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 103
+      },
+      "medianStability": 3.3,
+      "cut": 45
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 3
+    },
+    "dropped": [],
+    "warnings": [
+      "丢弃无效 notes 条目：{'word': 'comprehensive', 'text': '虽为近8天已选词，但句中出现，此处未列入词表；注意 create a comprehensive picture of... 为地道搭配。'}",
+      "丢弃无效 notes 条目：{'word': 'tiered', 'text': 'tiered deployment (分层部署) 是高频军事术语，tier 原义为层级。'}"
+    ]
+  }
+}
