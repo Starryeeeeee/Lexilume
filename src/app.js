@@ -2218,7 +2218,8 @@ window.WL = window.WL || {};
     return null;
   }
 
-  // 发起一次新查询（清空上文，开始一段新对话）
+  // 发起一次新查询：词/短语走结构化讲解（带 result 卡，可收藏），
+  // 长句走自由对话。追加到现有对话流（不清空历史），API 调用保持单轮干净输入。
   function doLookup(word) {
     var key = (WL.store.getConfig().lookupKey || '').trim();
     if (!key) {
@@ -2227,7 +2228,6 @@ window.WL = window.WL || {};
       return;
     }
     var st = S.lookup || {};
-    st.msgs = [];
     st.collect = null;
     st.error = null;
     st.loading = true;
@@ -2240,6 +2240,7 @@ window.WL = window.WL || {};
     var sys = conversational ? LOOKUP_FOLLOW_SYSTEM : LOOKUP_SYSTEM;
     var userContent = conversational ? word : ('请讲解：' + word);
     var msgs = [{ role: 'user', content: userContent }];
+    var keep = (st.msgs || []).slice();   // 保留已有对话流（新词卡追加在后）
 
     agnesChat(msgs, key, conversational).then(function (j) {
       var content = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
@@ -2247,25 +2248,28 @@ window.WL = window.WL || {};
 
       if (conversational) {
         // 自由对话：纯文本回复，不走 JSON 解析
-        S.lookup.msgs = [
+        S.lookup.msgs = keep.concat([
           { role: 'user', text: word },
           { role: 'assistant', text: content }
-        ];
+        ]);
       } else {
         var obj = lookupExtract(content);
         if (!obj || !obj.word || !obj.meaning) {
           throw new Error('讲解结果格式异常，请重试');
         }
         obj._rawWord = word;
-        S.lookup.msgs = [
+        S.lookup.msgs = keep.concat([
           { role: 'user', text: word },
           { role: 'assistant', text: content, result: obj }
-        ];
+        ]);
         S.lookup.collect = obj;
       }
       S.lookup.loading = false;
       // 查词历史落本机（结构化词条才记录，自由对话不记）
-      if (!conversational) WL.store.pushLookupHistory(word, S.lookup.msgs[1].result);
+      if (!conversational) {
+        var last = S.lookup.msgs[S.lookup.msgs.length - 1];
+        WL.store.pushLookupHistory(word, last.result);
+      }
       render();
     }).catch(function (e) {
       S.lookup.loading = false;
@@ -2286,9 +2290,17 @@ window.WL = window.WL || {};
     st.error = null;
     st.loading = true;
     S.lookup = st;
-    // 把已有对话压缩成 messages（取最近 8 条，防止上下文过长）
+    // 把已有对话压缩成 messages（取最近 8 条，防止上下文过长）。
+    // 结构化词卡用可读摘要代替原始 JSON，模型顺着摘要追问更稳
     var hist = S.lookup.msgs.slice(-8).map(function (m) {
-      return { role: m.role, content: m.text };
+      var content = m.text;
+      if (m.result) {
+        var r = m.result;
+        content = '（已讲解词：' + (r.word || '') + (r.phonetic ? ' ' + r.phonetic : '') +
+          (r.pos ? '，' + r.pos : '') + '，释义：' + (r.meaning || '') + '）';
+        if (r.example) content += '\n例句：' + r.example;
+      }
+      return { role: m.role, content: content };
     });
     hist.push({ role: 'user', content: question });
     S.lookup.msgs.push({ role: 'user', text: question });
@@ -2413,19 +2425,17 @@ window.WL = window.WL || {};
           if (r.tips) lines.push('<div class="small" style="margin-top:8px;color:var(--ink-2)">' + esc(r.tips) + '</div>');
           bubble.appendChild(h('<div>' + lines.join('') + '</div>'));
 
-          // 收藏按钮：只在首轮讲解上出现
-          if (st.collect && st.collect._rawWord === r._rawWord) {
-            var already = WL.store.hasLookupWord(r.word || r._rawWord);
-            var saveBtn = el('button', 'btn', already ? '已收藏' : '收藏到「我的积累」');
-            saveBtn.style.marginTop = '12px';
-            saveBtn.disabled = already;
-            saveBtn.onclick = function () {
-              collectLookup(r);
-              saveBtn.disabled = true;
-              saveBtn.textContent = '已收藏';
-            };
-            bubble.appendChild(saveBtn);
-          }
+          // 收藏按钮：每张结构化词卡都能独立收藏（对话中途查的新词也能收）
+          var already = WL.store.hasLookupWord(r.word || r._rawWord);
+          var saveBtn = el('button', 'btn', already ? '已收藏' : '收藏到「我的积累」');
+          saveBtn.style.marginTop = '12px';
+          saveBtn.disabled = already;
+          saveBtn.onclick = function () {
+            collectLookup(r);
+            saveBtn.disabled = true;
+            saveBtn.textContent = '已收藏';
+          };
+          bubble.appendChild(saveBtn);
         } else {
           // 追问：纯文本（保留换行，允许轻量加粗）
           bubble.appendChild(el('div', 'lk-who', 'Agnes'));
@@ -2457,7 +2467,7 @@ window.WL = window.WL || {};
     var row = el('div', 'row lk-input-row');
     var input = el('input', 'lk-input');
     input.type = 'text';
-    input.placeholder = st.msgs.length ? '继续追问…' : '输入单词或短语';
+    input.placeholder = st.msgs.length ? '查新词 / 继续追问…' : '输入单词或短语';
     input.enterkeyhint = 'send';
     // 首轮失败后把上次输的词留在框里，直接回车即可重试
     if (!st.msgs.length && st.q) input.value = st.q;
@@ -2470,7 +2480,10 @@ window.WL = window.WL || {};
       var q = input.value.trim();
       if (!q) { toast('先输入内容'); return; }
       input.value = '';
-      if (st.msgs.length) followUp(q);
+      // 按意图路由，而不是「有没有上文」：
+      // 短词/短语 → 结构化讲解（词卡 + 收藏按钮，哪怕对话中途查新词）；
+      // 整句/问句/指令（有上文时）→ 顺着对话追问
+      if (st.msgs.length && isConversational(q)) followUp(q);
       else doLookup(q);
     };
     goBtn.onclick = submit;
