@@ -1298,6 +1298,8 @@ html[data-theme="dark"] .lk-foot { border-top-color: rgba(255, 255, 255, 0.09); 
 html[lang="zh-CN"] body {
   line-height: 1.75;
   letter-spacing: 0.01em;
+  /* 中文字面偏细：整体抬到 500（LX CJK Serif 500 档），英文/数字只是微增 */
+  font-weight: 500;
 }
 html[lang="zh-CN"] .qprompt.zh,
 html[lang="zh-CN"] .brand,
