@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.11.0';
+  var APP_VERSION = 'v1.12.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2424,58 +2424,69 @@ window.WL = window.WL || {};
         '输入单词查讲解（如 inevitable、keep to oneself），也可以直接提问或说「let’s talk in English」开始自由对话。追问时 Agnes 会顺着上下文继续。</div>'));
     }
 
+    // 新消息入场：只给「上次渲染之后才出现」的消息加 .lk-new，临时重渲染不重放动画
+    var prevShown = st.shownCount || 0;
     st.msgs.forEach(function (m, idx) {
       var isUser = m.role === 'user';
-      var bubble = el('div', 'lk-msg' + (isUser ? ' user' : '') + (!isUser && m.result ? ' result' : ''));
+      var cls = 'lk-msg' + (isUser ? ' user' : '') + (!isUser && m.result ? ' result' : '');
+      if (idx >= prevShown) cls += ' lk-new';
+      var entry = el('div', cls);
       if (isUser) {
-        bubble.appendChild(el('div', 'lk-who', '你'));
-        bubble.appendChild(el('div', 'lk-text', m.text));
-      } else {
-        if (m.result) {
-          // 首轮结构化讲解
-          var r = m.result;
-          var head = el('div', 'spread');
-          head.style.marginBottom = '8px';
-          var title = el('div', null, r.word || r._rawWord);
-          title.style.cssText = 'font-size:22px;font-weight:700;color:var(--ink)';
-          head.appendChild(title);
-          var speakBtn = el('button', 'btn ghost', '朗读');
-          speakBtn.onclick = function () { WL.quiz.speak(r.word || r._rawWord, true); };
-          head.appendChild(speakBtn);
-          bubble.appendChild(head);
-          var lines = [];
-          if (r.phonetic) lines.push('<div class="small" style="color:var(--accent-deep)">' + esc(r.phonetic) + '</div>');
-          if (r.pos) lines.push('<div class="small muted">' + esc(r.pos) + '</div>');
-          if (r.meaning) lines.push('<div style="font-size:17px;margin-top:4px">' + esc(r.meaning) + '</div>');
-          if (r.example) lines.push('<div style="margin-top:8px">' + esc(r.example) + '</div>');
-          if (r.exampleCn) lines.push('<div class="small muted">' + esc(r.exampleCn) + '</div>');
-          if (r.tips) lines.push('<div class="small" style="margin-top:8px;color:var(--ink-2)">' + esc(r.tips) + '</div>');
-          bubble.appendChild(h('<div>' + lines.join('') + '</div>'));
-
-          // 收藏按钮：每张结构化词卡都能独立收藏（对话中途查的新词也能收）
-          var already = WL.store.hasLookupWord(r.word || r._rawWord);
-          var saveBtn = el('button', 'btn', already ? '已收藏' : '收藏到「我的积累」');
-          saveBtn.style.marginTop = '12px';
-          saveBtn.disabled = already;
-          saveBtn.onclick = function () {
-            collectLookup(r);
-            saveBtn.disabled = true;
-            saveBtn.textContent = '已收藏';
-          };
-          bubble.appendChild(saveBtn);
-        } else {
-          // 追问：纯文本（保留换行，允许轻量加粗）
-          bubble.appendChild(el('div', 'lk-who', 'Agnes'));
-          bubble.appendChild(h('<div class="lk-text">' + lkRich(m.text) + '</div>'));
+        // 用户条目：右对齐纯文本 + 小「你」标记，无气泡
+        entry.appendChild(el('div', 'lk-who', '你'));
+        entry.appendChild(el('div', 'lk-text', m.text));
+      } else if (m.result) {
+        // 结构化讲解：词条（左侧细 accent 线 + 排版分层，无盒子）
+        var r = m.result;
+        var head = el('div', 'lk-wordrow');
+        head.appendChild(el('span', 'lk-word', r.word || r._rawWord));
+        var sp = el('button', 'lk-speak');
+        sp.title = '朗读';
+        sp.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+        sp.onclick = function () { WL.quiz.speak(r.word || r._rawWord, true); };
+        head.appendChild(sp);
+        entry.appendChild(head);
+        var meta = [];
+        if (r.phonetic) meta.push('<span class="lk-phon">' + esc(r.phonetic) + '</span>');
+        if (r.pos) meta.push('<span class="lk-pos">' + esc(r.pos) + '</span>');
+        if (meta.length) entry.appendChild(h('<div class="lk-metarow">' + meta.join('<i class="lk-dotsep"></i>') + '</div>'));
+        if (r.meaning) entry.appendChild(el('div', 'lk-mean', r.meaning));
+        if (r.example) {
+          entry.appendChild(el('div', 'lk-ex', r.example));
+          if (r.exampleCn) entry.appendChild(el('div', 'lk-excn', r.exampleCn));
         }
+        if (r.tips) entry.appendChild(el('div', 'lk-tips', r.tips));
+        // 收藏按钮：每个结构化词条都能独立收藏（对话中途查的新词也能收）
+        var already = WL.store.hasLookupWord(r.word || r._rawWord);
+        var saveBtn = el('button', 'lk-collect', already ? '已收藏' : '收藏到「我的积累」');
+        saveBtn.disabled = already;
+        saveBtn.onclick = function () {
+          collectLookup(r);
+          saveBtn.disabled = true;
+          saveBtn.textContent = '已收藏';
+        };
+        entry.appendChild(saveBtn);
+      } else {
+        // 自由追问：纯文本（保留换行、轻量加粗），Agnes 角色点标记
+        var who = el('div', 'lk-who');
+        who.innerHTML = '<i class="lk-who-dot"></i>Agnes';
+        entry.appendChild(who);
+        entry.appendChild(h('<div class="lk-text">' + lkRich(m.text) + '</div>'));
       }
-      chat.appendChild(bubble);
+      chat.appendChild(entry);
     });
+    // 记录已展示数量（下次渲染判断哪些是真正新增）
+    st.shownCount = st.msgs.length;
 
     if (st.loading) {
+      // 打字指示：三颗点柔和跳动，角色点同步呼吸（替代静态「正在思考…」）
       var loading = el('div', 'lk-msg loading');
-      loading.appendChild(el('div', 'lk-who', 'Agnes'));
-      loading.appendChild(el('div', 'lk-text muted', '正在思考…'));
+      var lwho = el('div', 'lk-who');
+      lwho.innerHTML = '<i class="lk-who-dot"></i>Agnes';
+      loading.appendChild(lwho);
+      var dots = el('div', 'lk-dots');
+      dots.innerHTML = '<i></i><i></i><i></i>';
+      loading.appendChild(dots);
       chat.appendChild(loading);
     }
     if (st.error) {
@@ -2484,6 +2495,8 @@ window.WL = window.WL || {};
       err.textContent = st.error;
       chat.appendChild(err);
     }
+    // 有新内容（或刚进入加载态）把滚动区推到底——对话总是看最新的
+    if (st.msgs.length > prevShown || st.loading) chat.scrollTop = chat.scrollHeight;
 
     card.appendChild(chat);
 
@@ -2499,7 +2512,9 @@ window.WL = window.WL || {};
     // 首轮失败后把上次输的词留在框里，直接回车即可重试
     if (!st.msgs.length && st.q) input.value = st.q;
     row.appendChild(input);
-    var goBtn = el('button', 'btn primary', st.loading ? '回答中…' : (st.msgs.length ? '追问' : '讲解'));
+    // 发送钮：克制的方形圆角「↑」，悬停才填充 accent（不抢戏）
+    var goBtn = el('button', 'lk-send', '↑');
+    goBtn.title = st.loading ? '回答中…' : (st.msgs.length ? '追问' : '讲解');
     goBtn.disabled = st.loading;
     row.appendChild(goBtn);
 

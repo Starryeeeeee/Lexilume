@@ -712,25 +712,59 @@ textarea:focus-visible {
 }
 .field input:focus, .field textarea:focus { box-shadow: var(--press-xs); }
 
-/* 查词输入行：与设置页输入框同一套新拟态内凹，只是比表单略窄一些
-   （它和「讲解」按钮并排，不能像 .field 那样占满整行） */
-.lk-input-row { flex-wrap: nowrap; gap: 10px; }
-/* 「新查询」跟在输入行下方，始终在固定区内 */
-.lk-clear { margin-top: 10px; padding: 9px 16px; font-size: 13px; }
+/* 查词 composer：开放式（干净输入 + 克制的发送钮，悬停才填充 accent） */
+.lk-input-row { flex-wrap: nowrap; gap: 10px; align-items: center; }
+/* 「新查询」：文字链接式，不抢视觉 */
+.btn.lk-clear {
+  margin-top: 10px;
+  background: none; box-shadow: none; border: none; border-radius: 0;
+  padding: 6px 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.btn.lk-clear:hover { color: var(--accent-deep); }
+html[data-theme="dark"] .btn.lk-clear:hover { color: var(--accent-text); }
 .lk-input {
   flex: 1;
   min-width: 0;
-  height: 48px;
-  padding: 0 18px;
+  height: 46px;
+  padding: 0 16px;
   border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #FDFDFB;
   font-size: 15px;
-  box-shadow: var(--press-sm);
-  transition: box-shadow var(--t);
+  box-shadow: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.lk-input:focus { box-shadow: var(--press-xs); }
+.lk-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 110, 212, 0.14);
+}
 .lk-input::placeholder { color: var(--ink-3); }
-/* 并排时按钮按输入框高度对齐，不被 btn 的内边距拽高 */
-.lk-input-row .btn { height: 48px; padding: 0 24px; flex: none; }
+html[data-theme="dark"] .lk-input { background: #202020; border-color: rgba(255, 255, 255, 0.10); }
+html[data-theme="dark"] .lk-input:focus { border-color: var(--accent-text); box-shadow: 0 0 0 3px rgba(147, 166, 255, 0.15); }
+/* 发送钮：方形圆角、细描边，箭头走 accent；悬停才实心 */
+.lk-send {
+  flex: none;
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: transparent;
+  color: var(--accent-deep);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+}
+.lk-send:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lk-send:active:not(:disabled) { transform: scale(0.95); }
+.lk-send:disabled { opacity: 0.4; cursor: default; }
+html[data-theme="dark"] .lk-send { border-color: rgba(255, 255, 255, 0.12); color: var(--accent-text); }
+html[data-theme="dark"] .lk-send:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .field textarea {
   min-height: 130px;
   font-family: "AC mono", "LX Mono", ui-monospace, "SF Mono", Consolas, monospace;
@@ -1177,87 +1211,170 @@ textarea:focus-visible {
 .lock a { color: var(--accent-deep); text-decoration: none; }
 .lock a:hover { text-decoration: underline; }
 
-/* ---------- 查词对话 ---------- */
-/* 查词卡片：固定高度 + 内部滚动，输入区常驻底部。
-   这样宽度与卡片高度都不随对话长度跳动。 */
+/* ---------- 查词对话（开放式对话流：不套卡片盒，消息是落在页面上的文本条目） ---------- */
+/* 容器开放：取消通用 .card 的浮起底 / 阴影 / 圆角，对话像 DSH 一样直接流在页面背景上；
+   固定高度 + 内部滚动保留（高度不随对话长度跳动）。 */
 .lk-card {
   display: flex;
   flex-direction: column;
-  /* 用 dvh 而不是 vh：移动端地址栏收放时不会把卡片顶出视野 */
   height: min(72dvh, 680px);
   min-height: 420px;
-  /* 卡片自身留白加大，内容不贴边 */
-  padding: 26px 28px 22px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 6px 4px;
 }
+.lk-card > h2.section { margin-bottom: 4px; }
 .lk-chat {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 上下各留一点呼吸，首条气泡不顶到标题、末条不压到分隔线 */
-  margin: 18px 0 0;
-  padding: 4px 8px 4px 2px;
-  /* 滚动条已经全局做过样式，这里不再额外让位 */
+  margin: 12px 0 0;
+  padding: 4px 6px;
   scrollbar-gutter: stable;
 }
 .lk-foot {
   flex: none;
-  padding-top: 18px;
-  margin-top: 18px;
+  padding: 14px 4px 0;
+  margin-top: 14px;
   border-top: 1px solid rgba(0, 0, 0, 0.07);
 }
 html[data-theme="dark"] .lk-foot { border-top-color: rgba(255, 255, 255, 0.09); }
 
-/* 气泡基类：宽度跟随内容，但有下限，避免「你」「正在思考…」窄成一条 */
+/* 对话日志：消息无盒子无阴影，整段落在页面上；角色用小标记区分。 */
 .lk-msg {
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: var(--bg-soft);
-  box-shadow: var(--raise-xs);
-  width: fit-content;
-  min-width: 88px;
-  max-width: 88%;
-  margin-bottom: 16px;
-}
-.lk-msg:last-child { margin-bottom: 4px; }
-.lk-msg.user {
-  margin-left: auto;
-  background: #E4EAF4;
-  box-shadow: var(--press-xs);
-}
-/* 首轮结构词卡：本质是「文档卡片」而不是聊天气泡，
-   固定占满内容区宽度，宽度不再随释义长短跳动。 */
-.lk-msg.result {
-  width: 100%;
-  min-width: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   max-width: 100%;
-  margin-left: 0;
-  margin-right: 0;
-  box-sizing: border-box;
 }
-/* 空态提示：一直是满宽，不参与气泡宽度变化 */
+.lk-msg:last-child { margin-bottom: 6px; }
+
+/* 用户条目：右对齐纯文本 + 小「你」标记（无气泡） */
+.lk-msg.user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  max-width: 82%;
+}
+.lk-msg.user .lk-text { color: var(--ink-2); }
+
+/* Agnes 角色标记：一颗 accent 小圆点 + 字距拉开的名字 */
+.lk-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.lk-who-dot {
+  flex: none;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+html[data-theme="dark"] .lk-who-dot { background: var(--accent-text); }
+
+.lk-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.8;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* 结构化词条：左侧一条细 accent 竖线 + 排版分层（不是盒子） */
+.lk-msg.result {
+  max-width: 620px;
+  border-left: 2px solid var(--accent);
+  padding: 4px 0 4px 14px;
+  margin-bottom: 20px;
+}
+html[data-theme="dark"] .lk-msg.result { border-left-color: var(--accent-text); }
+.lk-wordrow { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.lk-word {
+  font-family: "AC serif", "LX Serif", Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.lk-speak {
+  flex: none;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.lk-speak:hover { color: var(--accent-deep); border-color: var(--accent); background: rgba(47, 110, 212, 0.06); }
+html[data-theme="dark"] .lk-speak { border-color: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .lk-speak:hover { color: var(--accent-text); border-color: var(--accent-text); background: rgba(147, 166, 255, 0.08); }
+.lk-metarow { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; }
+.lk-phon { color: var(--accent-deep); font-size: 14px; }
+html[data-theme="dark"] .lk-phon { color: var(--accent-text); }
+.lk-pos { color: var(--ink-3); font-size: 14px; }
+.lk-dotsep { flex: none; width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); opacity: 0.5; }
+.lk-mean { font-size: 17px; margin: 2px 0; color: var(--ink); }
+.lk-ex { margin: 10px 0 3px; line-height: 1.7; color: var(--ink); }
+.lk-excn { color: var(--ink-3); font-size: 14px; line-height: 1.7; }
+.lk-tips { color: var(--ink-2); font-size: 14px; margin-top: 10px; line-height: 1.7; }
+/* 收藏：细描边小按钮，悬停走 accent */
+.lk-collect {
+  margin-top: 14px;
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.lk-collect:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); }
+.lk-collect:disabled { opacity: 0.55; cursor: default; }
+html[data-theme="dark"] .lk-collect { border-color: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .lk-collect:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); }
+
+/* 空态提示 */
 .lk-hint {
   line-height: 1.8;
   font-size: 13px;
   color: var(--ink-3);
+  padding: 4px 2px;
 }
 
-/* 加载态预留高度，避免「从无到有」的高度突跳 */
-.lk-msg.loading {
-  min-height: 72px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* 打字指示：三颗 accent 点依次跳动，角色点同步呼吸（替代静态「正在思考…」） */
+.lk-msg.loading { min-height: 46px; }
+.lk-dots { display: inline-flex; gap: 5px; padding: 4px 0; }
+.lk-dots i {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: lkPulse 1.2s infinite ease-in-out;
 }
-.lk-who {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--ink-3);
-  margin-bottom: 6px;
+.lk-dots i:nth-child(2) { animation-delay: 0.18s; }
+.lk-dots i:nth-child(3) { animation-delay: 0.36s; }
+html[data-theme="dark"] .lk-dots i { background: var(--accent-text); }
+.lk-msg.loading .lk-who-dot { animation: lkPulse 1.2s infinite ease-in-out; }
+@keyframes lkPulse {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
 }
-.lk-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.75;
+
+/* 新消息入场：一次性淡入上滑（JS 只给真正新增的消息加 .lk-new，重渲染不重放） */
+.lk-msg.lk-new { animation: lkIn 0.3s ease-out both; }
+@keyframes lkIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- 移动端 ---------- */
@@ -1419,7 +1536,6 @@ html[data-theme="dark"] .lock-brand,
 html[data-theme="dark"] .qprompt,
 html[data-theme="dark"] .learn-word { color: var(--ink); }
 html[data-theme="dark"] .brand { text-shadow: none; }
-html[data-theme="dark"] .lk-msg.user { background: var(--accent-soft); }
 /* 深底上的强调文字统一走提亮蓝，否则品牌蓝对卡片只有 3.72，读起来发糊 */
 html[data-theme="dark"] .brand span,
 html[data-theme="dark"] .lock-brand span,
