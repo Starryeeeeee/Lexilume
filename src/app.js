@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.10.0';
+  var APP_VERSION = 'v1.11.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -445,10 +445,21 @@ window.WL = window.WL || {};
      只读：把当前题目暂时换成上一个词的词卡，看完点「Got it!」回到原题。
      不前进队列、不重答、不改调度、不计分。 */
 
-  // 上一个词能不能回顾：往前找最近一个已经出现过的词，跳过重复项
+  // 上一个词能不能回顾：
+  //  · 新学流程（learn 词卡 / quiz 新词测）：上一个词 = s.learn[s.li - 1]
+  //  · 复习 / 练习 / 冲刺：在题列往前找最近一个已出现过的词，跳过重复项
   function prevReviewWord() {
     var s = S.session;
-    if (!s || !s.items || s.i <= 0) return null;
+    if (!s) return null;
+    if (s.phase === 'learn' || s.phase === 'quiz') {
+      // 往前找最近一个还在的词（中途被「斩」掉的跳过），与复习队列的语义一致
+      for (var k = s.li - 1; k >= 0; k--) {
+        var w2 = wordOf(s.learn[k]);
+        if (w2) return w2;
+      }
+      return null;
+    }
+    if (!s.items || s.i <= 0) return null;
     for (var k = s.i - 1; k >= 0; k--) {
       var it = s.items[k];
       if (!it) continue;
@@ -1448,6 +1459,16 @@ window.WL = window.WL || {};
     var wrap = el('div', 'stack narrow');
     var top = el('div', 'study-top');
     top.appendChild(el('div', null, '新学 · 第 ' + (s.li + 1) + ' / ' + total + ' 词'));
+
+    // 上一题：换到回顾态，看完点「Got it!」回到当前卡。不前进队列、不重答、不计分。
+    var inReview = !!s.prevCard;
+    var topRight = el('div', 'study-top-right');
+    var backBtn = el('button', 'btn ghost btn-step', inReview ? '返回本题' : '上一题');
+    backBtn.title = inReview ? '回到刚才那张卡（快捷键 S）' : '回顾上一个词的词卡（快捷键 S）';
+    backBtn.disabled = !inReview && !canReviewPrev();
+    backBtn.onclick = inReview ? closePrevCard : showPrevCard;
+    topRight.appendChild(backBtn);
+    top.appendChild(topRight);
     wrap.appendChild(top);
 
     var bar = el('div', 'bar');
@@ -1457,10 +1478,16 @@ window.WL = window.WL || {};
     bar.appendChild(fill);
     wrap.appendChild(bar);
 
-    wrap.appendChild(learnCard(word, '继续', function () {
-      // li 仍指向当前这张卡；advanceFromCard 学完这个词，测完由 queueDrained 里 li++
-      advanceFromCard();
-    }, true));
+    if (s.prevCard && wordOf(s.prevCard)) {
+      // 回顾上一个词：只读卡，点「Got it!」回到当前卡
+      wrap.appendChild(learnCard(wordOf(s.prevCard), 'Got it!', closePrevCard, false));
+    } else {
+      if (s.prevCard) s.prevCard = null;   // 上一个词已不可用，退出回顾态
+      wrap.appendChild(learnCard(word, '继续', function () {
+        // li 仍指向当前这张卡；advanceFromCard 学完这个词，测完由 queueDrained 里 li++
+        advanceFromCard();
+      }, true));
+    }
     return wrap;
   }
 
@@ -3765,10 +3792,10 @@ window.WL = window.WL || {};
       return;
     }
 
-    // S：回顾上一题的词卡 / 退出回顾
+    // S：回顾上一个词的词卡 / 退出回顾（学习与答题两页都生效）
     if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 's' || e.key === 'S')) {
       if (typingInField(e)) return;
-      if (S.view !== 'study') return;
+      if (S.view !== 'study' && S.view !== 'learn') return;
       e.preventDefault();
       if (s.prevCard) closePrevCard();
       else showPrevCard();
@@ -3776,6 +3803,11 @@ window.WL = window.WL || {};
     }
 
     if (S.view === 'learn') {
+      // 回顾态：Enter 退出（同答题页），其他键不打断
+      if (s.prevCard) {
+        if (e.key === 'Enter') { e.preventDefault(); closePrevCard(); }
+        return;
+      }
       var lw = wordOf(s.learn[s.li]);
       if (!lw) return;
       if (e.key === ' ' && WL.store.getConfig().sound) {

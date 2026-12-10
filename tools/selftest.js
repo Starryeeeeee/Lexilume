@@ -574,11 +574,25 @@ ok('一次没错过的词做对 → 不排确认', s16.items.length === 3);
 
 console.log('\n[17] 上一题回顾：只读，不重答');
 
-// prevReviewWord：往前找最近一个出现过的词，跳过重复项与已切走的词
+// prevReviewWord：往前找最近一个出现过的词，跳过重复项与已切走的词。
+//  · 新学流程（phase learn/quiz）：在 s.learn 里从 s.li-1 往前找
+//  · 其它流程（review/practice/sprint/spell）：在 s.items 里从 s.i-1 往前找
 function mkRevSession(wids, i) {
   return {
+    phase: 'review',
     items: wids.map(function (wid) { return { wid: wid, from: 'review', retry: 0 }; }),
     i: i,
+    prevCard: null
+  };
+}
+// 新学会话：learn 词列 + 当前下标 li + 阶段
+function mkLearnSession(learnWids, li, phase) {
+  return {
+    phase: phase || 'learn',
+    learn: learnWids,
+    li: li,
+    items: [],
+    i: 0,
     prevCard: null
   };
 }
@@ -587,9 +601,18 @@ function mkRevSession(wids, i) {
 const WORDMAP = {};
 ['wA', 'wB', 'wC'].forEach(function (k) { WORDMAP[k] = { id: k, w: k }; });
 function prevOf(sess, wordOf) {
-  if (!sess || !sess.items || sess.i <= 0) return null;
-  for (var k = sess.i - 1; k >= 0; k--) {
-    var it = sess.items[k];
+  if (!sess) return null;
+  // 新学流程：沿 s.learn 往前找
+  if (sess.phase === 'learn' || sess.phase === 'quiz') {
+    for (var k = sess.li - 1; k >= 0; k--) {
+      var w2 = wordOf(sess.learn[k]);
+      if (w2) return w2;
+    }
+    return null;
+  }
+  if (!sess.items || sess.i <= 0) return null;
+  for (var j = sess.i - 1; j >= 0; j--) {
+    var it = sess.items[j];
     if (!it) continue;
     var w = wordOf(it.wid);
     if (w) return w;
@@ -606,6 +629,13 @@ ok('队列有重复项时取最近的', (prevOf(mkRevSession(['wA', 'wB', 'wA'],
 // 词不存在（已删）时继续往前找
 const sparseStub = function (id) { return id === 'wA' ? WORDMAP.wA : null; };
 ok('上一个词不存在则继续往前找', (prevOf(mkRevSession(['wA', 'gone', 'wC'], 2), sparseStub) || {}).id === 'wA');
+
+// 新学流程：learn 词卡（phase=learn）与单词测试（phase=quiz）都能回顾上一个新词
+ok('新学第 1 个词时没有上一个', prevOf(mkLearnSession(['wA', 'wB'], 0, 'learn'), wordOfStub) === null);
+ok('新学词卡能回顾上一个新词', (prevOf(mkLearnSession(['wA', 'wB'], 1, 'learn'), wordOfStub) || {}).id === 'wA');
+ok('新词测试（quiz）也能回顾上一个新词', (prevOf(mkLearnSession(['wA', 'wB', 'wC'], 2, 'quiz'), wordOfStub) || {}).id === 'wB');
+// 新学流程里上一个词被「斩」掉时继续往前找
+ok('新学上一个词被斩则继续往前找', (prevOf(mkLearnSession(['wA', 'gone', 'wC'], 2, 'learn'), sparseStub) || {}).id === 'wA');
 
 // 回顾不改队列：进入与退出都不应动 i / items / 计分
 const s17 = mkRevSession(['wA', 'wB'], 1);
