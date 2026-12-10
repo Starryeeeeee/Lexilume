@@ -2099,31 +2099,38 @@ window.WL = window.WL || {};
   // 打开词表页时静默检查：有没导入过的就并入《时文积累》。十分钟内只查一次。
   var autoDaily = { busy: false, last: 0 };
 
-  function autoImportDaily() {
+  function autoImportDaily(force) {
     if (autoDaily.busy || !WL.sync.configured()) return;
-    if (Date.now() - autoDaily.last < 10 * 60 * 1000) return;
+    if (!force && Date.now() - autoDaily.last < 10 * 60 * 1000) return;
     autoDaily.busy = true;
     autoDaily.last = Date.now();
-    var imported = 0, words = 0;
+    var imported = 0, words = 0, failed = 0, failMsg = '';
 
     fetchDailyList().then(function (files) {
       var pending = files.filter(function (f) {
         return !WL.store.isDailyImported(f.name);
-      }).slice(0, 5);
+      });
+      if (!pending.length) return;
+      // 全量拉取（不再限 5 份）：一次把欠的时文词补齐
       var chain = Promise.resolve();
       pending.forEach(function (f) {
         chain = chain.then(function () {
           return importDailyFile(f, { silent: true }).then(function (r) {
             if (r && r.ok) { imported++; words += r.added || 0; }
-          }).catch(function () { /* 单份失败不影响其他 */ });
+            else { failed++; failMsg = f.name + '：' + (r.msg || '未知'); }
+          }).catch(function (e) {
+            failed++; failMsg = f.name + '：' + (e.message || '网络错误');
+          });
         });
       });
       return chain;
     }).then(function () {
       autoDaily.busy = false;
       if (imported) toast('已导入 ' + imported + ' 天时文词，新增 ' + words + ' 词');
-    }).catch(function () {
+      else if (failed) toast('时文词导入失败：' + failMsg);
+    }).catch(function (e) {
       autoDaily.busy = false;
+      toast('检查时文词表失败：' + (e.message || '网络错误'));
     });
   }
 
@@ -2499,9 +2506,9 @@ window.WL = window.WL || {};
   /* ============ 词表 ============ */
 
   function viewBooks() {
-    // 先把老的「一天一本」并进《时文积累》，再静默拉取新词表
+    // 先把老的「一天一本」并进《时文积累》，再拉取新词表（词表页强制绕过节流）
     migrateDailyBooks();
-    autoImportDaily();
+    autoImportDaily(true);
     var cfg = WL.store.getConfig();
     var wrap = el('div', 'stack narrow');
 
@@ -3911,10 +3918,11 @@ window.WL = window.WL || {};
     }
   });
 
-  // 同步成功后要做的本地整理：把拉下来的收藏并进「我的积累」
+  // 同步成功后要做的本地整理：把拉下来的收藏并进「我的积累」，并补拉尚未导入的时文词
   function afterSync() {
     mergeLookupIntoMine();
     bookCache = {};
+    autoImportDaily();
   }
 
   WL.app = { boot: boot, startSession: startSession, render: render, state: S, afterSync: afterSync };
