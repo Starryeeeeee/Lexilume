@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-14",
+  "source": "Experts call for safeguards in AI care",
+  "url": "https://www.chinadaily.com.cn/a/202612/14/WS6b1f3fa7e4b03ebf851a1faf.html",
+  "words": [
+    {
+      "word": "offset",
+      "phonetic": "/ˈɒfsɛt/",
+      "pos": "v.",
+      "meaning": "抵消、补偿",
+      "example": "As China increasingly turns to artificial intelligence to offset a shortage of elderly care workers, international researchers are warning that poorly designed gadgets, weak privacy rules and AI-driven scams risk leaving seniors behind.",
+      "exampleCn": "随着中国日益依靠人工智能来弥补养老护理人员的短缺,国际研究人员警告称,设计拙劣的智能设备、薄弱的隐私规则和人工智能诈骗风险会让老年人被落下."
+    },
+    {
+      "word": "scam",
+      "phonetic": "/skæm/",
+      "pos": "n.",
+      "meaning": "诈骗、骗局",
+      "example": "As China increasingly turns to artificial intelligence to offset a shortage of elderly care workers, international researchers are warning that poorly designed gadgets, weak privacy rules and AI-driven scams risk leaving seniors behind.",
+      "exampleCn": "随着中国日益依靠人工智能来弥补养老护理人员的短缺,国际研究人员警告称,设计拙劣的智能设备、薄弱的隐私规则和人工智能诈骗风险会让老年人被落下."
+    },
+    {
+      "word": "interface",
+      "phonetic": "/ˈɪntəfeɪs/",
+      "pos": "n.",
+      "meaning": "界面、接口",
+      "example": "Speaking at the recently concluded 2026 Asia-Pacific Regional Conference on Population Ageing in Hangzhou, Zhejiang province, experts said rapid tech adoption must be matched with simpler interfaces, stronger data safeguards and continued access to offline services.",
+      "exampleCn": "在刚刚结束的2026年亚太地区人口老龄化区域会议上,专家们在杭州表示,快速的技术应用必须配以更简单的界面、更强大的数据保护以及持续的线下服务获取."
+    },
+    {
+      "word": "expectancy",
+      "phonetic": "/ɪkˈspɛktənsi/",
+      "pos": "n.",
+      "meaning": "预期、期望（寿命）",
+      "example": "Life expectancy reached 79.25 years.",
+      "exampleCn": "预期寿命达到了79.25岁."
+    },
+    {
+      "word": "position",
+      "phonetic": "/pəˈzɪʃən/",
+      "pos": "v.",
+      "meaning": "使处于……位置；定位",
+      "example": "\"The shortage of manpower in traditional elderly care services has positioned AI as a crucial tool for addressing the challenges of population ageing.\" Tech companies are moving quickly to fill the gap.",
+      "exampleCn": "“传统养老服务中人力短缺已将人工智能定位为应对人口老龄化挑战的关键工具.”"
+    },
+    {
+      "word": "caution",
+      "phonetic": "/ˈkɔːʃən/",
+      "pos": "v.",
+      "meaning": "警告、告诫",
+      "example": "Yet researchers at the Hangzhou conference cautioned that hardware is outpacing usability and regulation.",
+      "exampleCn": "然而,杭州会议的研究人员警告称,硬件正超过可用性和监管的发展速度."
+    },
+    {
+      "word": "redundancy",
+      "phonetic": "/rɪˈdʌndənsi/",
+      "pos": "n.",
+      "meaning": "冗余、多余",
+      "example": "\"Some AI products primarily focus on technological advancements, leading to functional redundancy and complex user interfaces.",
+      "exampleCn": "“一些人工智能产品主要关注技术进步,导致功能冗余和复杂的用户界面.”"
+    },
+    {
+      "word": "literacy",
+      "phonetic": "/ˈlɪtərəsi/",
+      "pos": "n.",
+      "meaning": "读写能力；素养",
+      "example": "O'Keefe said digital literacy remains a big issue, and that more attention is needed in teaching people how to use AI technologies and how to trust them.",
+      "exampleCn": "奥基夫表示,数字素养仍然是一个大问题,需要更多关注如何教人们使用人工智能技术以及如何信任它们."
+    },
+    {
+      "word": "aggravate",
+      "phonetic": "/ˈæɡrəveɪt/",
+      "pos": "v.",
+      "meaning": "加重、恶化",
+      "example": "He cautioned that technology could also aggravate social isolation and loneliness by reducing face-to-face interactions.",
+      "exampleCn": "他警告说,技术还可能会通过减少面对面互动来加重社会孤立和孤独感."
+    },
+    {
+      "word": "shortfall",
+      "phonetic": "/ˈʃɔːtfɔːl/",
+      "pos": "n.",
+      "meaning": "不足、短缺",
+      "example": "Despite the fast rise of AI technologies and online services, the shortfall in human labor remains a critical issue for the nation's ageing population.",
+      "exampleCn": "尽管人工智能技术和在线服务快速兴起,人力短缺仍然是该国老龄化人口面临的关键问题."
+    }
+  ],
+  "notes": [
+    {
+      "word": "offset",
+      "text": "常接名词,意为“抵消、弥补”,用于描述经济、人口或资源方面的平衡."
+    },
+    {
+      "word": "aggravate",
+      "text": "多用于负面语境,指使情况变糟或加重痛苦,不同于aggressive."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-14T17:45:52+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 662,
+    "articlePublished": "2026-12-14",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/14/WS6b1f3fa7e4b03ebf851a1faf.html"
+    ],
+    "probes": 2,
+    "repairRounds": 0,
+    "usage": {
+      "completion_tokens": 1542,
+      "prompt_tokens": 1919,
+      "total_tokens": 3461
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 168,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 156
+      },
+      "medianStability": 2.6,
+      "cut": 43
+    },
+    "exclusions": {
+      "cut": 10,
+      "mastered": 0,
+      "recent": 2
+    },
+    "dropped": [
+      {
+        "word": "equipped",
+        "reason": "equipped 是屈折形式，词条要写原形 equip（音标也按原形给）"
+      }
+    ],
+    "warnings": [
+      "丢弃无效 notes 条目：{'word': 'equipped', 'text': '过去分词作后置定语，表示“配备有某物”，强调被动的状态。'}"
+    ]
+  }
+}
