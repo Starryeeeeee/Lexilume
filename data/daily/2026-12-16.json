@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-16",
+  "source": "Xiamen's new airport ready for takeoff",
+  "url": "https://www.chinadaily.com.cn/a/202612/15/WS6b2085a4e4b03ebf851a23a4.html",
+  "words": [
+    {
+      "word": "coincide",
+      "phonetic": "/kəʊˈɪnsaɪd/",
+      "pos": "v.",
+      "meaning": "同时发生；相吻合",
+      "example": "The new airport's opening will coincide with the closure of the existing Xiamen Gaoqi International Airport.",
+      "exampleCn": "新机场的开放将与现有机场的关闭同时发生."
+    },
+    {
+      "word": "transfer",
+      "phonetic": "/trɒnsˈfɜː/",
+      "pos": "vt.",
+      "meaning": "转移；移交",
+      "example": "Gaoqi airport's flight network, covering 209 routes to 152 airports worldwide, will be transferred overnight to the new facility, Xiamen Iport Group said on Saturday.",
+      "exampleCn": "厦门机场集团周六表示,覆盖全球152个机场的209条航线网络将于夜间转移至新设施."
+    },
+    {
+      "word": "position",
+      "phonetic": "/pəˈzɪʃn/",
+      "pos": "v.",
+      "meaning": "使处于……地位；定位",
+      "example": "Positioned as a major international airport, a regional aviation hub and a gateway for cross-Strait exchanges, the facility incorporates forward-looking designs to facilitate potential shared use with Jinmen, including land reserved for a Jinmen terminal and infrastructure interfaces for a cross-sea link.",
+      "exampleCn": "该设施被定位为主要国际机场、区域航空枢纽及两岸交流门户,其前瞻性设计旨在促进与金门的潜在共用,包括预留金门航站楼用地及跨海交通接口."
+    },
+    {
+      "word": "facilitate",
+      "phonetic": "/fəˈsɪlɪteɪ/",
+      "pos": "vt.",
+      "meaning": "促进；使便利",
+      "example": "Positioned as a major international airport, a regional aviation hub and a gateway for cross-Strait exchanges, the facility incorporates forward-looking designs to facilitate potential shared use with Jinmen, including land reserved for a Jinmen terminal and infrastructure interfaces for a cross-sea link.",
+      "exampleCn": "该设施被定位为主要国际机场、区域航空枢纽及两岸交流门户,其前瞻性设计旨在促进与金门的潜在共用,包括预留金门航站楼用地及跨海交通接口."
+    },
+    {
+      "word": "momentum",
+      "phonetic": "/məˈmentəm/",
+      "pos": "n.",
+      "meaning": "势头；动力",
+      "example": "Reflecting the momentum in everyday travel, annual passenger trips on the Xiamen-Jinmen ferry route exceeded 2 million this year, according to Xiamen border inspection authorities.",
+      "exampleCn": "据厦门边检部门统计,日常出行势头强劲,今年厦金航线年旅客量超过200万人次."
+    },
+    {
+      "word": "exceed",
+      "phonetic": "/ɪkˈsiːd/",
+      "pos": "vt.",
+      "meaning": "超过；胜过",
+      "example": "Reflecting the momentum in everyday travel, annual passenger trips on the Xiamen-Jinmen ferry route exceeded 2 million this year, according to Xiamen border inspection authorities.",
+      "exampleCn": "据厦门边检部门统计,日常出行势头强劲,今年厦金航线年旅客量超过200万人次."
+    },
+    {
+      "word": "mark",
+      "phonetic": "/mɑːk/",
+      "pos": "v.",
+      "meaning": "标志；象征",
+      "example": "The figure marked a record high since the launch of the \"mini three links\" 25 years ago and represented a year-on-year increase of more than 25 percent.",
+      "exampleCn": "这一数字标志着自25年前“小三通”开通以来的历史最高纪录,且同比增长超过25%."
+    },
+    {
+      "word": "represent",
+      "phonetic": "/ˌreprɪˈzent/",
+      "pos": "v.",
+      "meaning": "代表；象征",
+      "example": "The figure marked a record high since the launch of the \"mini three links\" 25 years ago and represented a year-on-year increase of more than 25 percent.",
+      "exampleCn": "这一数字标志着自25年前“小三通”开通以来的历史最高纪录,且同比增长超过25%."
+    },
+    {
+      "word": "pursue",
+      "phonetic": "/pərˈsuː/",
+      "pos": "v.",
+      "meaning": "追求；从事",
+      "example": "According to the organizers, including Xiamen Daily and Taiwan's Want Want China Times Media Group, \"tong\" represents a clear choice to pursue greater connectivity, deepen mutual understanding through sustained exchanges and achieve shared prosperity by moving forward together.",
+      "exampleCn": "主办方包括《厦门日报》和台湾旺旺中时媒体集团,据其介绍,“通”字代表着追求更高连通性、通过持续交流深化相互理解、携手共进实现共同繁荣的明确选择."
+    },
+    {
+      "word": "forge",
+      "phonetic": "/fɔːdʒ/",
+      "pos": "vt.",
+      "meaning": "锻造；开辟",
+      "example": "Chang Pen-tsao, president of Taiwan's Unitech Group and one of the character's nominators, said connectivity was essential for both sides to forge a path toward mutually beneficial prosperity.",
+      "exampleCn": "台湾和硕集团总裁、该字推选者之一张本生表示,连通性对于双方开辟通往互利共赢的繁荣道路至关重要."
+    }
+  ],
+  "notes": [
+    {
+      "word": "position",
+      "text": "position作动词常用被动结构“be positioned as”表示“被定位为...”."
+    },
+    {
+      "word": "exceed",
+      "text": "exceed后可接数字或比较对象,常与“by”连用表示超出的幅度."
+    },
+    {
+      "word": "forge",
+      "text": "forge a path 是常见搭配,意为“开辟道路/探索途径”,比find更正式."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-16T00:53:58+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 530,
+    "articlePublished": "2026-12-15",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/15/WS6b2085a4e4b03ebf851a23a4.html"
+    ],
+    "probes": 2,
+    "repairRounds": 0,
+    "usage": {
+      "completion_tokens": 1551,
+      "prompt_tokens": 1862,
+      "total_tokens": 3413
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 143,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 181
+      },
+      "medianStability": 2.6,
+      "cut": 43
+    },
+    "exclusions": {
+      "cut": 5,
+      "mastered": 0,
+      "recent": 17
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
