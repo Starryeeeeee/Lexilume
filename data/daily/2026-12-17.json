@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-17",
+  "source": "Swift insurance aids families hit by quake",
+  "url": "https://www.chinadaily.com.cn/a/202612/17/WS6b231407e4b03ebf851a2bb6.html",
+  "words": [
+    {
+      "word": "bereaved",
+      "phonetic": "/bɪˈriːvd/",
+      "pos": "adj.",
+      "meaning": "丧亲的；遭受亲友之死的",
+      "example": "Just a day after a magnitude-5.8 earthquake struck Huining county in Gansu province, some bereaved families had already received insurance payouts under a government-funded program designed to provide swift financial relief in the event of natural disasters.",
+      "exampleCn": "甘肃定宁县发生5.8级地震仅一天,一些丧亲家庭已在政府资助的计划下收到保险赔付,该计划旨在自然灾害发生时提供迅速的经济援助."
+    },
+    {
+      "word": "deposit",
+      "phonetic": "/dɪˈpɒzɪt/",
+      "pos": "v.",
+      "meaning": "存放；存入；使停留",
+      "example": "The first round of payouts in Huining totaled 6 million yuan ($894,000), with the money deposited directly into bereaved families' bank accounts by Tuesday, Xu Pengcheng, director of the county's emergency support service center, told China Daily on Wednesday.",
+      "exampleCn": "据该县政府应急支援中心主任徐鹏成周三告诉《中国日报》,定宁首轮赔付共600万元（89.4万美元）,这些钱在周二前已直接存入丧亲家庭的银行账户."
+    },
+    {
+      "word": "subsequent",
+      "phonetic": "/sʌbˈsɪkwənt/",
+      "pos": "adj.",
+      "meaning": "随后的；后来的",
+      "example": "An additional 11 million yuan was transferred to the county's emergency management bureau and several township governments on Tuesday to cover subsequent claims for medical expenses and damage to homes, pending further assessment, he said.",
+      "exampleCn": "他表示,周二另有1100万元转账至县应急管理局和多个镇政府,用于支付随后的医疗费用索赔及房屋损坏索赔,待进一步评估."
+    },
+    {
+      "word": "routinely",
+      "phonetic": "/ruːˈtiːnli/",
+      "pos": "adv.",
+      "meaning": "例行地；通常",
+      "example": "Xu said township and village officials routinely help residents file claims following disasters, as some are unaware they are covered.",
+      "exampleCn": "徐表示,乡镇和村干部通常会帮助居民在灾后提交索赔申请,因为有些人不知道自己享有保障."
+    },
+    {
+      "word": "funeral",
+      "phonetic": "/ˈfjuːnərəl/",
+      "pos": "n.",
+      "meaning": "葬礼；殡葬",
+      "example": "\"They were busy making funeral arrangements, so we called them,\" Zhao said.",
+      "exampleCn": "赵说：“他们正忙于安排葬礼事宜,所以我们主动给他们打了电话.”"
+    },
+    {
+      "word": "administer",
+      "phonetic": "/ədˈmɪnɪstə/",
+      "pos": "vt.",
+      "meaning": "管理；施行；给予",
+      "example": "\"They told me they could see on their mobile banking apps that the money was already in their accounts.\" Baiyin, the city that administers Huining, listed natural disaster relief insurance among its 10 public welfare initiatives for 2026.",
+      "exampleCn": "管理定宁县的白银市将自然灾害救助保险列入其2026年的十项公益举措之一."
+    },
+    {
+      "word": "premium",
+      "phonetic": "/ˈpriːmiəm/",
+      "pos": "n.",
+      "meaning": "保险费；保费",
+      "example": "Huining's annual premium of about 1.13 million yuan was calculated using census figures of 401,600 permanent residents and 162,900 households.",
+      "exampleCn": "定宁约113万元的年保费是根据40.16万常驻人口和16.29万户的人口普查数据计算得出的."
+    },
+    {
+      "word": "disability",
+      "phonetic": "/ˌdɪseɪˈbɪləti/",
+      "pos": "n.",
+      "meaning": "残疾；伤残",
+      "example": "Payout limits for residents range from 100,000 to 130,000 yuan for death or disability and from 30,000 to 48,000 yuan for hospitalization.",
+      "exampleCn": "居民的赔付限额为身故或残疾10万至13万元,住院3万至4.8万元."
+    },
+    {
+      "word": "correspond",
+      "phonetic": "/kɒrəˈspɒnd/",
+      "pos": "vi.",
+      "meaning": "相符；对应；通信",
+      "example": "For rescue workers, the corresponding limits are 400,000 yuan and 100,000 yuan.",
+      "exampleCn": "对于救援人员,相应的限额分别为40万元和10万元."
+    },
+    {
+      "word": "identify",
+      "phonetic": "/aɪˈdɛntɪfaɪ/",
+      "pos": "vt.",
+      "meaning": "识别；确认；发现",
+      "example": "The plan also calls for identifying families at risk of falling into poverty following disasters and extending social assistance to those eligible.",
+      "exampleCn": "该计划还要求识别灾后可能陷入贫困的家庭,并向符合条件者提供社会援助."
+    }
+  ],
+  "notes": [
+    {
+      "word": "bereaved",
+      "text": "常与families连用,指遭受亲人去世痛苦的家庭,情感色彩沉重."
+    },
+    {
+      "word": "premium",
+      "text": "在保险语境下专指“保费”,是保险类文章的核心词汇,需区分“高价”义项."
+    },
+    {
+      "word": "correspond",
+      "text": "正文使用其形容词形式corresponding,此处强调逻辑上的“对应、相符”关系."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-17T09:58:20+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 533,
+    "articlePublished": "2026-12-17",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/17/WS6b231407e4b03ebf851a2bb6.html"
+    ],
+    "probes": 1,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 3070,
+      "prompt_tokens": 6859,
+      "total_tokens": 9929
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 103,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 221
+      },
+      "medianStability": 2.6,
+      "cut": 43
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 1
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
