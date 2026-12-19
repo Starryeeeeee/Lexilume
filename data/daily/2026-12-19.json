@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-19",
+  "source": "Private rocket nails vertical landing test",
+  "url": "https://www.chinadaily.com.cn/a/202612/19/WS6b25bb88e4b03ebf851a33fa.html",
+  "words": [
+    {
+      "word": "maneuver",
+      "phonetic": "/məˈnjuːvə/",
+      "pos": "n.",
+      "meaning": "（飞行器等的）机动、操纵动作",
+      "example": "After liftoff, the test vehicle executed a series of pre-programmed maneuvers in sequence: program turn, low-thrust deceleration, grid fin deployment, engine shutdown and unpowered coasting.",
+      "exampleCn": "起飞后,测试飞行器依次执行了一系列预设的机动动作：程序转弯、低推力减速、栅格翼展开、发动机关机和无动力滑行."
+    },
+    {
+      "word": "altitude",
+      "phonetic": "/ˈæl.tɪ.tjuːd/",
+      "pos": "n.",
+      "meaning": "高度；海拔",
+      "example": "After climbing to an altitude of approximately 5 kilometers, it reached the apex of its trajectory and began free fall.",
+      "exampleCn": "爬升至约5公里的高度后,它到达轨迹最高点并开始自由落体."
+    },
+    {
+      "word": "trajectory",
+      "phonetic": "/trəˈdʒek.tər.i/",
+      "pos": "n.",
+      "meaning": "轨道；轨迹",
+      "example": "After climbing to an altitude of approximately 5 kilometers, it reached the apex of its trajectory and began free fall.",
+      "exampleCn": "爬升至约5公里的高度后,它到达轨迹最高点并开始自由落体."
+    },
+    {
+      "word": "modulation",
+      "phonetic": "/mɒdjuˈleɪ.ʃən/",
+      "pos": "n.",
+      "meaning": "（信号或强度的）调制、调节",
+      "example": "The engine then re-ignited with continuous thrust modulation.",
+      "exampleCn": "随后,发动机重新点火,并进行持续的推力调节."
+    },
+    {
+      "word": "deployment",
+      "phonetic": "/dɪˈplɔɪ.mənt/",
+      "pos": "n.",
+      "meaning": "部署；（机械部件的）展开",
+      "example": "Seconds before touchdown, the landing legs were deployed, and reverse thrust from the engine enabled a steady constant-speed descent.",
+      "exampleCn": "着陆前几秒,着陆腿展开,发动机产生的反推力使飞行器能够以稳定的速度下降."
+    },
+    {
+      "word": "recovery",
+      "phonetic": "/rɪˈkʌv.ər.i/",
+      "pos": "n.",
+      "meaning": "恢复；回收；打捞",
+      "example": "Galactic Energy said that the HN-6 serves as the flight test platform for validating key vertical recovery technologies for the Pallas 1's first-stage booster.",
+      "exampleCn": "Galactic Energy表示,HN-6作为飞行测试平台,用于验证“帕拉斯”1号一级助推器关键的垂直回收技术."
+    },
+    {
+      "word": "propulsion",
+      "phonetic": "/prəˈpul.ʃən/",
+      "pos": "n.",
+      "meaning": "推进；推进系统",
+      "example": "Its main propulsion system is a single 50-ton-thrust CQ-50T deep-throttling engine burning liquid oxygen and kerosene.",
+      "exampleCn": "其主要推进系统是一台燃烧液氧和煤油的单台50吨推力CQ-50T深度节流发动机."
+    },
+    {
+      "word": "gimballing",
+      "phonetic": "/ˈgɪm.bəl.ɪŋ/",
+      "pos": "v.",
+      "meaning": "（通过万向节使发动机）摆动、偏转",
+      "example": "The engine is capable of multiple restarts, two-dimensional nozzle gimballing and wide-range thrust adjustment.",
+      "exampleCn": "该发动机能够实现多次重启、喷嘴二维摆动和宽范围推力调节."
+    },
+    {
+      "word": "navigation",
+      "phonetic": "/nævɪˈɡeɪ.ʃən/",
+      "pos": "n.",
+      "meaning": "导航；航行",
+      "example": "Zhang Shaodan, a senior designer at Galactic Energy, said that Friday's flight test comprehensively validated a host of key reusable launch vehicle technologies, including deep engine thrust modulation, engine re-ignition, grid fin and landing leg deployment, decimeter-level high-precision integrated navigation, and landing mechanism buffering.",
+      "exampleCn": "Galactic Energy高级设计师张少丹表示,周五的飞行测试全面验证了一系列关键的可复用运载火箭技术,包括发动机深度推力调节、发动机二次点火、栅格翼和着陆腿展开、分米级高精度组合导航以及着陆机构缓冲."
+    },
+    {
+      "word": "configuration",
+      "phonetic": "/kɒn.fɪˈɡjʊə.reɪ.ʃən/",
+      "pos": "n.",
+      "meaning": "构造；布局；配置",
+      "example": "The model has a two-stage configuration with an optional upper stage.",
+      "exampleCn": "该型号采用两级构型,并配有一个可选的上级."
+    }
+  ],
+  "notes": [
+    {
+      "word": "maneuver",
+      "text": "常用于航天语境,指飞行器的复杂机动动作,常与execute, perform搭配."
+    },
+    {
+      "word": "deployment",
+      "text": "在航天器上下文中常指“展开”,如栅格翼或着陆腿的展开."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-19T08:57:57+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 490,
+    "articlePublished": "2026-12-19",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/19/WS6b25bb88e4b03ebf851a33fa.html"
+    ],
+    "probes": 1,
+    "repairRounds": 0,
+    "usage": {
+      "completion_tokens": 1417,
+      "prompt_tokens": 5842,
+      "total_tokens": 7259
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 88,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 236
+      },
+      "medianStability": 2.6,
+      "cut": 43
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 3
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
