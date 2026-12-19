@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.14.0';
+  var APP_VERSION = 'v1.14.1';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2443,10 +2443,9 @@ window.WL = window.WL || {};
     mine.words.forEach(function (w) { mine.byId[w.id] = w; });
   }
 
-  // 查词页的静态 SVG 图标（细线、圆头，Claude 式的轻量线性图标；不引外部图标库）
+  // 查词页的静态 SVG 图标（细线、圆头，轻量线性图标；不引外部图标库）
   function lkSvg(name, cls) {
     var body = {
-      spark: '<path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7"/>',
       arrow: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
@@ -2457,9 +2456,19 @@ window.WL = window.WL || {};
       bookmark: '<path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/>',
       volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'
     }[name] || '';
-    var sw = name === 'spark' ? '2.3' : '1.8';
-    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw +
-      '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  // Agnes 官方品牌标识（圆角方标：品牌蓝 #3248AF 底 + 白色字形与圆点，viewBox 40×40）。
+  // 只放在品牌位（顶栏小标、空态中央大标）；固定品牌色，深色模式不换色。
+  // 原来的四芒星标是 Claude 的商标，不用；其余位置（模型名、提示、思考中）也不拿它当装饰。
+  function lkLogo(cls) {
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">' +
+      '<rect width="40" height="40" rx="12" fill="#3248AF"/>' +
+      '<g transform="translate(9 9) scale(1.0000045 1.0084711)" fill="#FFF">' +
+      '<path d="M20.3383 2.61757C20.5146 1.52444 19.7713.495396 18.6782.319131 17.5851.142866 16.556.886132 16.3798 1.97926 16.2035 3.07239 16.9468 4.10144 18.0399 4.2777 19.133 4.45397 20.1621 3.7107 20.3383 2.61757Z"/>' +
+      '<path d="M0.534132 15.0978C0.534132 15.0978 -1.43836 21.1065 2.1977 21.7113C5.83375 22.3162 11.8637 20.5897 18.527 7.99813C18.527 7.99813 17.7036 11.9537 17.2577 14.2186C17.1914 14.5531 17.0101 14.8546 16.7443 15.072C16.4786 15.2895 16.1448 15.4095 15.7996 15.4117H14.9103C14.8538 15.4126 14.7991 15.4312 14.754 15.4649C14.7089 15.4985 14.6759 15.5454 14.6596 15.5989C14.6433 15.6523 14.6447 15.7094 14.6635 15.7621C14.6823 15.8147 14.7176 15.86 14.7643 15.8915C15.607 16.467 16.6876 17.7136 16.8608 20.3575C16.8695 20.489 16.9103 20.6164 16.9796 20.729C17.0489 20.8416 17.1448 20.936 17.259 21.0042C17.3733 21.0724 17.5025 21.1123 17.6357 21.1205C17.7689 21.1288 17.9022 21.1052 18.0242 21.0516C18.2941 20.929 18.5167 20.7236 18.6588 20.466C18.8002 20.2095 18.8773 19.9233 18.8838 19.6314L18.7635 18.5303C18.7361 18.2494 18.8044 17.9675 18.9575 17.7293C19.1106 17.491 19.3398 17.3099 19.6089 17.2147C20.3974 16.9327 21.4651 16.3406 21.986 15.1284C21.9994 15.0962 22.0031 15.0607 21.9966 15.0265C21.9901 14.9922 21.9737 14.9605 21.9494 14.9351C21.9251 14.9098 21.8939 14.8919 21.8596 14.8837C21.8253 14.8754 21.7893 14.8771 21.7559 14.8885C21.2285 15.0761 20.2255 15.3849 19.3517 15.3798C19.2904 15.3786 19.2302 15.3646 19.1749 15.3387C19.1196 15.3127 19.0705 15.2755 19.0309 15.2294C18.9912 15.1833 18.962 15.1294 18.9451 15.0713C18.9282 15.0132 18.9241 14.9522 18.9329 14.8924L20.1453 6.53711C20.1628 6.42331 20.1555 6.30715 20.1241 6.19632C20.0926 6.08549 20.0377 5.98252 19.9629 5.89422C19.8881 5.80592 19.7952 5.7343 19.6903 5.68411C19.5853 5.63392 19.4708 5.6063 19.3543 5.60308C19.021 5.59916 18.6891 5.64651 18.3706 5.74344C17.5214 5.99864 16.7187 6.41717 16.2779 7.25167C14.1981 11.1996 4.24128 23.0345 0.534132 15.0978Z"/>' +
+      '</g></svg>';
   }
 
   // 词条复制文本：词形 + 音标/词性 + 释义 + 例句与翻译 + 提示
@@ -2522,9 +2531,9 @@ window.WL = window.WL || {};
     // 内嵌 Claude 风格对话面板：外层是 Lexilume 的拟物抬起卡，内部走细描边 + 扁平纸面的对话语言
     var shell = el('section', 'lk-shell');
 
-    // 顶栏：Agnes 标识 + 「新对话」（有对话时才出现；旧版是底部文字链「新查询」）
+    // 顶栏：Agnes 品牌标 + 「新对话」（有对话时才出现；旧版是底部文字链「新查询」）
     var head = el('div', 'lk-head');
-    head.appendChild(h('<div class="lk-brand">' + lkSvg('spark', 'lk-brand-mark') +
+    head.appendChild(h('<div class="lk-brand">' + lkLogo('lk-brand-mark') +
       '<span class="lk-brand-name">Agnes</span><span class="lk-brand-sub">查词与问答</span></div>'));
     // 新对话：先停掉进行中的请求，再清空会话（旧版是底部文字链「新查询」）
     var newChat = function () {
@@ -2558,9 +2567,9 @@ window.WL = window.WL || {};
     var chat = el('div', 'lk-chat' + (!st.msgs.length && !st.loading ? ' is-empty' : ''));
 
     if (!st.msgs.length && !st.loading) {
-      // 空态引导：Claude 式居中大标题 + 一句话 + 三枚带图标的快捷胶囊（点击直接发送）
+      // 空态引导：居中 Agnes 品牌标 + 衬线大标题 + 一句话 + 三枚带图标的快捷胶囊（点击直接发送）
       var w = el('div', 'lk-welcome');
-      w.appendChild(h('<div class="lk-hero">' + lkSvg('spark', 'lk-hero-mark') + '</div>'));
+      w.appendChild(h('<div class="lk-hero">' + lkLogo('lk-hero-mark') + '</div>'));
       w.appendChild(el('div', 'lk-welcome-title', '今天想查点什么？'));
       w.appendChild(el('div', 'lk-welcome-sub', '查单词、辨词义，或者直接用英语聊起来。'));
       // chips：显示文案与发送文案分开（发送的必须是能被 isConversational 正确路由的内容）
@@ -2628,7 +2637,7 @@ window.WL = window.WL || {};
           if (r.exampleCn) exbox.appendChild(el('div', 'lk-excn', r.exampleCn));
           box.appendChild(exbox);
         }
-        if (r.tips) box.appendChild(h('<div class="lk-tips">' + lkSvg('spark') + '<span>' + esc(r.tips) + '</span></div>'));
+        if (r.tips) box.appendChild(h('<div class="lk-tips"><span>' + esc(r.tips) + '</span></div>'));
 
         // 收藏按钮：每个结构化词条都能独立收藏（对话中途查的新词也能收）。
         // collectLookup 里的 toast 会触发整页重渲染，按钮随之变成「已收藏」；
@@ -2660,9 +2669,9 @@ window.WL = window.WL || {};
     st.shownCount = st.msgs.length;
 
     if (st.loading) {
-      // 思考中：品牌星标缓慢旋转呼吸 + 文案（替代旧的三颗跳动圆点）
+      // 思考中：三颗跳动圆点 + 文案（中性指示，不用任何品牌的星标）
       chat.appendChild(h('<div class="lk-msg assistant loading"><div class="lk-thinking">' +
-        lkSvg('spark', 'lk-think-mark') + '<span class="lk-think-text">正在思考…</span></div></div>'));
+        '<span class="lk-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-think-text">正在思考…</span></div></div>'));
     }
     if (st.stopped) {
       chat.appendChild(h('<div class="lk-stopped">已停止生成。</div>'));
@@ -2700,9 +2709,9 @@ window.WL = window.WL || {};
     if (!st.msgs.length && st.q) input.value = st.q;
     composer.appendChild(input);
 
-    // 控制行：左侧模型标识（像 Claude 的模型选择位，但只作展示），右侧发送 / 停止
+    // 控制行：左侧模型名（纯文字展示，不叠图标），右侧发送 / 停止
     var bar = el('div', 'lk-composer-bar');
-    bar.appendChild(h('<span class="lk-model">' + lkSvg('spark', 'lk-model-mark') + 'Agnes 3.0 Flash</span>'));
+    bar.appendChild(h('<span class="lk-model">Agnes 3.0 Flash</span>'));
 
     // 发送钮：accent 实心圆角方块 + ↑；输入为空时置灰禁用；生成中变成停止方块
     var goBtn = el('button', 'lk-send');

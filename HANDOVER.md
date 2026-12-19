@@ -146,7 +146,7 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
 scripts/daily_words/  时文词生成器（纯标准库；含 81 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
-sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v96；cache-first，需配合 index.html 的更新提示）
+sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v97；cache-first，需配合 index.html 的更新提示）
                       CACHE 号与页脚版本号是两套账：CACHE 每次改动单调 +1（只为换缓存），
                       页脚 APP_VERSION 走语义化 vX.Y.Z（patch/minor/major 分级）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
@@ -256,10 +256,11 @@ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 8
 - 追问回答渲染：`lkRich()` = 先 `esc()` 转义 → 只放开 `**加粗**` → 行首 `*`/`-` 换圆点。**绝不把模型原文直接塞 innerHTML**。
 - `doLookup()` **不清空** `msgs`，新词卡追加在现有对话后面；要重开一段用顶栏「新对话」。
 - 查词历史（`wl.lookup.hist.v1`）**只记结构化词条**，自由对话不记。
-- 渲染是内嵌在拟物抬起面板里的 Claude 风格对话面板（`.lk-shell`，2026-12-19 重做）：顶栏 `.lk-head`（accent 星标 +「Agnes 查词与问答」+ 有对话时出现「新对话」胶囊 `.lk-new`）；对话区 `.lk-chat` 独立滚动，用户消息右对齐气泡 `.lk-bubble`，助手正文无气泡直接排版并带「复制」操作条 `.lk-acts`；结构化词条是描边纸面卡 `.lk-entry`（衬线大词、音标/词性、释义、斜体衬线例句 + 中文译文、记忆提示、朗读/复制图标钮、收藏胶囊按钮）；加载态是旋转呼吸的星标 +「正在思考…」（`.lk-thinking`），错误条 `.lk-error`，停止提示 `.lk-stopped`；消息入场动画只给真正新增的消息加 `.lk-enter`（`st.shownCount` 记上次渲染到第几条）；样式令牌 `--lk-*` 在 `:root` 与 `html[data-theme="dark"]` 各一套，颜色不写死。
+- 渲染是内嵌在拟物抬起面板里的 Claude 风格对话面板（`.lk-shell`，2026-12-19 重做）：顶栏 `.lk-head`（Agnes 品牌标 `.lk-brand-mark` +「Agnes 查词与问答」+ 有对话时出现「新对话」胶囊 `.lk-new`）；对话区 `.lk-chat` 独立滚动，用户消息右对齐气泡 `.lk-bubble`，助手正文无气泡直接排版并带「复制」操作条 `.lk-acts`；结构化词条是描边纸面卡 `.lk-entry`（衬线大词、音标/词性、释义、斜体衬线例句 + 中文译文、记忆提示、朗读/复制图标钮、收藏胶囊按钮）；加载态是三颗跳动圆点 +「正在思考…」（`.lk-thinking`），错误条 `.lk-error`，停止提示 `.lk-stopped`；消息入场动画只给真正新增的消息加 `.lk-enter`（`st.shownCount` 记上次渲染到第几条）；样式令牌 `--lk-*` 在 `:root` 与 `html[data-theme="dark"]` 各一套，颜色不写死。
 - 容错：结构化查词失败回滚刚发出的那条、把词留在输入框（`st.q`）方便重试；追问失败保留用户那句提问，只显示错误。
 - **2026-12-19 UI 迭代（空态 chips + 停止生成）**：空态是引导块（`lk-welcome` 标题 + 一句话 + 3 个 `lk-chip`，点击即发送；chips 的显示文案与发送文案分离，发送文案保证 `isConversational()` 路由正确）；生成中发送钮加 `is-stopping` 变成停止方块（`lk-stop-square`），点它调 `stopLookup()`（模块级 `lkAbort` 是 AbortController，abort 后 `st.stopped=true`，chat 里渲染 `lk-stopped`「已停止生成。」）；`agnesChat()` 第 4 参数 `signal` 透传给 fetch。旧类 `.lk-input/.lk-input-row/.lk-hint` 已删。
 - **2026-12-19 UI 重做（Claude 风格对话面板，v1.14.0）**：参考 DeepSeek Harness 的 dsh-claude-style 与 assistant-ui Claude Clone——外层保留 Lexilume 拟物抬起面板 `.lk-shell`，内部换成细描边 + 纸面色块的扁平对话语言。空态：居中星标 `.lk-hero-mark` + 衬线大标题「今天想查点什么？」+ 三枚带线性图标的 chips `.lk-chip`（显示/发送文案仍分离）。消息：用户右对齐气泡 `.lk-bubble`，助手纯文本 + 操作条（复制，`lkCopy()` 优先 Clipboard API、失败回退 execCommand，1.6 秒内显示「已复制」/ 对勾再复原）；词卡 `.lk-entry` 是描边纸面卡，朗读/复制图标钮 `.lk-iconbtn`，收藏按钮 `.lk-collect`（已收藏时换对勾并保持 accent 文字）。输入区：两行圆角 `.lk-composer`（多行 textarea 自动长高至 148px + 底栏「Agnes 3.0 Flash」标识 + accent 实心发送钮），Enter 发送、Shift+Enter 换行、输入法组字（`isComposing`/`keyCode 229`）不误发，空内容禁用发送钮，底部 `.lk-foot-note`「Agnes 可能出错，请核对重要内容」。状态：`doLookup()` 先把用户这条气泡放上屏（`keep` 留存旧消息），失败回滚并保留 `st.q` 供回车重试，停止则保留提问 +「已停止生成。」；`doLookup()`/`followUp()` 用局部 `ctrl` 且回包前校验 `S.lookup === st`，旧响应/旧 abort 不会污染或误停新会话；「新对话」在顶栏 `.lk-new`（原底部「新查询」删除），点击先 `stopLookup()` 再清 `S.lookup`。滚动：`st.scrollPos` 记录位置，新增内容/进入加载时 rAF 滚到底，其他重渲染（收藏、删除后的 toast）恢复原位置。已收藏列表改次级卡 `.lk-saved`（衬线词形 + 删除悬停显形，触屏常显）。缺密钥提示条 `.lk-notice` +「去设置」。旧类 `.lk-card/.lk-who/.lk-dots/.lk-composer-hint/.lk-clear/.lk-dotsep` 与其 CSS 全删。**坑：消息入场类不能叫 `.lk-new`**——那是顶栏「新对话」按钮的胶囊样式，撞名会把每条消息套成胶囊边框，已改 `.lk-enter`。
+- **2026-12-19 品牌标替换（v1.14.1）**：Claude 的四芒星是 Claude 的商标，查词页全部移除——`lkSvg` 里的 `spark` 路径与 `lkThink` 旋转关键帧已删，`.lk-brand-mark/.lk-hero-mark/.lk-model-mark/.lk-think-mark` 四个星标位全部改掉。改用 **Agnes 自己的品牌标**（Agnes AI 圆角方标：品牌蓝 `#3248AF` 圆角方块 + 白色字形与圆点，viewBox 40×40，取自图标目录 asvg.app 的 `agnes-ai-logomark-rounded-color`，与 lobe-icons `AgnesAI` 同一套字形）：`src/app.js` 新增 `lkLogo(cls)`，只出现两处——顶栏 `.lk-brand-mark`（22px）与空态中央 `.lk-hero-mark`（48px），颜色固定品牌色，深浅主题都不换色。其余位置不再用品牌标当装饰：输入盒底栏模型名「Agnes 3.0 Flash」改为纯文字（删 `.lk-model-mark`）；词卡记忆提示改为 accent 小圆点（`.lk-tips::before`）；思考中是三颗 accent 圆点依次上浮 + 文案（`.lk-dots`，复用旧类名，`lkDot`/`lkBreath`，减少动效时全关）。**别再把星标加回来**。
 
 ### 我的积累
 

@@ -731,7 +731,9 @@ textarea:focus-visible {
    外层沿用 Lexilume 的拟物抬起面板（.lk-shell），内部换成 Claude / dsh-claude-style
    的克制扁平语言：细描边、纸面色块、衬线标题、右对齐用户气泡、无气泡的助手正文。
    颜色全部走 --lk-* 局部令牌（浅色在 :root，深色在 html[data-theme="dark"]），
-   不写死纯黑纯白，强调只落在星标、发送钮和极少数文字上。 */
+   不写死纯黑纯白，强调只落在 Agnes 品牌标、发送钮和极少数文字上。
+   品牌标用 Agnes 官方圆角方标（#3248AF 底 + 白字形）：只在顶栏与空态中央出现；
+   Claude 的四芒星是 Claude 的商标，已全部移除（模型名旁、提示条、思考中都不再用星标）。 */
 .lk-shell {
   display: flex;
   flex-direction: column;
@@ -754,8 +756,7 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--lk-line);
 }
 .lk-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.lk-brand-mark { width: 17px; height: 17px; flex: none; color: var(--accent); }
-html[data-theme="dark"] .lk-brand-mark { color: var(--accent-text); }
+.lk-brand-mark { width: 22px; height: 22px; flex: none; border-radius: 7px; }
 .lk-brand-name {
   font-family: "AC serif", "LX CJK Serif", "LX Serif", Georgia, serif;
   font-size: 18px;
@@ -821,11 +822,10 @@ html[data-theme="dark"] .lk-notice-go:hover { border-color: var(--accent-text); 
   padding-bottom: 28px;
 }
 
-/* 空态：Claude 式居中星标 + 衬线大标题 + 快捷胶囊（点击直接发送） */
+/* 空态：居中 Agnes 品牌标 + 衬线大标题 + 快捷胶囊（点击直接发送） */
 .lk-welcome { width: 100%; max-width: 580px; text-align: center; padding: 8px 0 12px; }
-.lk-hero { display: flex; justify-content: center; margin-bottom: 16px; }
-.lk-hero-mark { width: 30px; height: 30px; color: var(--accent); }
-html[data-theme="dark"] .lk-hero-mark { color: var(--accent-text); }
+.lk-hero { display: flex; justify-content: center; margin-bottom: 18px; }
+.lk-hero-mark { width: 48px; height: 48px; border-radius: 14px; }
 .lk-welcome-title {
   font-family: "AC serif", "LX CJK Serif", "LX Serif", Georgia, serif;
   font-size: 30px;
@@ -951,7 +951,7 @@ html[data-theme="dark"] .lk-iconbtn.is-copied { color: var(--accent-text); }
   color: var(--ink);
 }
 .lk-excn { margin-top: 3px; font-size: 13.5px; line-height: 1.7; color: var(--ink-3); }
-/* 记忆提示：星标 + 一句话，不做成弹窗或色块 */
+/* 记忆提示：accent 小圆点 + 一句话，不做成弹窗或色块 */
 .lk-tips {
   display: flex; align-items: flex-start; gap: 8px;
   margin-top: 12px;
@@ -959,8 +959,15 @@ html[data-theme="dark"] .lk-iconbtn.is-copied { color: var(--accent-text); }
   line-height: 1.7;
   color: var(--ink-2);
 }
-.lk-tips svg { flex: none; width: 14px; height: 14px; margin-top: 5px; color: var(--accent); }
-html[data-theme="dark"] .lk-tips svg { color: var(--accent-text); }
+.lk-tips::before {
+  content: "";
+  flex: none;
+  width: 5px; height: 5px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+html[data-theme="dark"] .lk-tips::before { background: var(--accent-text); }
 /* 收藏：胶囊描边按钮；已收藏时换对勾 + 强调文字（disabled 但不变灰） */
 .lk-collect {
   display: inline-flex; align-items: center; gap: 7px;
@@ -980,16 +987,25 @@ html[data-theme="dark"] .lk-collect:hover:not(:disabled) { border-color: var(--a
 .lk-collect:disabled { cursor: default; color: var(--accent-deep); border-color: var(--lk-line-strong); }
 html[data-theme="dark"] .lk-collect:disabled { color: var(--accent-text); }
 
-/* 思考中：品牌星标缓慢旋转呼吸 + 文案（替代旧的三颗跳动圆点） */
-.lk-thinking { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 14px; color: var(--ink-3); }
-.lk-think-mark { width: 16px; height: 16px; color: var(--accent); animation: lkThink 1.5s ease-in-out infinite; }
-html[data-theme="dark"] .lk-think-mark { color: var(--accent-text); }
-.lk-think-text { animation: lkBreath 1.5s ease-in-out infinite; }
-@keyframes lkThink {
-  0%, 100% { transform: rotate(0deg) scale(0.92); opacity: 0.55; }
-  50% { transform: rotate(45deg) scale(1.04); opacity: 1; }
+/* 思考中：三颗 accent 圆点依次上浮 + 文案轻微呼吸（中性指示，不用星标） */
+.lk-thinking { display: inline-flex; align-items: center; gap: 9px; padding: 2px 0; font-size: 14px; color: var(--ink-3); }
+.lk-dots { display: inline-flex; align-items: center; gap: 4px; }
+.lk-dots i {
+  display: block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: lkDot 1.2s ease-in-out infinite;
 }
-@keyframes lkBreath { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.lk-dots i:nth-child(2) { animation-delay: 0.15s; }
+.lk-dots i:nth-child(3) { animation-delay: 0.3s; }
+html[data-theme="dark"] .lk-dots i { background: var(--accent-text); }
+.lk-think-text { animation: lkBreath 1.5s ease-in-out infinite; }
+@keyframes lkDot {
+  0%, 70%, 100% { transform: translateY(0); opacity: 0.45; }
+  35% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes lkBreath { 0%, 100% { opacity: 0.62; } 50% { opacity: 1; } }
 .lk-stopped { padding: 2px 0 6px; font-size: 12.5px; color: var(--ink-3); }
 .lk-error {
   margin-top: 2px;
@@ -1046,8 +1062,6 @@ html[data-theme="dark"] .lk-composer:focus-within { border-color: var(--accent-t
   color: var(--ink-3);
   user-select: none;
 }
-.lk-model-mark { width: 13px; height: 13px; color: var(--accent); }
-html[data-theme="dark"] .lk-model-mark { color: var(--accent-text); }
 .lk-send {
   flex: none;
   width: 34px; height: 34px;
@@ -1102,7 +1116,7 @@ html[data-theme="dark"] .lk-send.is-stopping:hover { background: var(--accent-de
   .lk-saved-del { opacity: 0.9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lk-msg.lk-enter, .lk-think-mark, .lk-think-text { animation: none; }
+  .lk-msg.lk-enter, .lk-dots i, .lk-think-text { animation: none; }
 }
 
 .field textarea {
