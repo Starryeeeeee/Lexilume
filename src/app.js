@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.13.0';
+  var APP_VERSION = 'v1.14.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2271,13 +2271,18 @@ window.WL = window.WL || {};
       return;
     }
     var st = S.lookup || {};
+    if (!st.msgs) st.msgs = [];
     st.collect = null;
     st.error = null;
     st.stopped = false;
     st.loading = true;
     st.q = word;          // 失败时把词留在输入框，方便直接重试
     S.lookup = st;
-    lkAbort = new AbortController();
+    var ctrl = new AbortController();
+    lkAbort = ctrl;
+    var keep = st.msgs.slice();   // 请求前的对话流（失败时回滚到它）
+    // 先把用户这条放上屏（右对齐气泡），不等接口返回；回包后只追加助手那条
+    st.msgs = keep.concat([{ role: 'user', text: word }]);
     render();
 
     var conversational = isConversational(word);
@@ -2285,16 +2290,16 @@ window.WL = window.WL || {};
     var sys = conversational ? LOOKUP_FOLLOW_SYSTEM : LOOKUP_SYSTEM;
     var userContent = conversational ? word : ('请讲解：' + word);
     var msgs = [{ role: 'user', content: userContent }];
-    var keep = (st.msgs || []).slice();   // 保留已有对话流（新词卡追加在后）
 
-    agnesChat(msgs, key, conversational, lkAbort.signal).then(function (j) {
+    agnesChat(msgs, key, conversational, ctrl.signal).then(function (j) {
+      if (S.lookup !== st) return;      // 期间开了新对话，丢弃旧响应
+      if (lkAbort === ctrl) lkAbort = null;
       var content = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       if (!content) throw new Error('没有返回内容，请重试');
 
       if (conversational) {
         // 自由对话：纯文本回复，不走 JSON 解析
-        S.lookup.msgs = keep.concat([
-          { role: 'user', text: word },
+        st.msgs = st.msgs.concat([
           { role: 'assistant', text: content }
         ]);
       } else {
@@ -2303,27 +2308,26 @@ window.WL = window.WL || {};
           throw new Error('讲解结果格式异常，请重试');
         }
         obj._rawWord = word;
-        S.lookup.msgs = keep.concat([
-          { role: 'user', text: word },
+        st.msgs = st.msgs.concat([
           { role: 'assistant', text: content, result: obj }
         ]);
-        S.lookup.collect = obj;
+        st.collect = obj;
+        // 查词历史落本机（结构化词条才记录，自由对话不记）
+        WL.store.pushLookupHistory(word, obj);
       }
-      S.lookup.loading = false;
-      // 查词历史落本机（结构化词条才记录，自由对话不记）
-      if (!conversational) {
-        var last = S.lookup.msgs[S.lookup.msgs.length - 1];
-        WL.store.pushLookupHistory(word, last.result);
-      }
+      st.loading = false;
       render();
     }).catch(function (err) {
-      // 手动停止：不算错误，提示「已停止」即可（点发送可重试）
+      if (S.lookup !== st) return;      // 旧会话的失败不影响新对话
+      if (lkAbort === ctrl) lkAbort = null;
+      // 手动停止：不算错误，保留刚发出的那条，提示「已停止」即可
       if (err && err.name === 'AbortError') {
-        stopLookup();
+        if (st.loading) stopLookup();
         return;
       }
-      S.lookup.loading = false;
-      S.lookup.error = err.message || '网络错误';
+      st.msgs = keep;                   // 失败就收回这条，输入框里已留 st.q，直接回车可重试
+      st.loading = false;
+      st.error = err.message || '网络错误';
       render();
     });
   }
@@ -2337,14 +2341,16 @@ window.WL = window.WL || {};
       return;
     }
     var st = S.lookup || {};
+    if (!st.msgs) st.msgs = [];
     st.error = null;
     st.stopped = false;
     st.loading = true;
     S.lookup = st;
-    lkAbort = new AbortController();
+    var ctrl = new AbortController();
+    lkAbort = ctrl;
     // 把已有对话压缩成 messages（取最近 8 条，防止上下文过长）。
     // 结构化词卡用可读摘要代替原始 JSON，模型顺着摘要追问更稳
-    var hist = S.lookup.msgs.slice(-8).map(function (m) {
+    var hist = st.msgs.slice(-8).map(function (m) {
       var content = m.text;
       if (m.result) {
         var r = m.result;
@@ -2355,23 +2361,28 @@ window.WL = window.WL || {};
       return { role: m.role, content: content };
     });
     hist.push({ role: 'user', content: question });
-    S.lookup.msgs.push({ role: 'user', text: question });
+    st.msgs = st.msgs.concat([{ role: 'user', text: question }]);
     render();
 
-    agnesChat(hist, key, true, lkAbort.signal).then(function (j) {
+    agnesChat(hist, key, true, ctrl.signal).then(function (j) {
+      if (S.lookup !== st) return;      // 期间开了新对话，丢弃旧响应
+      if (lkAbort === ctrl) lkAbort = null;
       var content = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       if (!content) throw new Error('没有返回内容，请重试');
-      S.lookup.msgs.push({ role: 'assistant', text: content });
-      S.lookup.loading = false;
+      st.msgs = st.msgs.concat([{ role: 'assistant', text: content }]);
+      st.loading = false;
       render();
     }).catch(function (err) {
+      if (S.lookup !== st) return;      // 旧会话的失败不影响新对话
+      if (lkAbort === ctrl) lkAbort = null;
+      // 手动停止：保留刚才的提问，不算错误
       if (err && err.name === 'AbortError') {
-        stopLookup();
+        if (st.loading) stopLookup();
         return;
       }
       // 保留刚才的提问，方便直接改一下再发
-      S.lookup.loading = false;
-      S.lookup.error = err.message || '网络错误';
+      st.loading = false;
+      st.error = err.message || '网络错误';
       render();
     });
   }
@@ -2432,36 +2443,136 @@ window.WL = window.WL || {};
     mine.words.forEach(function (w) { mine.byId[w.id] = w; });
   }
 
+  // 查词页的静态 SVG 图标（细线、圆头，Claude 式的轻量线性图标；不引外部图标库）
+  function lkSvg(name, cls) {
+    var body = {
+      spark: '<path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7"/>',
+      arrow: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
+      check: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+      book: '<path d="M12 6.5C10 5 7.2 4.4 4.5 4.7v13c2.7-.3 5.5.3 7.5 1.8 2-1.5 4.8-2.1 7.5-1.8v-13C16.8 4.4 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+      swap: '<path d="M4 8h15M15.5 4.5 19 8l-3.5 3.5M20 16H5M8.5 12.5 5 16l3.5 3.5"/>',
+      chat: '<path d="M20.5 11.5a8 8 0 0 1-8 8H7l-3.5 2.5v-10a8 8 0 0 1 8-8h1a8 8 0 0 1 8 7.5z"/>',
+      bookmark: '<path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/>',
+      volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'
+    }[name] || '';
+    var sw = name === 'spark' ? '2.3' : '1.8';
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw +
+      '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  // 词条复制文本：词形 + 音标/词性 + 释义 + 例句与翻译 + 提示
+  function lkEntryText(r) {
+    var lines = [];
+    var head = String(r.word || r._rawWord || '').trim();
+    if (r.phonetic) head += ' ' + r.phonetic;
+    if (r.pos) head += ' ' + r.pos;
+    if (head) lines.push(head);
+    if (r.meaning) lines.push(r.meaning);
+    if (r.example) lines.push(r.example);
+    if (r.exampleCn) lines.push(r.exampleCn);
+    if (r.tips) lines.push('提示：' + r.tips);
+    return lines.join('\n');
+  }
+
+  // 复制到剪贴板：优先 Clipboard API，失败或不支持时回退到 execCommand；
+  // 按钮短暂变成对勾（文本按钮显示 doneText），1.6 秒后恢复原样
+  function lkCopy(text, btn, doneText) {
+    var origTitle = btn.title;
+    var done = function () {
+      if (!btn.getAttribute('data-html')) btn.setAttribute('data-html', btn.innerHTML);
+      if (btn._lkT) clearTimeout(btn._lkT);
+      btn.classList.add('is-copied');
+      btn.innerHTML = lkSvg('check') + (doneText ? '<span>' + doneText + '</span>' : '');
+      btn.title = doneText || '已复制';
+      btn._lkT = setTimeout(function () {
+        btn.innerHTML = btn.getAttribute('data-html');
+        btn.classList.remove('is-copied');
+        btn.title = origTitle;
+        btn._lkT = null;
+      }, 1600);
+    };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { /* 复制失败不打断对话 */ }
+      done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
   function viewLookup() {
     var wrap = el('div', 'stack narrow');
     var cfg = WL.store.getConfig();
     var st = S.lookup = S.lookup || { msgs: [], loading: false, error: null, collect: null };
     if (!st.msgs) st.msgs = [];
 
-    var card = el('div', 'card lk-card');
-    card.appendChild(el('h2', 'section', '查词'));
+    // 内嵌 Claude 风格对话面板：外层是 Lexilume 的拟物抬起卡，内部走细描边 + 扁平纸面的对话语言
+    var shell = el('section', 'lk-shell');
+
+    // 顶栏：Agnes 标识 + 「新对话」（有对话时才出现；旧版是底部文字链「新查询」）
+    var head = el('div', 'lk-head');
+    head.appendChild(h('<div class="lk-brand">' + lkSvg('spark', 'lk-brand-mark') +
+      '<span class="lk-brand-name">Agnes</span><span class="lk-brand-sub">查词与问答</span></div>'));
+    // 新对话：先停掉进行中的请求，再清空会话（旧版是底部文字链「新查询」）
+    var newChat = function () {
+      if (st.loading) stopLookup(); // 防止旧响应写进新会话
+      S.lookup = { msgs: [], loading: false, error: null, collect: null };
+      render();
+      requestAnimationFrame(function () {
+        var inp = document.querySelector('.lk-composer-input');
+        if (inp) inp.focus();
+      });
+    };
+    if (st.msgs.length) {
+      var newBtn = el('button', 'lk-new');
+      newBtn.title = '开始新对话';
+      newBtn.innerHTML = lkSvg('plus') + '<span>新对话</span>';
+      newBtn.onclick = newChat;
+      head.appendChild(newBtn);
+    }
+    shell.appendChild(head);
+
     if (!cfg.lookupKey) {
-      card.appendChild(h('<div class="small muted" style="line-height:1.8">' +
-        '还没有 Agnes Key。到「设置 → 查词」粘贴一次（<code>sk-</code> 开头，只存本机、退出登录即清除）。</div>'));
+      var notice = el('div', 'lk-notice');
+      notice.appendChild(h('<span>还没有配置 Agnes Key。到「设置 → 查词」粘贴一次（<code>sk-</code> 开头，只存本机、退出登录即清除）。</span>'));
+      var goSet = el('button', 'lk-notice-go', '去设置');
+      goSet.onclick = function () { S.view = 'settings'; render(); };
+      notice.appendChild(goSet);
+      shell.appendChild(notice);
     }
 
-    // 对话流：独立滚动区，输入区固定在卡片底部（不随对话变长往下跑）
-    var chat = el('div', 'lk-chat');
+    // 对话流：独立滚动区，输入区固定在面板底部（不随对话变长往下跑）
+    var chat = el('div', 'lk-chat' + (!st.msgs.length && !st.loading ? ' is-empty' : ''));
 
     if (!st.msgs.length && !st.loading) {
-      // 空态引导：标题 + 一句话 + 三个快捷开始（点击直接发送）
+      // 空态引导：Claude 式居中大标题 + 一句话 + 三枚带图标的快捷胶囊（点击直接发送）
       var w = el('div', 'lk-welcome');
-      w.appendChild(el('div', 'lk-welcome-title', '想查点什么？'));
-      w.appendChild(el('div', 'lk-welcome-sub', '输入单词看结构化讲解，也可以直接提问，或开始一段自由对话。'));
+      w.appendChild(h('<div class="lk-hero">' + lkSvg('spark', 'lk-hero-mark') + '</div>'));
+      w.appendChild(el('div', 'lk-welcome-title', '今天想查点什么？'));
+      w.appendChild(el('div', 'lk-welcome-sub', '查单词、辨词义，或者直接用英语聊起来。'));
       // chips：显示文案与发送文案分开（发送的必须是能被 isConversational 正确路由的内容）
       var chipDefs = [
-        { label: '查 abandon', send: 'abandon' },
-        { label: '辨析 desert 和 abandon', send: 'desert 和 abandon 有什么区别？' },
-        { label: 'let’s talk in English', send: 'let’s talk in English' }
+        { icon: 'book', label: '查 abandon', send: 'abandon' },
+        { icon: 'swap', label: '辨析 desert 和 abandon', send: 'desert 和 abandon 有什么区别？' },
+        { icon: 'chat', label: 'Let’s talk in English', send: 'let’s talk in English' }
       ];
       var chips = el('div', 'lk-chips');
       chipDefs.forEach(function (c) {
-        var b = el('button', 'lk-chip', c.label);
+        var b = el('button', 'lk-chip');
+        b.innerHTML = lkSvg(c.icon) + '<span>' + esc(c.label) + '</span>';
         b.onclick = function () { submit(c.send); };
         chips.appendChild(b);
       });
@@ -2469,54 +2580,79 @@ window.WL = window.WL || {};
       chat.appendChild(w);
     }
 
-    // 新消息入场：只给「上次渲染之后才出现」的消息加 .lk-new，临时重渲染不重放动画
+    // 新消息入场：只给「上次渲染之后才出现」的消息加 .lk-enter，临时重渲染不重放动画
+    // （别叫 lk-new：.lk-new 是顶栏「新对话」按钮的胶囊样式）
     var prevShown = st.shownCount || 0;
     st.msgs.forEach(function (m, idx) {
       var isUser = m.role === 'user';
-      var cls = 'lk-msg' + (isUser ? ' user' : '') + (!isUser && m.result ? ' result' : '');
-      if (idx >= prevShown) cls += ' lk-new';
+      var cls = 'lk-msg ' + (isUser ? 'user' : 'assistant') + (!isUser && m.result ? ' result' : '');
+      if (idx >= prevShown) cls += ' lk-enter';
       var entry = el('div', cls);
       if (isUser) {
-        // 用户条目：右对齐纯文本 + 小「你」标记，无气泡
-        entry.appendChild(el('div', 'lk-who', '你'));
-        entry.appendChild(el('div', 'lk-text', m.text));
+        // 用户消息：右对齐扁平气泡，无「你」标记、无头像（Claude 式）
+        entry.appendChild(el('div', 'lk-bubble', m.text));
       } else if (m.result) {
-        // 结构化讲解：词条（左侧细 accent 线 + 排版分层，无盒子）
+        // 结构化词条：薄描边纸面卡；标题区词形 + 音标/词性，右上角朗读与复制
         var r = m.result;
-        var head = el('div', 'lk-wordrow');
-        head.appendChild(el('span', 'lk-word', r.word || r._rawWord));
-        var sp = el('button', 'lk-speak');
+        var word = r.word || r._rawWord;
+        var box = el('div', 'lk-entry');
+        var top = el('div', 'lk-entry-head');
+        var idBox = el('div', 'lk-entry-id');
+        idBox.appendChild(el('div', 'lk-word', word));
+        var meta = el('div', 'lk-metarow');
+        if (r.phonetic) meta.appendChild(el('span', 'lk-phon', r.phonetic));
+        if (r.pos) meta.appendChild(el('span', 'lk-pos', r.pos));
+        if (meta.childNodes.length) idBox.appendChild(meta);
+        top.appendChild(idBox);
+
+        var acts = el('div', 'lk-entry-acts');
+        var sp = el('button', 'lk-iconbtn lk-speak');
         sp.title = '朗读';
-        sp.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-        sp.onclick = function () { WL.quiz.speak(r.word || r._rawWord, true); };
-        head.appendChild(sp);
-        entry.appendChild(head);
-        var meta = [];
-        if (r.phonetic) meta.push('<span class="lk-phon">' + esc(r.phonetic) + '</span>');
-        if (r.pos) meta.push('<span class="lk-pos">' + esc(r.pos) + '</span>');
-        if (meta.length) entry.appendChild(h('<div class="lk-metarow">' + meta.join('<i class="lk-dotsep"></i>') + '</div>'));
-        if (r.meaning) entry.appendChild(el('div', 'lk-mean', r.meaning));
+        sp.setAttribute('aria-label', '朗读');
+        sp.innerHTML = lkSvg('volume');
+        sp.onclick = function () { WL.quiz.speak(word, true); };
+        acts.appendChild(sp);
+        var cp = el('button', 'lk-iconbtn lk-copy-entry');
+        cp.title = '复制词条';
+        cp.setAttribute('aria-label', '复制词条');
+        cp.innerHTML = lkSvg('copy');
+        cp.onclick = function () { lkCopy(lkEntryText(r), cp, ''); };
+        acts.appendChild(cp);
+        top.appendChild(acts);
+        box.appendChild(top);
+
+        if (r.meaning) box.appendChild(el('div', 'lk-mean', r.meaning));
         if (r.example) {
-          entry.appendChild(el('div', 'lk-ex', r.example));
-          if (r.exampleCn) entry.appendChild(el('div', 'lk-excn', r.exampleCn));
+          var exbox = el('div', 'lk-exbox');
+          exbox.appendChild(el('div', 'lk-ex', r.example));
+          if (r.exampleCn) exbox.appendChild(el('div', 'lk-excn', r.exampleCn));
+          box.appendChild(exbox);
         }
-        if (r.tips) entry.appendChild(el('div', 'lk-tips', r.tips));
-        // 收藏按钮：每个结构化词条都能独立收藏（对话中途查的新词也能收）
-        var already = WL.store.hasLookupWord(r.word || r._rawWord);
-        var saveBtn = el('button', 'lk-collect', already ? '已收藏' : '收藏到「我的积累」');
+        if (r.tips) box.appendChild(h('<div class="lk-tips">' + lkSvg('spark') + '<span>' + esc(r.tips) + '</span></div>'));
+
+        // 收藏按钮：每个结构化词条都能独立收藏（对话中途查的新词也能收）。
+        // collectLookup 里的 toast 会触发整页重渲染，按钮随之变成「已收藏」；
+        // 这里先把当前滚动位置记下来，重渲染后不跳回对话顶部。
+        var already = WL.store.hasLookupWord(word);
+        var saveBtn = el('button', 'lk-collect' + (already ? ' is-saved' : ''));
+        saveBtn.innerHTML = lkSvg(already ? 'check' : 'bookmark') + '<span>' +
+          (already ? '已收藏到「我的积累」' : '收藏到「我的积累」') + '</span>';
         saveBtn.disabled = already;
         saveBtn.onclick = function () {
+          st.scrollPos = chat.scrollTop;
           collectLookup(r);
-          saveBtn.disabled = true;
-          saveBtn.textContent = '已收藏';
         };
-        entry.appendChild(saveBtn);
+        box.appendChild(saveBtn);
+        entry.appendChild(box);
       } else {
-        // 自由追问：纯文本（保留换行、轻量加粗），Agnes 角色点标记
-        var who = el('div', 'lk-who');
-        who.innerHTML = '<i class="lk-who-dot"></i>Agnes';
-        entry.appendChild(who);
+        // 自由追问：无气泡、无头像，纯文本直接落在面板上（保留换行、轻量加粗）+ 悬停操作条
         entry.appendChild(h('<div class="lk-text">' + lkRich(m.text) + '</div>'));
+        var actRow = el('div', 'lk-acts');
+        var copyBtn = el('button', 'lk-act');
+        copyBtn.innerHTML = lkSvg('copy') + '<span>复制</span>';
+        copyBtn.onclick = function () { lkCopy(m.text, copyBtn, '已复制'); };
+        actRow.appendChild(copyBtn);
+        entry.appendChild(actRow);
       }
       chat.appendChild(entry);
     });
@@ -2524,61 +2660,85 @@ window.WL = window.WL || {};
     st.shownCount = st.msgs.length;
 
     if (st.loading) {
-      // 打字指示：三颗点柔和跳动，角色点同步呼吸（替代静态「正在思考…」）
-      var loading = el('div', 'lk-msg loading');
-      var lwho = el('div', 'lk-who');
-      lwho.innerHTML = '<i class="lk-who-dot"></i>Agnes';
-      loading.appendChild(lwho);
-      var dots = el('div', 'lk-dots');
-      dots.innerHTML = '<i></i><i></i><i></i>';
-      loading.appendChild(dots);
-      chat.appendChild(loading);
+      // 思考中：品牌星标缓慢旋转呼吸 + 文案（替代旧的三颗跳动圆点）
+      chat.appendChild(h('<div class="lk-msg assistant loading"><div class="lk-thinking">' +
+        lkSvg('spark', 'lk-think-mark') + '<span class="lk-think-text">正在思考…</span></div></div>'));
     }
     if (st.stopped) {
       chat.appendChild(h('<div class="lk-stopped">已停止生成。</div>'));
     }
     if (st.error) {
-      var err = el('div', 'small');
-      err.style.cssText = 'color:var(--wrong);margin-top:10px';
-      err.textContent = st.error;
-      chat.appendChild(err);
+      chat.appendChild(el('div', 'lk-error', st.error));
     }
-    // 有新内容（或刚进入加载态）把滚动区推到底——对话总是看最新的
-    if (st.msgs.length > prevShown || st.loading) chat.scrollTop = chat.scrollHeight;
+    // 滚动：有新内容（或刚进入加载态）推到底；其余重渲染（收藏、删除后的 toast）恢复上次位置。
+    // 必须等 render() 把面板挂进文档后再设 scrollTop：离屏元素没有布局，scrollHeight 恒为 0。
+    if (st.msgs.length > prevShown || st.loading) {
+      requestAnimationFrame(function () {
+        if (!chat.isConnected) return;
+        chat.scrollTop = chat.scrollHeight;
+        st.scrollPos = chat.scrollTop;
+      });
+    } else if (st.scrollPos != null) {
+      var keepPos = st.scrollPos;
+      requestAnimationFrame(function () {
+        if (chat.isConnected) chat.scrollTop = keepPos;
+      });
+    }
+    chat.onscroll = function () { st.scrollPos = chat.scrollTop; };
 
-    card.appendChild(chat);
+    shell.appendChild(chat);
 
-    // 底部固定区：胶囊 composer + 新查询，始终贴在卡片底边
+    // 底部输入区：Claude 式圆角输入盒（输入在上、控制行在下），实底贴在面板底边
     var foot = el('div', 'lk-foot');
 
-    // 胶囊 composer：输入与发送同框，加载时发送钮变停止方块
     var composer = el('div', 'lk-composer');
-    var input = el('input', 'lk-composer-input');
-    input.type = 'text';
-    input.placeholder = st.msgs.length ? '查新词 / 继续追问…' : '输入单词或短语';
+    var input = el('textarea', 'lk-composer-input');
+    input.rows = 1;
+    input.placeholder = st.msgs.length ? '继续追问，或输入一个新词…' : '问词、问用法，或者直接用英语聊…';
     input.enterkeyhint = 'send';
     // 首轮失败后把上次输的词留在框里，直接回车即可重试
     if (!st.msgs.length && st.q) input.value = st.q;
     composer.appendChild(input);
-    // 发送钮：克制的方形圆角「↑」，悬停才填充 accent；生成中变成停止方块
+
+    // 控制行：左侧模型标识（像 Claude 的模型选择位，但只作展示），右侧发送 / 停止
+    var bar = el('div', 'lk-composer-bar');
+    bar.appendChild(h('<span class="lk-model">' + lkSvg('spark', 'lk-model-mark') + 'Agnes 3.0 Flash</span>'));
+
+    // 发送钮：accent 实心圆角方块 + ↑；输入为空时置灰禁用；生成中变成停止方块
     var goBtn = el('button', 'lk-send');
     if (st.loading) {
       goBtn.classList.add('is-stopping');
       goBtn.innerHTML = '<span class="lk-stop-square"></span>';
       goBtn.title = '停止生成';
+      goBtn.setAttribute('aria-label', '停止生成');
     } else {
-      goBtn.textContent = '↑';
-      goBtn.title = st.msgs.length ? '追问' : '讲解';
+      goBtn.innerHTML = lkSvg('arrow');
+      goBtn.title = '发送';
+      goBtn.setAttribute('aria-label', '发送');
+      goBtn.disabled = !input.value.trim();
     }
-    composer.appendChild(goBtn);
+    bar.appendChild(goBtn);
+    composer.appendChild(bar);
     foot.appendChild(composer);
-    foot.appendChild(el('div', 'lk-composer-hint', 'Enter 发送 · 短词出结构化讲解，整句自动当追问'));
+    foot.appendChild(el('div', 'lk-foot-note', 'Agnes 可能出错，请核对重要内容'));
+
+    // textarea 随内容自动长高（最多约 6 行），同时同步发送钮可用状态
+    var autoGrow = function () {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 148) + 'px';
+      if (!st.loading) goBtn.disabled = !input.value.trim();
+    };
+    input.oninput = autoGrow;
+    if (input.value) {
+      requestAnimationFrame(function () { if (input.isConnected) autoGrow(); });
+    }
 
     // preText：快捷 chips 直接带着文案进来，绕过输入框
     var submit = function (preText) {
       var q = (preText != null ? preText : input.value).trim();
       if (!q) { toast('先输入内容'); return; }
       input.value = '';
+      input.style.height = 'auto';
       // 按意图路由，而不是「有没有上文」：
       // 短词/短语 → 结构化讲解（词卡 + 收藏按钮，哪怕对话中途查新词）；
       // 整句/问句/指令（有上文时）→ 顺着对话追问
@@ -2586,48 +2746,46 @@ window.WL = window.WL || {};
       else doLookup(q);
     };
     goBtn.onclick = function () { if (st.loading) stopLookup(); else submit(); };
-    input.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
+    input.onkeydown = function (e) {
+      // 输入法组字中的回车只是选词，不发送
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!st.loading) submit();
+      }
+    };
+    shell.appendChild(foot);
 
-    // 已有对话时给一个「新查询」按钮
-    if (st.msgs.length) {
-      var clearBtn = el('button', 'btn ghost lk-clear', '新查询');
-      clearBtn.onclick = function () {
-        if (st.loading) stopLookup(); // 先停掉旧请求，防止它把响应写进新会话
-        S.lookup = { msgs: [], loading: false, error: null, collect: null };
-        render();
-      };
-      foot.appendChild(clearBtn);
-    }
-    card.appendChild(foot);
+    wrap.appendChild(shell);
 
-    wrap.appendChild(card);
-
-    // 已收藏列表
+    // 已收藏列表：次级卡片，词形衬线 + 释义 + 悬停显形的删除
     var saved = WL.store.getLookupWords();
     if (saved.length) {
-      var sc = el('div', 'card');
+      var sc = el('div', 'card lk-saved');
       sc.appendChild(el('h2', 'section', '已收藏 ' + saved.length + ' 个'));
-      var list = el('div', 'wronglist');
+      var list = el('div', 'lk-saved-list');
       saved.slice().reverse().forEach(function (w) {
-        var it = el('div', 'wrongitem');
-        it.appendChild(el('span', 'w', w.w));
-        it.appendChild(el('span', 't', w.tr || ''));
+        var it = el('div', 'lk-saved-item');
+        var main = el('div', 'lk-saved-main');
+        main.appendChild(el('span', 'lk-saved-w', w.w));
+        main.appendChild(el('span', 'lk-saved-t', w.tr || ''));
+        it.appendChild(main);
         // 删除：只删收藏不写删除名单的话，刷新会被 books.js 重建回来，所以两步都要做
-        var del = el('button', 'btn ghost', '删除');
-        del.style.cssText = 'padding:6px 14px;margin-left:auto;flex:none';
+        var del = el('button', 'lk-saved-del', '删除');
+        del.title = '删除「' + w.w + '」';
         del.onclick = function () {
+          st.scrollPos = chat.scrollTop;
           WL.store.removeLookupWord(w.w);
           WL.store.addMineRemoved(w.w);
           mergeLookupIntoMine();
           if (WL.sync) WL.sync.markDirty();
           toast('已删除「' + w.w + '」');
-          render();
         };
         it.appendChild(del);
         list.appendChild(it);
       });
       sc.appendChild(list);
-      sc.appendChild(h('<div class="small muted" style="margin-top:10px">这些词已并入「我的积累」词书，学习进度照常统计。</div>'));
+      sc.appendChild(el('div', 'small muted lk-saved-note', '这些词已并入「我的积累」词书，学习进度照常统计。'));
       wrap.appendChild(sc);
     }
 

@@ -134,7 +134,7 @@
 
 ```
 index.html            入口（注意：#app 必须带 .app 类，之前漏过导致布局全坏）
-assets/style.css      全部样式（含查词对话 .lk-msg/.lk-who/.lk-text）
+assets/style.css      全部样式（含查词面板 .lk-shell/.lk-head/.lk-entry/.lk-composer/.lk-saved 与 --lk-* 令牌）
 assets/emoji/         完成页 3D 插画三张（微软 Fluent Emoji，MIT）
 src/srs.js            调度内核（含 overdueDays、forecast+extraDues、simulateNewLearn）
 src/store.js          localStorage 封装 + 备份恢复 + 自建词书 + 查词收藏 + 删除名单
@@ -146,7 +146,7 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
 scripts/daily_words/  时文词生成器（纯标准库；含 81 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
-sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v94；cache-first，需配合 index.html 的更新提示）
+sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v96；cache-first，需配合 index.html 的更新提示）
                       CACHE 号与页脚版本号是两套账：CACHE 每次改动单调 +1（只为换缓存），
                       页脚 APP_VERSION 走语义化 vX.Y.Z（patch/minor/major 分级）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
@@ -254,11 +254,12 @@ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 8
 - 两个系统提示：`LOOKUP_SYSTEM`（结构化查词，只输出 JSON）与 `LOOKUP_FOLLOW_SYSTEM`（纯文本；追问和**自由对话**共用，设定是高中英语老师、跟随学生的语言：要陪练就直接用英语回，问语法用例子讲，跑题就拉回来）。
 - 请求统一走 `agnesChat(messages, key, isFollow)`：`isFollow=false` 加 `response_format: json_object`（temperature 0.3 / max_tokens 600）；`isFollow=true` 不锁 JSON（0.5 / 1200）。**发给模型的消息永远是干净的单轮输入**（「请讲解：word」或学生原话），不受聊天历史污染；只有追问才带最近 **8 条**上下文，且结构化词卡先压成一行可读摘要（词、音标、词性、释义、例句），不喂原始 JSON。
 - 追问回答渲染：`lkRich()` = 先 `esc()` 转义 → 只放开 `**加粗**` → 行首 `*`/`-` 换圆点。**绝不把模型原文直接塞 innerHTML**。
-- `doLookup()` **不清空** `msgs`，新词卡追加在现有对话后面；要重开一段用「新查询」。
+- `doLookup()` **不清空** `msgs`，新词卡追加在现有对话后面；要重开一段用顶栏「新对话」。
 - 查词历史（`wl.lookup.hist.v1`）**只记结构化词条**，自由对话不记。
-- 渲染是开放式对话流（不套卡片盒）：用户条目右对齐纯文本加小「你」标记；自由回答左对齐加 accent 角色点；结构化词条是左侧细 accent 竖线、衬线大词、喇叭图标、音标与词性、释义例句精讲、描边收藏按钮。新消息一次性淡入上滑（`st.shownCount` 记上次渲染到第几条，重渲染不重放动画），有新内容或进入加载态时自动滚到底；加载态是三颗跳动的点。样式类都在 `assets/style.css` 的 `.lk-*` 段，**深色主题逐条覆盖**，加新元素要补两套。
-- 容错：结构化查词失败把词留在输入框（`st.q`）方便重试；追问失败保留用户那句提问，只显示错误。
-- **2026-12-19 UI 迭代（空态 chips + 胶囊 composer + 停止生成）**：空态是引导块（`lk-welcome` 标题 + 一句话 + 3 个 `lk-chip`，点击即发送；chips 的显示文案与发送文案分离，发送文案保证 `isConversational()` 路由正确）；输入区改成胶囊 `lk-composer`（输入与发送同框，下面一行 `lk-composer-hint` 提示）；生成中发送钮加 `is-stopping` 变成停止方块（`lk-stop-square`），点它调 `stopLookup()`（模块级 `lkAbort` 是 AbortController，abort 后 `st.stopped=true`，chat 里渲染 `lk-stopped`「已停止生成。」）；`agnesChat()` 第 4 参数 `signal` 透传给 fetch；「新查询」先 `stopLookup()` 再清 `S.lookup`，防旧响应写进新会话。旧类 `.lk-input/.lk-input-row/.lk-hint` 已删，样式在 `.lk-composer` 段。
+- 渲染是内嵌在拟物抬起面板里的 Claude 风格对话面板（`.lk-shell`，2026-12-19 重做）：顶栏 `.lk-head`（accent 星标 +「Agnes 查词与问答」+ 有对话时出现「新对话」胶囊 `.lk-new`）；对话区 `.lk-chat` 独立滚动，用户消息右对齐气泡 `.lk-bubble`，助手正文无气泡直接排版并带「复制」操作条 `.lk-acts`；结构化词条是描边纸面卡 `.lk-entry`（衬线大词、音标/词性、释义、斜体衬线例句 + 中文译文、记忆提示、朗读/复制图标钮、收藏胶囊按钮）；加载态是旋转呼吸的星标 +「正在思考…」（`.lk-thinking`），错误条 `.lk-error`，停止提示 `.lk-stopped`；消息入场动画只给真正新增的消息加 `.lk-enter`（`st.shownCount` 记上次渲染到第几条）；样式令牌 `--lk-*` 在 `:root` 与 `html[data-theme="dark"]` 各一套，颜色不写死。
+- 容错：结构化查词失败回滚刚发出的那条、把词留在输入框（`st.q`）方便重试；追问失败保留用户那句提问，只显示错误。
+- **2026-12-19 UI 迭代（空态 chips + 停止生成）**：空态是引导块（`lk-welcome` 标题 + 一句话 + 3 个 `lk-chip`，点击即发送；chips 的显示文案与发送文案分离，发送文案保证 `isConversational()` 路由正确）；生成中发送钮加 `is-stopping` 变成停止方块（`lk-stop-square`），点它调 `stopLookup()`（模块级 `lkAbort` 是 AbortController，abort 后 `st.stopped=true`，chat 里渲染 `lk-stopped`「已停止生成。」）；`agnesChat()` 第 4 参数 `signal` 透传给 fetch。旧类 `.lk-input/.lk-input-row/.lk-hint` 已删。
+- **2026-12-19 UI 重做（Claude 风格对话面板，v1.14.0）**：参考 DeepSeek Harness 的 dsh-claude-style 与 assistant-ui Claude Clone——外层保留 Lexilume 拟物抬起面板 `.lk-shell`，内部换成细描边 + 纸面色块的扁平对话语言。空态：居中星标 `.lk-hero-mark` + 衬线大标题「今天想查点什么？」+ 三枚带线性图标的 chips `.lk-chip`（显示/发送文案仍分离）。消息：用户右对齐气泡 `.lk-bubble`，助手纯文本 + 操作条（复制，`lkCopy()` 优先 Clipboard API、失败回退 execCommand，1.6 秒内显示「已复制」/ 对勾再复原）；词卡 `.lk-entry` 是描边纸面卡，朗读/复制图标钮 `.lk-iconbtn`，收藏按钮 `.lk-collect`（已收藏时换对勾并保持 accent 文字）。输入区：两行圆角 `.lk-composer`（多行 textarea 自动长高至 148px + 底栏「Agnes 3.0 Flash」标识 + accent 实心发送钮），Enter 发送、Shift+Enter 换行、输入法组字（`isComposing`/`keyCode 229`）不误发，空内容禁用发送钮，底部 `.lk-foot-note`「Agnes 可能出错，请核对重要内容」。状态：`doLookup()` 先把用户这条气泡放上屏（`keep` 留存旧消息），失败回滚并保留 `st.q` 供回车重试，停止则保留提问 +「已停止生成。」；`doLookup()`/`followUp()` 用局部 `ctrl` 且回包前校验 `S.lookup === st`，旧响应/旧 abort 不会污染或误停新会话；「新对话」在顶栏 `.lk-new`（原底部「新查询」删除），点击先 `stopLookup()` 再清 `S.lookup`。滚动：`st.scrollPos` 记录位置，新增内容/进入加载时 rAF 滚到底，其他重渲染（收藏、删除后的 toast）恢复原位置。已收藏列表改次级卡 `.lk-saved`（衬线词形 + 删除悬停显形，触屏常显）。缺密钥提示条 `.lk-notice` +「去设置」。旧类 `.lk-card/.lk-who/.lk-dots/.lk-composer-hint/.lk-clear/.lk-dotsep` 与其 CSS 全删。**坑：消息入场类不能叫 `.lk-new`**——那是顶栏「新对话」按钮的胶囊样式，撞名会把每条消息套成胶囊边框，已改 `.lk-enter`。
 
 ### 我的积累
 
