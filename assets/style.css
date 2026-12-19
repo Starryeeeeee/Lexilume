@@ -712,11 +712,66 @@ textarea:focus-visible {
 }
 .field input:focus, .field textarea:focus { box-shadow: var(--press-xs); }
 
-/* 查词 composer：开放式（干净输入 + 克制的发送钮，悬停才填充 accent） */
-.lk-input-row { flex-wrap: nowrap; gap: 10px; align-items: center; }
+/* 查词 composer：输入与发送同框（胶囊），focus-within 才描 accent；生成中发送钮变停止方块 */
+.lk-composer {
+  display: flex; align-items: center; gap: 8px;
+  height: 54px;
+  padding: 0 8px 0 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #FDFDFB;
+  box-shadow: var(--press-sm);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lk-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 110, 212, 0.14), var(--press-sm);
+}
+.lk-composer-input {
+  flex: 1; min-width: 0;
+  border: none; outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: var(--ink);
+}
+.lk-composer-input::placeholder { color: var(--ink-3); }
+.lk-composer-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  margin: 8px 2px 0;
+}
+html[data-theme="dark"] .lk-composer { background: #202020; border-color: rgba(255, 255, 255, 0.10); }
+html[data-theme="dark"] .lk-composer:focus-within { border-color: var(--accent-text); box-shadow: 0 0 0 3px rgba(147, 166, 255, 0.15), var(--press-sm); }
+/* 发送钮：胶囊内 38px 方形圆角，悬停才填充 accent；生成中实心 + 停止方块 */
+.lk-send {
+  flex: none;
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: transparent;
+  color: var(--accent-deep);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+}
+.lk-send:hover:not(.is-stopping) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lk-send:active { transform: scale(0.95); }
+.lk-send.is-stopping { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lk-stop-square {
+  display: block;
+  width: 11px; height: 11px;
+  border-radius: 3px;
+  background: currentColor;
+}
+html[data-theme="dark"] .lk-send { border-color: rgba(255, 255, 255, 0.12); color: var(--accent-text); }
+html[data-theme="dark"] .lk-send:hover:not(.is-stopping),
+html[data-theme="dark"] .lk-send.is-stopping { background: var(--accent); border-color: var(--accent); color: #fff; }
 /* 「新查询」：文字链接式，不抢视觉 */
 .btn.lk-clear {
-  margin-top: 10px;
+  margin-top: 6px;
   background: none; box-shadow: none; border: none; border-radius: 0;
   padding: 6px 4px;
   font-size: 13px;
@@ -726,45 +781,6 @@ textarea:focus-visible {
 }
 .btn.lk-clear:hover { color: var(--accent-deep); }
 html[data-theme="dark"] .btn.lk-clear:hover { color: var(--accent-text); }
-.lk-input {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #FDFDFB;
-  font-size: 15px;
-  box-shadow: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.lk-input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(47, 110, 212, 0.14);
-}
-.lk-input::placeholder { color: var(--ink-3); }
-html[data-theme="dark"] .lk-input { background: #202020; border-color: rgba(255, 255, 255, 0.10); }
-html[data-theme="dark"] .lk-input:focus { border-color: var(--accent-text); box-shadow: 0 0 0 3px rgba(147, 166, 255, 0.15); }
-/* 发送钮：方形圆角、细描边，箭头走 accent；悬停才实心 */
-.lk-send {
-  flex: none;
-  width: 46px; height: 46px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.10);
-  background: transparent;
-  color: var(--accent-deep);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
-}
-.lk-send:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
-.lk-send:active:not(:disabled) { transform: scale(0.95); }
-.lk-send:disabled { opacity: 0.4; cursor: default; }
-html[data-theme="dark"] .lk-send { border-color: rgba(255, 255, 255, 0.12); color: var(--accent-text); }
-html[data-theme="dark"] .lk-send:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .field textarea {
   min-height: 130px;
   font-family: "AC mono", "LX Mono", ui-monospace, "SF Mono", Consolas, monospace;
@@ -1344,13 +1360,26 @@ html[data-theme="dark"] .lk-phon { color: var(--accent-text); }
 html[data-theme="dark"] .lk-collect { border-color: rgba(255, 255, 255, 0.12); }
 html[data-theme="dark"] .lk-collect:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); }
 
-/* 空态提示 */
-.lk-hint {
-  line-height: 1.8;
+/* 空态引导：标题 + 一句话 + 快捷 chips（点击即发送） */
+.lk-welcome { padding: 4px 2px; }
+.lk-welcome-title { font-size: 20px; font-weight: 600; color: var(--ink); }
+.lk-welcome-sub { margin-top: 6px; font-size: 14px; color: var(--ink-3); line-height: 1.7; }
+.lk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lk-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: transparent;
   font-size: 13px;
-  color: var(--ink-3);
-  padding: 4px 2px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
+.lk-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+html[data-theme="dark"] .lk-chip { border-color: rgba(255, 255, 255, 0.12); color: var(--ink-2); }
+html[data-theme="dark"] .lk-chip:hover { border-color: var(--accent-text); color: var(--accent-text); }
+/* 停止生成后的中性提示（小字，不抢戏） */
+.lk-stopped { font-size: 13px; color: var(--ink-3); padding: 4px 2px; line-height: 1.6; }
 
 /* 打字指示：三颗 accent 点依次跳动，角色点同步呼吸（替代静态「正在思考…」） */
 .lk-msg.loading { min-height: 46px; }

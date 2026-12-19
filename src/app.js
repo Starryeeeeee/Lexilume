@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.12.0';
+  var APP_VERSION = 'v1.13.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -2200,8 +2200,22 @@ window.WL = window.WL || {};
     return false;
   }
 
+  // 查词对话的中止控制器：同一时刻只有一个请求在跑
+  var lkAbort = null;
+
+  function stopLookup() {
+    if (lkAbort) {
+      lkAbort.abort();
+      lkAbort = null;
+      var st = S.lookup;
+      if (st) { st.loading = false; st.stopped = true; st.error = null; }
+      render();
+    }
+  }
+
   // isFollow=true → 自由对话（不锁 JSON）；isFollow=false → 结构化查词（JSON 输出）
-  function agnesChat(messages, key, isFollow) {
+  // signal：传 AbortController.signal 可中途停止生成（AbortError 由调用方消化）
+  function agnesChat(messages, key, isFollow, signal) {
     var sys = isFollow ? LOOKUP_FOLLOW_SYSTEM : LOOKUP_SYSTEM;
     var body = {
       model: 'agnes-3.0-flash',
@@ -2210,14 +2224,16 @@ window.WL = window.WL || {};
       max_tokens: isFollow ? 1200 : 600
     };
     if (!isFollow) body.response_format = { type: 'json_object' };
-    return fetch('https://api.agnes-ai.cn/v1/chat/completions', {
+    var opts = {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + key,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
-    }).then(function (res) {
+    };
+    if (signal) opts.signal = signal;
+    return fetch('https://api.agnes-ai.cn/v1/chat/completions', opts).then(function (res) {
       if (!res.ok) {
         return res.text().then(function (t) {
           var msg = '请求失败（HTTP ' + res.status + '）';
@@ -2257,9 +2273,11 @@ window.WL = window.WL || {};
     var st = S.lookup || {};
     st.collect = null;
     st.error = null;
+    st.stopped = false;
     st.loading = true;
     st.q = word;          // 失败时把词留在输入框，方便直接重试
     S.lookup = st;
+    lkAbort = new AbortController();
     render();
 
     var conversational = isConversational(word);
@@ -2269,7 +2287,7 @@ window.WL = window.WL || {};
     var msgs = [{ role: 'user', content: userContent }];
     var keep = (st.msgs || []).slice();   // 保留已有对话流（新词卡追加在后）
 
-    agnesChat(msgs, key, conversational).then(function (j) {
+    agnesChat(msgs, key, conversational, lkAbort.signal).then(function (j) {
       var content = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       if (!content) throw new Error('没有返回内容，请重试');
 
@@ -2298,9 +2316,14 @@ window.WL = window.WL || {};
         WL.store.pushLookupHistory(word, last.result);
       }
       render();
-    }).catch(function (e) {
+    }).catch(function (err) {
+      // 手动停止：不算错误，提示「已停止」即可（点发送可重试）
+      if (err && err.name === 'AbortError') {
+        stopLookup();
+        return;
+      }
       S.lookup.loading = false;
-      S.lookup.error = e.message || '网络错误';
+      S.lookup.error = err.message || '网络错误';
       render();
     });
   }
@@ -2315,8 +2338,10 @@ window.WL = window.WL || {};
     }
     var st = S.lookup || {};
     st.error = null;
+    st.stopped = false;
     st.loading = true;
     S.lookup = st;
+    lkAbort = new AbortController();
     // 把已有对话压缩成 messages（取最近 8 条，防止上下文过长）。
     // 结构化词卡用可读摘要代替原始 JSON，模型顺着摘要追问更稳
     var hist = S.lookup.msgs.slice(-8).map(function (m) {
@@ -2333,16 +2358,20 @@ window.WL = window.WL || {};
     S.lookup.msgs.push({ role: 'user', text: question });
     render();
 
-    agnesChat(hist, key, true).then(function (j) {
+    agnesChat(hist, key, true, lkAbort.signal).then(function (j) {
       var content = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       if (!content) throw new Error('没有返回内容，请重试');
       S.lookup.msgs.push({ role: 'assistant', text: content });
       S.lookup.loading = false;
       render();
-    }).catch(function (e) {
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') {
+        stopLookup();
+        return;
+      }
       // 保留刚才的提问，方便直接改一下再发
       S.lookup.loading = false;
-      S.lookup.error = e.message || '网络错误';
+      S.lookup.error = err.message || '网络错误';
       render();
     });
   }
@@ -2420,8 +2449,24 @@ window.WL = window.WL || {};
     var chat = el('div', 'lk-chat');
 
     if (!st.msgs.length && !st.loading) {
-      chat.appendChild(h('<div class="lk-hint">' +
-        '输入单词查讲解（如 inevitable、keep to oneself），也可以直接提问或说「let’s talk in English」开始自由对话。追问时 Agnes 会顺着上下文继续。</div>'));
+      // 空态引导：标题 + 一句话 + 三个快捷开始（点击直接发送）
+      var w = el('div', 'lk-welcome');
+      w.appendChild(el('div', 'lk-welcome-title', '想查点什么？'));
+      w.appendChild(el('div', 'lk-welcome-sub', '输入单词看结构化讲解，也可以直接提问，或开始一段自由对话。'));
+      // chips：显示文案与发送文案分开（发送的必须是能被 isConversational 正确路由的内容）
+      var chipDefs = [
+        { label: '查 abandon', send: 'abandon' },
+        { label: '辨析 desert 和 abandon', send: 'desert 和 abandon 有什么区别？' },
+        { label: 'let’s talk in English', send: 'let’s talk in English' }
+      ];
+      var chips = el('div', 'lk-chips');
+      chipDefs.forEach(function (c) {
+        var b = el('button', 'lk-chip', c.label);
+        b.onclick = function () { submit(c.send); };
+        chips.appendChild(b);
+      });
+      w.appendChild(chips);
+      chat.appendChild(w);
     }
 
     // 新消息入场：只给「上次渲染之后才出现」的消息加 .lk-new，临时重渲染不重放动画
@@ -2489,6 +2534,9 @@ window.WL = window.WL || {};
       loading.appendChild(dots);
       chat.appendChild(loading);
     }
+    if (st.stopped) {
+      chat.appendChild(h('<div class="lk-stopped">已停止生成。</div>'));
+    }
     if (st.error) {
       var err = el('div', 'small');
       err.style.cssText = 'color:var(--wrong);margin-top:10px';
@@ -2500,26 +2548,35 @@ window.WL = window.WL || {};
 
     card.appendChild(chat);
 
-    // 底部固定区：输入行 + 新查询，始终贴在卡片底边
+    // 底部固定区：胶囊 composer + 新查询，始终贴在卡片底边
     var foot = el('div', 'lk-foot');
 
-    // 输入行：有上文时是追问，没有时是查词
-    var row = el('div', 'row lk-input-row');
-    var input = el('input', 'lk-input');
+    // 胶囊 composer：输入与发送同框，加载时发送钮变停止方块
+    var composer = el('div', 'lk-composer');
+    var input = el('input', 'lk-composer-input');
     input.type = 'text';
     input.placeholder = st.msgs.length ? '查新词 / 继续追问…' : '输入单词或短语';
     input.enterkeyhint = 'send';
     // 首轮失败后把上次输的词留在框里，直接回车即可重试
     if (!st.msgs.length && st.q) input.value = st.q;
-    row.appendChild(input);
-    // 发送钮：克制的方形圆角「↑」，悬停才填充 accent（不抢戏）
-    var goBtn = el('button', 'lk-send', '↑');
-    goBtn.title = st.loading ? '回答中…' : (st.msgs.length ? '追问' : '讲解');
-    goBtn.disabled = st.loading;
-    row.appendChild(goBtn);
+    composer.appendChild(input);
+    // 发送钮：克制的方形圆角「↑」，悬停才填充 accent；生成中变成停止方块
+    var goBtn = el('button', 'lk-send');
+    if (st.loading) {
+      goBtn.classList.add('is-stopping');
+      goBtn.innerHTML = '<span class="lk-stop-square"></span>';
+      goBtn.title = '停止生成';
+    } else {
+      goBtn.textContent = '↑';
+      goBtn.title = st.msgs.length ? '追问' : '讲解';
+    }
+    composer.appendChild(goBtn);
+    foot.appendChild(composer);
+    foot.appendChild(el('div', 'lk-composer-hint', 'Enter 发送 · 短词出结构化讲解，整句自动当追问'));
 
-    var submit = function () {
-      var q = input.value.trim();
+    // preText：快捷 chips 直接带着文案进来，绕过输入框
+    var submit = function (preText) {
+      var q = (preText != null ? preText : input.value).trim();
       if (!q) { toast('先输入内容'); return; }
       input.value = '';
       // 按意图路由，而不是「有没有上文」：
@@ -2528,15 +2585,14 @@ window.WL = window.WL || {};
       if (st.msgs.length && isConversational(q)) followUp(q);
       else doLookup(q);
     };
-    goBtn.onclick = submit;
+    goBtn.onclick = function () { if (st.loading) stopLookup(); else submit(); };
     input.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } };
-
-    foot.appendChild(row);
 
     // 已有对话时给一个「新查询」按钮
     if (st.msgs.length) {
       var clearBtn = el('button', 'btn ghost lk-clear', '新查询');
       clearBtn.onclick = function () {
+        if (st.loading) stopLookup(); // 先停掉旧请求，防止它把响应写进新会话
         S.lookup = { msgs: [], loading: false, error: null, collect: null };
         render();
       };

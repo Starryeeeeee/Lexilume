@@ -258,6 +258,7 @@ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 8
 - 查词历史（`wl.lookup.hist.v1`）**只记结构化词条**，自由对话不记。
 - 渲染是开放式对话流（不套卡片盒）：用户条目右对齐纯文本加小「你」标记；自由回答左对齐加 accent 角色点；结构化词条是左侧细 accent 竖线、衬线大词、喇叭图标、音标与词性、释义例句精讲、描边收藏按钮。新消息一次性淡入上滑（`st.shownCount` 记上次渲染到第几条，重渲染不重放动画），有新内容或进入加载态时自动滚到底；加载态是三颗跳动的点。样式类都在 `assets/style.css` 的 `.lk-*` 段，**深色主题逐条覆盖**，加新元素要补两套。
 - 容错：结构化查词失败把词留在输入框（`st.q`）方便重试；追问失败保留用户那句提问，只显示错误。
+- **2026-12-19 UI 迭代（空态 chips + 胶囊 composer + 停止生成）**：空态是引导块（`lk-welcome` 标题 + 一句话 + 3 个 `lk-chip`，点击即发送；chips 的显示文案与发送文案分离，发送文案保证 `isConversational()` 路由正确）；输入区改成胶囊 `lk-composer`（输入与发送同框，下面一行 `lk-composer-hint` 提示）；生成中发送钮加 `is-stopping` 变成停止方块（`lk-stop-square`），点它调 `stopLookup()`（模块级 `lkAbort` 是 AbortController，abort 后 `st.stopped=true`，chat 里渲染 `lk-stopped`「已停止生成。」）；`agnesChat()` 第 4 参数 `signal` 透传给 fetch；「新查询」先 `stopLookup()` 再清 `S.lookup`，防旧响应写进新会话。旧类 `.lk-input/.lk-input-row/.lk-hint` 已删，样式在 `.lk-composer` 段。
 
 ### 我的积累
 
