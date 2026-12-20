@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-20",
+  "source": "Private rocket nails vertical landing test",
+  "url": "https://www.chinadaily.com.cn/a/202612/19/WS6b25bb88e4b03ebf851a33fa.html",
+  "words": [
+    {
+      "word": "booster",
+      "phonetic": "/ˈbʊstə(r)/",
+      "pos": "n.",
+      "meaning": "助推器；火箭第一级",
+      "example": "The 15.17-meter booster, named HN-6, lifted off at 11:03 am from the company's launch site in the Inner Mongolia autonomous region.",
+      "exampleCn": "这枚15.17米的助推器（命名为HN-6）于上午11:03从该公司位于内蒙古的发射场升空."
+    },
+    {
+      "word": "shutdown",
+      "phonetic": "/ˈʃʌtdaʊn/",
+      "pos": "n.",
+      "meaning": "停止；关闭；熄火",
+      "example": "After liftoff, the test vehicle executed a series of pre-programmed maneuvers in sequence: program turn, low-thrust deceleration, grid fin deployment, engine shutdown and unpowered coasting.",
+      "exampleCn": "升空后,试验飞行器按顺序执行了一系列预设机动：程序转弯、低推力减速、栅格翼展开、发动机熄火及无动力滑翔."
+    },
+    {
+      "word": "apex",
+      "phonetic": "/ˈeɪpeks/",
+      "pos": "n.",
+      "meaning": "顶点；最高点；顶端",
+      "example": "After climbing to an altitude of approximately 5 kilometers, it reached the apex of its trajectory and began free fall.",
+      "exampleCn": "爬升至约5公里的高度后,它到达了弹道的最高点,并开始自由落体."
+    },
+    {
+      "word": "descent",
+      "phonetic": "/dɪˈsent/",
+      "pos": "n.",
+      "meaning": "下降；降落；下坡",
+      "example": "Seconds before touchdown, the landing legs were deployed, and reverse thrust from the engine enabled a steady constant-speed descent.",
+      "exampleCn": "在着陆前几秒钟,着陆腿展开,发动机的反推使得飞行器能够以稳定的恒定速度下降."
+    },
+    {
+      "word": "precision",
+      "phonetic": "/prɪˈsɪʒn/",
+      "pos": "n.",
+      "meaning": "精确度；精准性；精确",
+      "example": "Zhang Shaodan, a senior designer at Galactic Energy, said that Friday's flight test comprehensively validated a host of key reusable launch vehicle technologies, including deep engine thrust modulation, engine re-ignition, grid fin and landing leg deployment, decimeter-level high-precision integrated navigation, and landing mechanism buffering.",
+      "exampleCn": "银河航天高级设计师张少丹表示,周五的飞行试验全面验证了一系列关键的复用运载火箭技术,包括深度发动机推力调节、发动机重新点火、栅格翼和着陆腿展开、分米级高精度组合导航以及着陆机构缓冲."
+    },
+    {
+      "word": "distinct",
+      "phonetic": "/dɪˈstɪŋkt/",
+      "pos": "adj.",
+      "meaning": "不同的；明显的；独特的",
+      "example": "China has achieved landmark breakthroughs in reusable rocket technology this year, verifying two distinct recovery approaches.",
+      "exampleCn": "中国今年在可重复使用火箭技术上取得了里程碑式的突破,验证了两种不同的回收方案."
+    },
+    {
+      "word": "platform",
+      "phonetic": "/ˈplætfoːm/",
+      "pos": "n.",
+      "meaning": "平台；站台；台子",
+      "example": "In August, private rocket maker LandSpace's ZQ 3 achieved China's first land-based vertical landing of an orbital booster, touching down smoothly on a recovery site in Gansu province.",
+      "exampleCn": "8月,民营火箭制造商兰天空间的朱雀三号实现了中国首次陆基垂直着陆轨道助推器,在甘肃的一个回收场平稳着陆."
+    },
+    {
+      "word": "comprehensively",
+      "phonetic": "/kɒmˈpriːsɪvli/",
+      "pos": "adv.",
+      "meaning": "全面地；完全地；透彻地",
+      "example": "Zhang Shaodan, a senior designer at Galactic Energy, said that Friday's flight test comprehensively validated a host of key reusable launch vehicle technologies, including deep engine thrust modulation, engine re-ignition, grid fin and landing leg deployment, decimeter-level high-precision integrated navigation, and landing mechanism buffering.",
+      "exampleCn": "银河航天高级设计师张少丹表示,周五的飞行试验全面验证了一系列关键的复用运载火箭技术,包括深度发动机推力调节、发动机重新点火、栅格翼和着陆腿展开、分米级高精度组合导航以及着陆机构缓冲."
+    },
+    {
+      "word": "conglomerate",
+      "phonetic": "/kənˈɡlɒmərət/",
+      "pos": "n./adj.",
+      "meaning": "联合体；大型综合企业；综合性的",
+      "example": "In July, the Long March 10B, a model developed by State-owned conglomerate China Aerospace Science and Technology Corp, performed the world's first sea-based net recovery of an orbital-class booster on its maiden flight, catching the first stage on an offshore platform via a net arrestment system.",
+      "exampleCn": "7月,由中国航天科技集团研发的长征十号乙火箭在其首飞中完成了世界首次海上级间火箭网系回收,通过网系制动系统在海上平台捕获了一级箭体."
+    },
+    {
+      "word": "landmark",
+      "phonetic": "/ˈlændmɑːk/",
+      "pos": "n./adj.",
+      "meaning": "里程碑；标志；地标性的",
+      "example": "China has achieved landmark breakthroughs in reusable rocket technology this year, verifying two distinct recovery approaches.",
+      "exampleCn": "中国今年在可重复使用火箭技术上取得了里程碑式的突破,验证了两种不同的回收方案."
+    }
+  ],
+  "notes": [
+    {
+      "word": "booster",
+      "text": "在航天语境中特指火箭的助推器（第一级发动机）或增强物,需结合上下文区分军事/政治含义."
+    },
+    {
+      "word": "distinct",
+      "text": "作形容词意为“不同的”,与 distinct from 连用时表示“与...不同”,注意与 distinguish（动词）的词性区别."
+    },
+    {
+      "word": "conglomerate",
+      "text": "常指由多个不同业务部门组成的企业集团,如文中提到的“国有综合巨头”."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-20T08:16:53+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 490,
+    "articlePublished": "2026-12-19",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/19/WS6b25bb88e4b03ebf851a33fa.html"
+    ],
+    "probes": 2,
+    "repairRounds": 2,
+    "usage": {
+      "completion_tokens": 4877,
+      "prompt_tokens": 27468,
+      "total_tokens": 32345
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 62,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 262
+      },
+      "medianStability": 2.4,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 13
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
