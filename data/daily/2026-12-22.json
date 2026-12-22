@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-22",
+  "source": "Natl park conservation brings challenges and rewards",
+  "url": "https://www.chinadaily.com.cn/a/202612/22/WS6b29cf03e4b03ebf851a3a81.html",
+  "words": [
+    {
+      "word": "deploy",
+      "phonetic": "/dɪˈplɔɪ/",
+      "pos": "vt.",
+      "meaning": "部署；安排；派遣",
+      "example": "More than 100 infrared cameras have been deployed across the main habitats of nationally protected species, including the large Indian civet, small Indian civet and Hainan partridge.",
+      "exampleCn": "超过100台红外相机已部署在国家重点保护物种的主要栖息地,包括大灵猫、小灵猫和海南山鹧鸪."
+    },
+    {
+      "word": "venture",
+      "phonetic": "/ˈventʃə/",
+      "pos": "v.",
+      "meaning": "冒险；大胆进入；敢于",
+      "example": "Roughly every six months, Liu and his colleagues venture into the mountains to replace memory cards and batteries and retrieve the images and video footage.",
+      "exampleCn": "大约每六个月,刘和他的同事们会冒险进山,更换存储卡和电池,并取回图像和视频素材."
+    },
+    {
+      "word": "disturbance",
+      "phonetic": "/dɪsˈtɜːb(ə)ns/",
+      "pos": "n.",
+      "meaning": "干扰；打扰；骚动",
+      "example": "\"Reducing human disturbance is one of the most effective ways to protect them.",
+      "exampleCn": "减少人为干扰是保护它们的最有效方式之一."
+    },
+    {
+      "word": "comply",
+      "phonetic": "/kəmˈplaɪ/",
+      "pos": "vi.",
+      "meaning": "遵守；服从；符合",
+      "example": "Construction projects, for example, must comply with the park's development plan and undergo strict approval procedures.",
+      "exampleCn": "例如,建设项目必须符合公园的发展规划,并经过严格的审批程序."
+    },
+    {
+      "word": "prohibit",
+      "phonetic": "/prəˈhɪbɪt/",
+      "pos": "vt.",
+      "meaning": "禁止；制止",
+      "example": "Activities such as study tours and ecological experiences are prohibited in the core zone and restricted to the general control zone.",
+      "exampleCn": "研学游和生态体验等活动在核心区被禁止,并仅限于一般控制区."
+    },
+    {
+      "word": "invasive",
+      "phonetic": "/ɪnˈveɪsɪv/",
+      "pos": "adj.",
+      "meaning": "（物种）入侵的；侵入的",
+      "example": "Another major task is controlling invasive alien species, Liu said.",
+      "exampleCn": "刘说,另一项主要任务是控制外来入侵物种."
+    },
+    {
+      "word": "photosynthesis",
+      "phonetic": "/fəʊˈtɒsɪnsɪs/",
+      "pos": "n.",
+      "meaning": "光合作用",
+      "example": "Plants such as bitter vine can twine around trees and block sunlight, interfering with photosynthesis.",
+      "exampleCn": "苦葛藤等植物可以缠绕树木并遮挡阳光,干扰光合作用."
+    },
+    {
+      "word": "resign",
+      "phonetic": "/rɪˈzaɪn/",
+      "pos": "vi.",
+      "meaning": "辞职；放弃；顺从",
+      "example": "He eventually resigned from his teaching position, and several years later, sat for the recruitment examination for what was then the Wuzhishan National Nature Reserve.",
+      "exampleCn": "他最终辞去了教职,几年后,参加了当时五指山自然保护区的招聘考试."
+    },
+    {
+      "word": "pristine",
+      "phonetic": "/ˈprɪstɪn/",
+      "pos": "adj.",
+      "meaning": "原始的；未受污染的；清新的",
+      "example": "He and his colleagues would venture deep into the pristine forests of the core zone, where steep terrain, dense vegetation and difficult trails made fieldwork particularly challenging.",
+      "exampleCn": "他和同事们会深入核心区原始森林,那里地形陡峭、植被茂密、路径艰难,使野外工作极具挑战性."
+    },
+    {
+      "word": "abundant",
+      "phonetic": "/əˈbʌndənt/",
+      "pos": "adj.",
+      "meaning": "大量的；丰富的；充裕的",
+      "example": "Silver pheasants, for instance, are abundant in the area.",
+      "exampleCn": "例如,白鹇在该地区数量众多."
+    }
+  ],
+  "notes": [
+    {
+      "word": "comply",
+      "text": "搭配 comply with (sth),意为“遵守、符合”,常接法规、标准或计划."
+    },
+    {
+      "word": "invasive",
+      "text": "常与 alien species 连用构成“外来入侵物种”,是生态话题高频词."
+    },
+    {
+      "word": "pristine",
+      "text": "强调“未受破坏的、原始的”,常用于形容森林、环境或状态."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-22T10:56:55+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 665,
+    "articlePublished": "2026-12-22",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/22/WS6b29cf03e4b03ebf851a3a81.html"
+    ],
+    "probes": 1,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 2635,
+      "prompt_tokens": 14801,
+      "total_tokens": 17436
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 46,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 278
+      },
+      "medianStability": 2.4,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 3
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
