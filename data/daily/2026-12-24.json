@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-24",
+  "source": "Astronauts reflect on favorite moments, family ties",
+  "url": "https://www.chinadaily.com.cn/a/202612/24/WS6b2bfca5e4b03ebf851a40f4.html",
+  "words": [
+    {
+      "word": "retrieve",
+      "phonetic": "/rɪˈtriːv/",
+      "pos": "v.",
+      "meaning": "取回、找回",
+      "example": "Wing Commander Muhammad Zeeshan Ali, the first Pakistani national to travel into Earth's orbit, said he will take plant leaves retrieved from China's Tiangong space station back to his home country and present them to his family, describing the keepsakes as symbols of China-Pakistan friendship and their shared dream of space exploration.",
+      "exampleCn": "穆罕默德·齐什安·阿里上校,巴基斯坦首位进入地球轨道的国家代表,表示他将把从中国“天宫”空间站取回的植物叶片带回祖国并赠予家人,将这些纪念品描述为中巴友谊和共同太空探索梦想的象征."
+    },
+    {
+      "word": "keepsake",
+      "phonetic": "/ˈkiːpsæk/",
+      "pos": "n.",
+      "meaning": "纪念品",
+      "example": "Wing Commander Muhammad Zeeshan Ali, the first Pakistani national to travel into Earth's orbit, said he will take plant leaves retrieved from China's Tiangong space station back to his home country and present them to his family, describing the keepsakes as symbols of China-Pakistan friendship and their shared dream of space exploration.",
+      "exampleCn": "穆罕默德·齐什安·阿里上校,巴基斯坦首位进入地球轨道的国家代表,表示他将把从中国“天宫”空间站取回的植物叶片带回祖国并赠予家人,将这些纪念品描述为中巴友谊和共同太空探索梦想的象征."
+    },
+    {
+      "word": "gesture",
+      "phonetic": "/ˈdʒestʃə/",
+      "pos": "n.",
+      "meaning": "姿态、表示",
+      "example": "\"I learned about an ancient Chinese tradition in which people would break off a willow branch when bidding farewell to friends as a gesture of reluctance to see them leave.",
+      "exampleCn": "我了解到中国古代的一项传统,人们在与朋友告别时会折断柳枝,以此表达对朋友离去的依依不舍."
+    },
+    {
+      "word": "cultivate",
+      "phonetic": "/ˈkʌltɪveɪt/",
+      "pos": "v.",
+      "meaning": "种植、培养",
+      "example": "It is a pity that no willow trees have been cultivated on Tiangong yet.",
+      "exampleCn": "遗憾的是,“天宫”空间站上还没有种植柳树."
+    },
+    {
+      "word": "symbolize",
+      "phonetic": "/ˈsɪmbəlaɪz/",
+      "pos": "v.",
+      "meaning": "象征、代表",
+      "example": "Their Chinese names convey the meaning of \"sweet cooperation\", while the green color of the leaves symbolizes enduring China-Pakistan friendship and win-win cooperation.",
+      "exampleCn": "它们的中文名称传达了“甜蜜合作”的含义,而叶子的绿色则象征着持久中巴友谊和双赢合作."
+    },
+    {
+      "word": "precious",
+      "phonetic": "/ˈprɪʃəs/",
+      "pos": "adj.",
+      "meaning": "珍贵的、宝贵的",
+      "example": "\"I will take these precious gifts back to my hometown for my family.",
+      "exampleCn": "我会把这些珍贵的礼物带回我的家乡送给家人."
+    },
+    {
+      "word": "recall",
+      "phonetic": "/rɪˈkɔːl/",
+      "pos": "v.",
+      "meaning": "回忆、想起",
+      "example": "Asked about the most touching moment of his space journey, Ali recalled something remarkably small: a set of cyanobacteria samples that the crew brought back from the space station.",
+      "exampleCn": "当被问及太空之旅中最感动的时刻时,阿里回忆起一件非常小的事情：一套宇航员从空间站带回的蓝藻样本."
+    },
+    {
+      "word": "gaze",
+      "phonetic": "/ɡeɪz/",
+      "pos": "v./n.",
+      "meaning": "凝视、注视",
+      "example": "He noted that humanity had gazed toward the vast universe for thousands of years - a yearning that has never diminished.",
+      "exampleCn": "他指出,人类数千年来一直凝望着浩瀚的宇宙--这种渴望从未减弱."
+    },
+    {
+      "word": "diminish",
+      "phonetic": "/dɪˈmɪnɪʃ/",
+      "pos": "v.",
+      "meaning": "减少、减弱",
+      "example": "He noted that humanity had gazed toward the vast universe for thousands of years - a yearning that has never diminished.",
+      "exampleCn": "他指出,人类数千年来一直凝望着浩瀚的宇宙--这种渴望从未减弱."
+    },
+    {
+      "word": "stir",
+      "phonetic": "/stɜː/",
+      "pos": "v.",
+      "meaning": "搅动、引起",
+      "example": "Yet she was not sad at all, because she knew that at that very moment, her mother was up in the sky guarding our space home.\" Lai said that hearing those words stirred mixed emotions.",
+      "exampleCn": "赖表示,听到这些话引起了她复杂的情感."
+    }
+  ],
+  "notes": [
+    {
+      "word": "retrieve",
+      "text": "例句中使用了过去分词 retrieved 作后置定语,修饰 plant leaves,意为“取回的”."
+    },
+    {
+      "word": "gesture",
+      "text": "a gesture of 是固定搭配,意为“......的姿态/表示”,常用来解释某种行为的动机."
+    },
+    {
+      "word": "stir",
+      "text": "stir emotions/feelings 是常用搭配,表示“引起或激起情绪”."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-24T10:02:22+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 719,
+    "articlePublished": "2026-12-24",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/24/WS6b2bfca5e4b03ebf851a40f4.html"
+    ],
+    "probes": 2,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 3013,
+      "prompt_tokens": 15230,
+      "total_tokens": 18243
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 41,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 283
+      },
+      "medianStability": 2.4,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 2
+    },
+    "dropped": [
+      {
+        "word": "yearn",
+        "reason": "同一句已承载 2 个选词，避免例句重复"
+      }
+    ],
+    "warnings": []
+  }
+}
