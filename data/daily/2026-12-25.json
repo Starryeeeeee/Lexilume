@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-25",
+  "source": "Crescent Spring thrives again",
+  "url": "https://www.chinadaily.com.cn/a/202612/25/WS6b2dbeb4e4b03ebf851a4527.html",
+  "words": [
+    {
+      "word": "nestle",
+      "phonetic": "/ˈnesl/",
+      "pos": "v.",
+      "meaning": "（物体）嵌在、蜷伏在、安放在",
+      "example": "The Crescent Spring, nestled between the dunes of Mingsha Mountain in Dunhuang, Gansu province, has grown fuller in recent years, with its surface area exceeding 2.13 hectares this year, the largest in more than two decades.",
+      "exampleCn": "月牙泉位于甘肃敦煌鸣沙山的沙丘之间,近年来水量有所增加,今年水面面积达到2.13公顷,为二十多年来最大."
+    },
+    {
+      "word": "exceed",
+      "phonetic": "/ɪkˈsiːd/",
+      "pos": "v.",
+      "meaning": "超过、超出",
+      "example": "The Crescent Spring, nestled between the dunes of Mingsha Mountain in Dunhuang, Gansu province, has grown fuller in recent years, with its surface area exceeding 2.13 hectares this year, the largest in more than two decades.",
+      "exampleCn": "月牙泉位于甘肃敦煌鸣沙山的沙丘之间,近年来水量有所增加,今年水面面积达到2.13公顷,为二十多年来最大."
+    },
+    {
+      "word": "oasis",
+      "phonetic": "/oʊˈeɪsɪs/",
+      "pos": "n.",
+      "meaning": "绿洲",
+      "example": "Once on the brink of drying up, the crescent-shaped oasis has regained much of its vitality through a series of science-based measures that addressed not only water replenishment but also the fragile desert ecosystem surrounding it.",
+      "exampleCn": "这个曾面临干涸威胁的月牙形绿洲,通过一系列基于科学的措施,不仅恢复了水源,也改善了周围脆弱的沙漠生态系统,重现了生机."
+    },
+    {
+      "word": "vitality",
+      "phonetic": "/vaɪˈtæləti/",
+      "pos": "n.",
+      "meaning": "活力、生命力",
+      "example": "Once on the brink of drying up, the crescent-shaped oasis has regained much of its vitality through a series of science-based measures that addressed not only water replenishment but also the fragile desert ecosystem surrounding it.",
+      "exampleCn": "这个曾面临干涸威胁的月牙形绿洲,通过一系列基于科学的措施,不仅恢复了水源,也改善了周围脆弱的沙漠生态系统,重现了生机."
+    },
+    {
+      "word": "replenish",
+      "phonetic": "/rɪˈplenɪʃ/",
+      "pos": "v.",
+      "meaning": "补充、充实、重新装满",
+      "example": "The short-lived experiment showed that simply adding water was not enough.",
+      "exampleCn": "这次短暂的尝试表明,仅仅加水是不够的."
+    },
+    {
+      "word": "fragile",
+      "phonetic": "/ˈfrædʒaɪl/",
+      "pos": "adj.",
+      "meaning": "易碎的、脆弱的、不稳定的",
+      "example": "The short-lived experiment showed that simply adding water was not enough.",
+      "exampleCn": "这次短暂的尝试表明,仅仅加水是不够的."
+    },
+    {
+      "word": "divert",
+      "phonetic": "/dɪˈvɜːt/",
+      "pos": "v.",
+      "meaning": "转移、使转向,（水、电等）引向",
+      "example": "In the late 1980s, when the spring's water depth fell to between 0.5 and 1 meter, local authorities tried to save it by diverting water from a nearby irrigation canal into a reservoir.",
+      "exampleCn": "20世纪80年代末,当泉水深度降至0.5至1米时,当地 authorities 试图通过从附近灌溉渠引水到水库来拯救它."
+    },
+    {
+      "word": "driven",
+      "phonetic": "/ˈdrɪvn/",
+      "pos": "adj./v.",
+      "meaning": "由……驱动、被……促使（drive 的过去分词）",
+      "example": "The underlying problem was a decline in the groundwater level across the region, driven in part by extensive groundwater extraction for agricultural irrigation and urban use.",
+      "exampleCn": "潜在问题是整个地区地下水位的下降,部分原因是大规模抽取地下水用于农业灌溉和城市用水."
+    },
+    {
+      "word": "extraction",
+      "phonetic": "/ɪkˈstrækʃn/",
+      "pos": "n.",
+      "meaning": "抽取、提取",
+      "example": "The underlying problem was a decline in the groundwater level across the region, driven in part by extensive groundwater extraction for agricultural irrigation and urban use.",
+      "exampleCn": "潜在问题是整个地区地下水位的下降,部分原因是大规模抽取地下水用于农业灌溉和城市用水."
+    },
+    {
+      "word": "aquifer",
+      "phonetic": "/ˈækwaɪfə/",
+      "pos": "n.",
+      "meaning": "含水层、储水层",
+      "example": "Taking advantage of a natural elevation difference of about 24 to 46 meters between the ponds and the spring, water began to flow underground, replenishing the aquifer that feeds the spring.",
+      "exampleCn": "利用水塘与泉水之间约24至46米的自然高差,水开始地下流动,补充了滋养泉水的含水层."
+    }
+  ],
+  "notes": [
+    {
+      "word": "driven",
+      "text": "driven by... 表示“由...驱动/导致”,常作后置定语或原因状语,如 driven by demand（由需求驱动）."
+    },
+    {
+      "word": "replenish",
+      "text": "replenish 多用于补充水源、库存等不可数或资源类名词,如 replenish energy, replenish the stock."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-25T09:59:05+08:00",
+    "model": "agnes-2.5-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 984,
+    "articlePublished": "2026-12-25",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/25/WS6b2dbeb4e4b03ebf851a4527.html"
+    ],
+    "probes": 1,
+    "repairRounds": 0,
+    "usage": {
+      "completion_tokens": 1514,
+      "prompt_tokens": 6439,
+      "total_tokens": 7953
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 39,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 285
+      },
+      "medianStability": 2.4,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 5,
+      "mastered": 0,
+      "recent": 5
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
