@@ -9,7 +9,7 @@
       "pos": "v.",
       "meaning": "（物体）嵌在、蜷伏在、安放在",
       "example": "The Crescent Spring, nestled between the dunes of Mingsha Mountain in Dunhuang, Gansu province, has grown fuller in recent years, with its surface area exceeding 2.13 hectares this year, the largest in more than two decades.",
-      "exampleCn": "月牙泉位于甘肃敦煌鸣沙山的沙丘之间,近年来水量有所增加,今年水面面积达到2.13公顷,为二十多年来最大."
+      "exampleCn": "月牙泉依偎在甘肃敦煌鸣沙山的沙丘之间,近年来愈发充盈,今年水面面积超过2.13公顷,为二十多年来最大."
     },
     {
       "word": "exceed",
@@ -17,15 +17,15 @@
       "pos": "v.",
       "meaning": "超过、超出",
       "example": "The Crescent Spring, nestled between the dunes of Mingsha Mountain in Dunhuang, Gansu province, has grown fuller in recent years, with its surface area exceeding 2.13 hectares this year, the largest in more than two decades.",
-      "exampleCn": "月牙泉位于甘肃敦煌鸣沙山的沙丘之间,近年来水量有所增加,今年水面面积达到2.13公顷,为二十多年来最大."
+      "exampleCn": "月牙泉依偎在甘肃敦煌鸣沙山的沙丘之间,近年来愈发充盈,今年水面面积超过2.13公顷,为二十多年来最大."
     },
     {
       "word": "oasis",
       "phonetic": "/oʊˈeɪsɪs/",
       "pos": "n.",
       "meaning": "绿洲",
-      "example": "Once on the brink of drying up, the crescent-shaped oasis has regained much of its vitality through a series of science-based measures that addressed not only water replenishment but also the fragile desert ecosystem surrounding it.",
-      "exampleCn": "这个曾面临干涸威胁的月牙形绿洲,通过一系列基于科学的措施,不仅恢复了水源,也改善了周围脆弱的沙漠生态系统,重现了生机."
+      "example": "For officials, restoring the natural movement of sand around the spring is regarded as just as important as water management in reviving the oasis.",
+      "exampleCn": "对官员来说,恢复泉水周围沙子的自然流动,与水资源管理一样,被视为复兴这片绿洲的重要举措."
     },
     {
       "word": "vitality",
@@ -33,23 +33,23 @@
       "pos": "n.",
       "meaning": "活力、生命力",
       "example": "Once on the brink of drying up, the crescent-shaped oasis has regained much of its vitality through a series of science-based measures that addressed not only water replenishment but also the fragile desert ecosystem surrounding it.",
-      "exampleCn": "这个曾面临干涸威胁的月牙形绿洲,通过一系列基于科学的措施,不仅恢复了水源,也改善了周围脆弱的沙漠生态系统,重现了生机."
+      "exampleCn": "这个曾濒临干涸的月牙形绿洲通过一系列科学措施恢复了大部分活力,这些措施不仅解决了水源补给问题,也顾及了周围脆弱的沙漠生态系统."
     },
     {
       "word": "replenish",
       "phonetic": "/rɪˈplenɪʃ/",
       "pos": "v.",
       "meaning": "补充、充实、重新装满",
-      "example": "The short-lived experiment showed that simply adding water was not enough.",
-      "exampleCn": "这次短暂的尝试表明,仅仅加水是不够的."
+      "example": "Once pressure on groundwater resources eased, authorities and researchers introduced a more sustainable way to replenish the spring.",
+      "exampleCn": "地下水资源压力得到缓解后,有关部门和研究人员推出了一种更可持续的泉水补给方式."
     },
     {
       "word": "fragile",
       "phonetic": "/ˈfrædʒaɪl/",
       "pos": "adj.",
       "meaning": "易碎的、脆弱的、不稳定的",
-      "example": "The short-lived experiment showed that simply adding water was not enough.",
-      "exampleCn": "这次短暂的尝试表明,仅仅加水是不够的."
+      "example": "Once on the brink of drying up, the crescent-shaped oasis has regained much of its vitality through a series of science-based measures that addressed not only water replenishment but also the fragile desert ecosystem surrounding it.",
+      "exampleCn": "这个曾濒临干涸的月牙形绿洲通过一系列科学措施恢复了大部分活力,这些措施不仅解决了水源补给问题,也顾及了周围脆弱的沙漠生态系统."
     },
     {
       "word": "divert",
@@ -57,7 +57,7 @@
       "pos": "v.",
       "meaning": "转移、使转向,（水、电等）引向",
       "example": "In the late 1980s, when the spring's water depth fell to between 0.5 and 1 meter, local authorities tried to save it by diverting water from a nearby irrigation canal into a reservoir.",
-      "exampleCn": "20世纪80年代末,当泉水深度降至0.5至1米时,当地 authorities 试图通过从附近灌溉渠引水到水库来拯救它."
+      "exampleCn": "20世纪80年代末,当泉水深度降至0.5至1米时,当地有关部门试图从附近的灌溉渠引水入水库来挽救月牙泉."
     },
     {
       "word": "driven",
@@ -65,7 +65,7 @@
       "pos": "adj./v.",
       "meaning": "由……驱动、被……促使（drive 的过去分词）",
       "example": "The underlying problem was a decline in the groundwater level across the region, driven in part by extensive groundwater extraction for agricultural irrigation and urban use.",
-      "exampleCn": "潜在问题是整个地区地下水位的下降,部分原因是大规模抽取地下水用于农业灌溉和城市用水."
+      "exampleCn": "根本问题在于整个地区地下水位的下降,而这一下降部分是由大规模抽取地下水用于农业灌溉和城市用水造成的."
     },
     {
       "word": "extraction",
@@ -73,7 +73,7 @@
       "pos": "n.",
       "meaning": "抽取、提取",
       "example": "The underlying problem was a decline in the groundwater level across the region, driven in part by extensive groundwater extraction for agricultural irrigation and urban use.",
-      "exampleCn": "潜在问题是整个地区地下水位的下降,部分原因是大规模抽取地下水用于农业灌溉和城市用水."
+      "exampleCn": "根本问题在于整个地区地下水位的下降,而这一下降部分是由大规模抽取地下水用于农业灌溉和城市用水造成的."
     },
     {
       "word": "aquifer",

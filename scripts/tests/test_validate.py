@@ -77,6 +77,43 @@ S4 = "Foster transformed a family legacy into friendship across generations."
 S5 = "The diplomat endured years of hardship during his service abroad."
 
 
+QUOTED_EXAMPLE = (
+    '"But through continuous efforts, we\'ve planted date trees, peach trees, apple trees, '
+    'and more, which have helped increase the villagers\' income." Feng\'s commitment to '
+    'reforestation, despite initial skepticism from his neighbors and concerns from his family, '
+    'exemplifies the spirit of generations of forest planters in Yonghe.'
+)
+
+
+class ClosingQuoteBoundaryTest(unittest.TestCase):
+    """回归：." 这类句界不能被粘成一句，否则译文只对应其中一句却无法被裁齐。"""
+
+    def setUp(self):
+        self.index = vd.BodyIndex.build(QUOTED_EXAMPLE)
+
+    def test_index_splits_after_closing_quote(self):
+        raw = [sentence for sentence, _ in self.index.sentences]
+        self.assertEqual(len(raw), 2)
+        self.assertTrue(raw[0].endswith('income."'))
+        self.assertTrue(raw[1].startswith("Feng's commitment to reforestation"))
+
+    def test_single_sentence_picks_the_sentence_with_the_word(self):
+        first, second = [sentence for sentence, _ in self.index.sentences]
+        self.assertEqual(vd._single_sentence(QUOTED_EXAMPLE, "income"), first)
+        self.assertEqual(vd._single_sentence(QUOTED_EXAMPLE, "skepticism"), second)
+
+    def test_validate_words_trims_cross_sentence_example_to_matching_translation(self):
+        words, errors, _, dropped = vd.validate_words(
+            [entry("skepticism", meaning="怀疑主义", example=QUOTED_EXAMPLE,
+                   exampleCn="尽管起初邻居们持怀疑态度，冯对重新造林的坚持体现了永和几代植树造林者的精神。")],
+            self.index, count_min=1,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(dropped, [])
+        self.assertEqual(words[0]["example"], self.index.sentences[1][0])
+        self.assertNotIn("villagers' income", words[0]["example"])
+
+
 class ValidateWordsTest(unittest.TestCase):
     def setUp(self):
         self.index = vd.BodyIndex.build(BODY)
@@ -136,6 +173,24 @@ class ValidateWordsTest(unittest.TestCase):
             self.index, count_min=1,
         )
         self.assertIn("对不上", dropped[0]["reason"])
+
+    def test_real_sentence_without_target_word_rejected(self):
+        words, errors, _, dropped = vd.validate_words(
+            [entry("promote", example=S2, meaning="促进")],
+            self.index, count_min=0,
+        )
+        self.assertEqual(words, [])
+        self.assertEqual(errors, [])
+        self.assertIn("没有真正包含目标词", dropped[0]["reason"])
+
+    def test_example_with_family_form_of_target_word_accepted(self):
+        words, errors, _, dropped = vd.validate_words(
+            [entry("promote", example=S1, meaning="促进")],
+            self.index, count_min=1,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(dropped, [])
+        self.assertEqual(words[0]["example"], S1)
 
     def test_same_sentence_cap(self):
         three = [

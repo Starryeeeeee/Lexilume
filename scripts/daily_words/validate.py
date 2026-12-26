@@ -23,8 +23,9 @@ from . import config
 
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 _WORD_RE = re.compile(r"^[a-z][a-z'\-]{2,29}$")
-# 句子切分：句号/问号/感叹号后接空白与一个大写或引号开头的字符
-_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])")
+# 句子切分：终止标点后可跟闭合引号/括号（如 `." Feng`），再接空白与下一句开头。
+# 旧版只看紧跟空白的标点，会把带闭引号的句界两侧粘成一句失败校验。
+_SENT_BOUNDARY_RE = re.compile(r"[.!?]+[\]\"'”’)\]]*(?=\s+[\"'“‘(\[]?[A-Z0-9])")
 _TOKEN_RE = re.compile(r"[a-z][a-z'\-]*")
 
 # 比对待丢弃：所有引号（单双、直弯）
@@ -33,6 +34,22 @@ _PUNCT_MAP = str.maketrans({
     "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00a0": " ",
     "\u3002": ".", "\uff0c": ",", "\u2026": "...",
 })
+
+
+def _split_sentences(text: str) -> list[str]:
+    """按句界切分，并把终止标点与后面的闭引号/括号留给前一句。"""
+    parts: list[str] = []
+    start = 0
+    for match in _SENT_BOUNDARY_RE.finditer(text or ""):
+        part = text[start:match.end()].strip()
+        if part:
+            parts.append(part)
+        start = match.end()
+    tail = (text or "")[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
 
 # 例句相似度门槛：低于此值认为模型在编句子，宁可整批失败
 SENTENCE_MATCH_THRESHOLD = 0.82
@@ -108,7 +125,7 @@ class BodyIndex:
             prev_space = False
 
         sentences = []
-        for raw in _SENT_SPLIT_RE.split(norm_space(body)):
+        for raw in _split_sentences(norm_space(body)):
             raw = raw.strip()
             if raw:
                 sentences.append((raw, compare_norm(raw)))
@@ -196,6 +213,15 @@ def _family(word: str) -> set[str]:
     if len(w) >= 3 and w[-1] not in "aeiou" and w[-1].isalpha():
         forms.update(w + w[-1] + s for s in ("ed", "ing", "er", "est"))
     return {f for f in forms if len(f) >= 3}
+
+
+def _mentions_family(text: str, word: str) -> bool:
+    """例句必须真的出现该词或它的常见词形，不能拿正文里另一句无关原句。"""
+    forms = _family(word)
+    if not forms:
+        return False
+    rx = r"\b(?:" + "|".join(re.escape(f) for f in sorted(forms, key=len, reverse=True)) + r")\b"
+    return re.search(rx, compare_norm(text)) is not None
 
 
 # ------------------------------------------------------------------ 字段归一化
@@ -306,7 +332,7 @@ class Validation:
 
 def _single_sentence(text: str, form: str) -> str:
     """契约要求「一整句」：模型给跨两句时，取包含该词的那一句。"""
-    parts = [p.strip() for p in _SENT_SPLIT_RE.split(text) if p.strip()]
+    parts = _split_sentences(text)
     if len(parts) <= 1:
         return text
     for part in parts:
@@ -430,6 +456,9 @@ def validate_words(
                 continue
             example, matched_ratio = hit
         example = _single_sentence(example, form)
+        if not _mentions_family(example, word):
+            _drop(dropped, word, "例句没有真正包含目标词（或其词形）")
+            continue
         if len(example) < config.EXAMPLE_MIN_CHARS:
             _drop(dropped, word, "例句过短")
             continue

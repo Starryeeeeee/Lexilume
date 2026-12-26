@@ -144,9 +144,9 @@ src/app.js            视图与会话状态机（阶段机 + 登录门 + 练习 
 data/books.js         词库（手工维护：高考核心高频/选必二/我的积累）
 data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、六级增量 2078 词；数据源 kajweb/dict；勿手工编辑）
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
- scripts/daily_words/  时文词生成器（纯标准库；含 89 项 Python 测试于 scripts/tests/）
+ scripts/daily_words/  时文词生成器（纯标准库；含 98 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
- sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v99；cache-first，需配合 index.html 的更新提示）
+ sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v100；cache-first，需配合 index.html 的更新提示）
                       CACHE 号与页脚版本号是两套账：CACHE 每次改动单调 +1（只为换缓存），
                       页脚 APP_VERSION 走语义化 vX.Y.Z（patch/minor/major 分级）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
@@ -193,7 +193,7 @@ HANDOVER.md           本文档
 
 ```bash
  node tools/selftest.js          # 162 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
- python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 89 项
+ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 98 项
 ```
 
 2026-11-14 做过一轮浏览器端全流程实测（本地 http 服务 + 自动答题驱动），覆盖：学一个测一个、答错退回重考、复习段优先、拼写环节开始/跳过/错词重拼、结算对账、调度双通道落库。改会话流程时建议照此重测。注意：浏览器自动化工具（node_repl/IAB）不一定有；没有时靠 selftest + 用户网页验收。
@@ -262,6 +262,7 @@ HANDOVER.md           本文档
 - **2026-12-19 UI 重做（Claude 风格对话面板，v1.14.0）**：参考 DeepSeek Harness 的 dsh-claude-style 与 assistant-ui Claude Clone——外层保留 Lexilume 拟物抬起面板 `.lk-shell`，内部换成细描边 + 纸面色块的扁平对话语言。空态：居中星标 `.lk-hero-mark` + 衬线大标题「今天想查点什么？」+ 三枚带线性图标的 chips `.lk-chip`（显示/发送文案仍分离）。消息：用户右对齐气泡 `.lk-bubble`，助手纯文本 + 操作条（复制，`lkCopy()` 优先 Clipboard API、失败回退 execCommand，1.6 秒内显示「已复制」/ 对勾再复原）；词卡 `.lk-entry` 是描边纸面卡，朗读/复制图标钮 `.lk-iconbtn`，收藏按钮 `.lk-collect`（已收藏时换对勾并保持 accent 文字）。输入区：两行圆角 `.lk-composer`（多行 textarea 自动长高至 148px + 底栏「Agnes 3.0 Flash」标识 + accent 实心发送钮），Enter 发送、Shift+Enter 换行、输入法组字（`isComposing`/`keyCode 229`）不误发，空内容禁用发送钮，底部 `.lk-foot-note`「Agnes 可能出错，请核对重要内容」。状态：`doLookup()` 先把用户这条气泡放上屏（`keep` 留存旧消息），失败回滚并保留 `st.q` 供回车重试，停止则保留提问 +「已停止生成。」；`doLookup()`/`followUp()` 用局部 `ctrl` 且回包前校验 `S.lookup === st`，旧响应/旧 abort 不会污染或误停新会话；「新对话」在顶栏 `.lk-new`（原底部「新查询」删除），点击先 `stopLookup()` 再清 `S.lookup`。滚动：`st.scrollPos` 记录位置，新增内容/进入加载时 rAF 滚到底，其他重渲染（收藏、删除后的 toast）恢复原位置。已收藏列表改次级卡 `.lk-saved`（衬线词形 + 删除悬停显形，触屏常显）。缺密钥提示条 `.lk-notice` +「去设置」。旧类 `.lk-card/.lk-who/.lk-dots/.lk-composer-hint/.lk-clear/.lk-dotsep` 与其 CSS 全删。**坑：消息入场类不能叫 `.lk-new`**——那是顶栏「新对话」按钮的胶囊样式，撞名会把每条消息套成胶囊边框，已改 `.lk-enter`。
 - **2026-12-19 品牌标替换（v1.14.1，v1.14.2 改黑底）**：Claude 的四芒星是 Claude 的商标，查词页全部移除——`lkSvg` 里的 `spark` 路径与 `lkThink` 旋转关键帧已删，`.lk-brand-mark/.lk-hero-mark/.lk-model-mark/.lk-think-mark` 四个星标位全部改掉。改用 **Agnes 自己的品牌标**（Agnes AI 圆角方标：白色字形与圆点的路径来自图标目录 asvg.app 的 `agnes-ai-logomark-rounded-color`，与 lobe-icons `AgnesAI` 同一套字形，viewBox 40×40）：`src/app.js` 的 `lkLogo(cls)` 输出一整枚内联 SVG，只出现两处——顶栏 `.lk-brand-mark`（22px）与空态中央 `.lk-hero-mark`（48px）。底色与字形就是 SVG 的 `fill`，直接可改；v1.14.1 先用官方品牌蓝 `#3248AF`，用户嫌蓝紫底丑，**v1.14.2 改黑底 `#000`**（白字形保留），深浅主题一致。其余位置不再用品牌标当装饰：输入盒底栏模型名「Agnes 3.0 Flash」改为纯文字（删 `.lk-model-mark`）；词卡记忆提示改为 accent 小圆点（`.lk-tips::before`）；思考中是三颗 accent 圆点依次上浮 + 文案（`.lk-dots`，复用旧类名，`lkDot`/`lkBreath`，减少动效时全关）。**别再把星标加回来**。
 - **2026-12-26 可选词形拓展（forms，v1.15.0）**：按用户要求给两处都加「有选择的小幅词形补充」——时文词导入和查词/收藏。**不按固定词书 membership 硬筛**，由 Agnes 判断是否值得：常见动词/形容词屈折变化、常见派生，最多 3 项、`；` 分隔、90 字内，可带极简说明；专名、生僻词、过于基础的词（beautiful → beauty）不写，没有就空串。数据契约在 `AGNES.md` 和 `LOOKUP_SYSTEM`：`forms` 是可选字符串。前端 `normForms(raw)` 容忍字符串或字符串数组（数组先逐项归一再用 `；` 拼接）、占位符归一为空、超过 3 项截到前 3 项；`doLookup` 回包归一、`parseDaily` 导入归一。`collectLookup` → `wl.lookup.v1` → `mergeLookupIntoMine` → `mine.words` 全程透传；`lkEntryText` 追加 `词形：…` 复制行；`viewLookup` 词卡例句后、`learnCard()` `learn-def` 例句后插入 `.word-forms`（`word-forms-k` accent 标签 + `word-forms-v` 正文，浅色 `--accent-deep` / 深色 `--accent-text`，只在非空时显示）。时文生成器 `GENERATOR_VERSION=1.1.0`，`FORMS_MAX_CHARS=90`、`FORMS_MAX_ITEMS=3`；`validate._norm_forms` 接受字符串/字符串数组，无英文词形、超长或类型无效只清空字段并告警，不连坐剔词；超过 3 项保留前 3 项告警；旧数据没有 `forms` 时按空串。**没有回填历史时文词**，只有之后新生成的词条带该可选字段。
+ - **2026-12-26 时文例句整句修复（v1.15.1）**：`skepticism` 等例句英文含两句、中文只译第二句，根因是旧句子切分正则只认标点后紧跟空白的句界——`." Feng` 这类闭引号后的边界不切句，`_single_sentence()` 把两句当成一整句，模型跨句漏译也能过闸。现由 `_SENT_BOUNDARY_RE` 与 `_split_sentences()` 在终止标点后允许闭引号/括号，并让 `BodyIndex.build` 和 `_single_sentence()` 共用；按新句界裁齐 9 条历史英文例句。`llm.py` 的 schema、硬约束和 repair 提示都明确要求 `exampleCn` 完整翻译整句（从句、修饰语、引语不能漏，不夹英文原词）。随后逐条对照原文审校全部 283 个时文词并修正历史译文。第二轮全量扫描又发现 6 条已发布例句未真正包含校验器认可的目标词或词形：penalty、discipline、deployment 的例句用了未被 `_family(word)` 覆盖的其他派生词，platform、replenish、fragile 的例句整句与目标词无关。根因是 `_single_sentence()` 找不到含目标词的分句时会退回第一句，`exact_original()` 只核原文而未核目标词。现新增 `_mentions_family()` 在裁句后硬校验，不含目标词或词形就剔除，并把提示词硬约束和 repair 同步加固；6 条历史数据改用真正含目标词的已审原句。Python 测试增至 98 项。
 
 ### 我的积累
 

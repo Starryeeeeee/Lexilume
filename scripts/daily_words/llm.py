@@ -163,7 +163,7 @@ def build_messages(article, profile, exclusions, count: int, ratio_text: str) ->
       "pos": "n. 或 v. 或 adj. 等",
       "meaning": "中文释义，40 字以内",
       "example": "含该词的原文整句",
-      "exampleCn": "该句的中文翻译",
+      "exampleCn": "该句整句的完整中文翻译",
       "forms": "可选词形拓展：值得给的常见变化/派生，1–3 项，用；分隔，总长≤90字；没有就空字符串"
     }
   ],
@@ -182,7 +182,7 @@ def build_messages(article, profile, exclusions, count: int, ratio_text: str) ->
 
 # 硬约束（违反任何一条都会被程序剔除）
 1. 每个词必须真实出现在正文中（可以有 -s/-ed/-ing 等词形变化）。
-2. example 必须是正文里原样截取的一整句（连标点、引号都保持原样，不要改写、不要拼接两句）；exampleCn 给准确、通顺的中文翻译。
+2. example 必须是正文里原样截取的一整句（连标点、引号都保持原样，不要改写、不要拼接两句），并且必须真正包含 word 本身或其词形变化（如 promoting 对应 promote），不能拿另一句不含该词的原句；exampleCn 必须完整、准确地翻译 example 的整句中文，主句之外的从句、修饰语、引语和引语外的说明都要译到，不能只译半句或目标词所在的小片段；不要夹用英文原词代替翻译。
    - 每个词尽量来自不同的句子：同一句最多承载 1 个选词。
 3. 排除专有名词、地名、机构名、缩写（如 CPC、APEC、GDP、US）与超纲生僻词。
 4. word 只能是单个英文单词（可含连字符或撇号），不要选短语、不要选词组。
@@ -229,7 +229,8 @@ def build_repair_messages(messages: list[dict], previous_raw: str, errors: list[
 
 请据此重写一份完整、合规的 JSON：
 - 被剔除的词必须换掉，保证最终合格词数不少于 {config.WORDS_MIN} 个、不多于 {config.WORDS_MAX} 个（目标 {count} 个）；
-- 每条 example 必须是正文中的原句，一字不改；
+- 每条 example 必须是正文中真正包含该词（或它的词形变化）的原句，一字不改，不能拿不含该词的句子；
+- exampleCn 必须完整翻译该条 example 的整句中文，不能漏掉分句、修饰语、引语或引语外的说明，也不要夹用英文原词；
 - forms 没有值得补充的词形时留空字符串，不要硬凑（最多 3 项、90 字以内）；
 - 只输出 JSON 本身。"""
     return messages + [

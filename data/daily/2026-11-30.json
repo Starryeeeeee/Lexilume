@@ -9,7 +9,7 @@
       "pos": "n.",
       "meaning": "飞船返回舱；胶囊",
       "example": "The return capsule of the Shenzhou XXIII spacecraft landed safely on Earth early on Monday, bringing two Chinese astronauts back from the Shenzhou XXIII mission along with Pakistani astronaut Muhammad Zeeshan Ali, from the Shenzhou XXIV crew.",
-      "exampleCn": "神舟二十三号航天器的返回舱周一清晨安全落地"
+      "exampleCn": "神舟二十三号航天器的返回舱周一清晨安全着陆地球,将两名执行神舟二十三号任务的中国航天员带回,同时返回的还有来自神舟二十四号乘组的巴基斯坦航天员穆罕默德·齐尚·阿里."
     },
     {
       "word": "conclude",
@@ -17,7 +17,7 @@
       "pos": "v.",
       "meaning": "结束；认为；总结",
       "example": "The capsule touched down at 5:21 am at the Dongfeng Landing Site, in the middle of the Gobi Desert in the Inner Mongolia autonomous region, after flying more than five hours on the return journey that concluded the six-month mission of Zhang Zhiyuan and Lai Ka-ying from Shenzhou XXIII and a five-day orbital mission by Ali, the first Pakistani to travel around Earth and the first foreign astronaut to work inside the Tiangong.",
-      "exampleCn": "结束了张智远和赖家永六个月的航天任务的返程"
+      "exampleCn": "返回舱于凌晨5时21分在内蒙古自治区戈壁沙漠中部的东风着陆场着陆,此前它经过了五个多小时的返航飞行.这次返航结束了神舟二十三号航天员张志远、黎家盈为期六个月的任务,以及阿里为期五天的在轨任务.阿里是首位绕地球飞行的巴基斯坦人,也是首位在天宫空间站内工作的外国航天员."
     },
     {
       "word": "hatch",
@@ -25,7 +25,7 @@
       "pos": "n./v.",
       "meaning": "舱口；打开舱口；孵化",
       "example": "Ground recovery personnel from the Jiuquan Satellite Launch Center were set to make initial safety checks from outside the capsule, and then open the hatch of the bell-shaped vehicle to conduct a preliminary examination of the astronauts' health.",
-      "exampleCn": "然后打开钟形飞船的舱口对宇航员的健康进行初步检查"
+      "exampleCn": "酒泉卫星发射中心的地面回收人员准备从返回舱外部进行初步安全检查,然后打开这个钟形飞行器的舱口,对航天员的健康状况进行初步检查."
     },
     {
       "word": "undock",
@@ -33,7 +33,7 @@
       "pos": "v.",
       "meaning": "脱离对接；解除系泊",
       "example": "The Shenzhou XXIII spaceship undocked from the Chinese space station at 11:42 pm and then entered the solo-flight mode.",
-      "exampleCn": "神舟二十三号飞船在晚上11点42分与中国空间站脱离对接"
+      "exampleCn": "神舟二十三号飞船于晚上11时42分与中国空间站脱离对接,随后进入单飞模式."
     },
     {
       "word": "vessel",
@@ -57,7 +57,7 @@
       "pos": "n./v.",
       "meaning": "降落伞；跳伞；用降落伞落下",
       "example": "When the capsule was about 10 kilometers above the ground, its landing recovery system activated, with multiple parachutes deployed.",
-      "exampleCn": "其着陆回收系统启动,多个降落伞被部署"
+      "exampleCn": "当返回舱距地面约10公里时,其着陆回收系统启动,多个降落伞展开."
     },
     {
       "word": "expose",
@@ -65,7 +65,7 @@
       "pos": "v.",
       "meaning": "使暴露；使接触；揭露",
       "example": "As it continued to fall, the capsule released its bottom heat shield to expose the retro-thrusters underneath.",
-      "exampleCn": "返回舱释放了底部的隔热罩,使下面的反推发动机暴露出来"
+      "exampleCn": "随着返回舱继续下落,它释放了底部隔热罩,使下方的反推发动机暴露出来."
     },
     {
       "word": "retro-thruster",
@@ -73,7 +73,7 @@
       "pos": "n.",
       "meaning": "反推发动机（使减速）",
       "example": "As it continued to fall, the capsule released its bottom heat shield to expose the retro-thrusters underneath.",
-      "exampleCn": "使下方的反推发动机暴露出来"
+      "exampleCn": "随着返回舱继续下落,它释放了底部隔热罩,使下方的反推发动机暴露出来."
     },
     {
       "word": "ensure",
@@ -81,7 +81,7 @@
       "pos": "v.",
       "meaning": "确保；保证；保护",
       "example": "When the capsule was 1 meter from the ground, four retro-thrusters at its base fired downward to ensure a smooth touchdown.",
-      "exampleCn": "基部的四个反推发动机向下点火以确保平稳着陆"
+      "exampleCn": "当返回舱距地面1米时,其底部的四个反推发动机向下点火,以确保平稳着陆."
     }
   ],
   "notes": [
