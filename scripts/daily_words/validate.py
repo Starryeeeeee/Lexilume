@@ -262,6 +262,33 @@ def _norm_note_text(raw: str) -> str | None:
     return s
 
 
+def _norm_forms(raw) -> tuple[str, str]:
+    """可选词形拓展：宽容接受字符串或字符串数组，只做展示归一化。
+
+    这是给词条加分的字段：无效或超长只留空并告警，不连坐整条词。
+    """
+    if raw is None:
+        return "", ""
+    if isinstance(raw, list):
+        s = "；".join(norm_space(x) for x in raw if isinstance(x, str) and x.strip())
+    elif isinstance(raw, str):
+        s = norm_space(raw)
+    else:
+        return "", "forms 类型无效，已留空"
+    s = s.strip("；; ")
+    if s.lower() in ("", "无", "none", "null", "n/a", "na", "-", "—"):
+        return "", ""
+    if not re.search(r"[A-Za-z]", s):
+        return "", "forms 无英文词形，已留空"
+    if len(s) > config.FORMS_MAX_CHARS:
+        return "", f"forms 超过 {config.FORMS_MAX_CHARS} 字，已留空"
+    items = [part.strip() for part in re.split(r"[；;]", s) if part.strip()]
+    if len(items) > config.FORMS_MAX_ITEMS:
+        kept = items[:config.FORMS_MAX_ITEMS]
+        return "；".join(kept), f"forms 超过 {config.FORMS_MAX_ITEMS} 项，已只保留前 {config.FORMS_MAX_ITEMS} 项"
+    return s, ""
+
+
 # ------------------------------------------------------------------ 主校验
 
 
@@ -422,6 +449,9 @@ def validate_words(
 
         if matched_ratio < 1.0:
             warnings.append(f"{word} 的例句按相似度 {matched_ratio:.2f} 对齐回原文原句")
+        forms, forms_warn = _norm_forms(entry.get("forms"))
+        if forms_warn:
+            warnings.append(f"{word} 的 {forms_warn}")
         seen.add(word)
         per_sentence[key] = per_sentence.get(key, 0) + 1
         words.append({
@@ -431,6 +461,7 @@ def validate_words(
             "meaning": meaning,
             "example": example,
             "exampleCn": example_cn,
+            "forms": forms,
         })
 
     if len(words) > count_max:

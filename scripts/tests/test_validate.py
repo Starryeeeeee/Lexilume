@@ -184,6 +184,67 @@ class ValidateWordsTest(unittest.TestCase):
         self.assertTrue(any("重复" in w for w in warnings))
 
 
+class FormsTest(unittest.TestCase):
+    def setUp(self):
+        self.index = vd.BodyIndex.build(BODY)
+
+    def test_optional_empty_values(self):
+        for raw in (None, "", " — ", "无", ["", " "]):
+            with self.subTest(raw=raw):
+                self.assertEqual(vd._norm_forms(raw), ("", ""))
+
+    def test_array_is_joined_and_whitespace_normalized(self):
+        got, warning = vd._norm_forms([" applied（过去式/过去分词） ", "application（n. 申请）"])
+        self.assertEqual(got, "applied（过去式/过去分词）；application（n. 申请）")
+        self.assertEqual(warning, "")
+
+    def test_invalid_forms_warn_and_become_empty(self):
+        got, warning = vd._norm_forms(42)
+        self.assertEqual(got, "")
+        self.assertIn("类型无效", warning)
+        got, warning = vd._norm_forms("只有中文")
+        self.assertEqual(got, "")
+        self.assertIn("无英文词形", warning)
+        got, warning = vd._norm_forms("a" * (vd.config.FORMS_MAX_CHARS + 1))
+        self.assertEqual(got, "")
+        self.assertIn("超过 90 字", warning)
+
+    def test_more_than_three_items_are_capped(self):
+        got, warning = vd._norm_forms(
+            "applied（过去式/过去分词）；applying（现在分词）; application（n. 申请）；applicant（n. 申请人）"
+        )
+        self.assertEqual(
+            got, "applied（过去式/过去分词）；applying（现在分词）；application（n. 申请）"
+        )
+        self.assertIn("超过 3 项", warning)
+
+    def test_validate_words_keeps_optional_forms(self):
+        words, errors, warnings, _ = vd.validate_words(
+            [entry("promote", example=S1, meaning="促进",
+                   forms=["promoted（过去式/过去分词）", "promoting（现在分词）"])],
+            self.index, count_min=1,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(words[0]["forms"], "promoted（过去式/过去分词）；promoting（现在分词）")
+        self.assertFalse([w for w in warnings if "forms" in w], warnings)
+
+    def test_missing_forms_graceful_and_invalid_forms_never_drop_word(self):
+        words, errors, _, _ = vd.validate_words(
+            [entry("promote", example=S1, meaning="促进")], self.index, count_min=1,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(words[0]["forms"], "")
+
+        words, errors, warnings, _ = vd.validate_words(
+            [entry("promote", example=S1, meaning="促进", forms="a" * 91)],
+            self.index, count_min=1,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(len(words), 1)
+        self.assertEqual(words[0]["forms"], "")
+        self.assertTrue(any("forms 超过 90 字" in w for w in warnings), warnings)
+
+
 class ValidateNotesTest(unittest.TestCase):
     def test_notes_filtered(self):
         notes, warnings = vd.validate_notes(

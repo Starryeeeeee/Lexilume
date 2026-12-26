@@ -453,6 +453,25 @@ h2.section {
   line-height: 1.75;
 }
 .learn-ex-cn { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+/* 可选词形拓展：学习卡与查词词条共用，只做一小行轻量补充 */
+.word-forms {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.word-forms-k {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--accent-deep);
+}
+.word-forms-v { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+html[data-theme="dark"] .word-forms-k { color: var(--accent-text); }
 
 .speak {
   width: 34px;

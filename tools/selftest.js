@@ -333,7 +333,7 @@ vm.createContext(ctx3);
 });
 const W3 = ctx3.window.WL;
 const D3 = W3.daily;
-ok('WL.daily 已导出', !!(D3 && D3.addWords && D3.migrate));
+ok('WL.daily 已导出', !!(D3 && D3.addWords && D3.migrate && D3.parse));
 
 // 用手写的 store 桩，避免碰真 localStorage 的容量与格式
 const storeStub = {
@@ -363,6 +363,20 @@ ok('词 id 可复现', D3.find(W3.books).words[0].id === 'daily-2026-11-28-0');
 const r2 = D3.addWords({ book: { id: 'daily-2026-11-29', date: '2026-11-29', words: [{ w: 'beta' }, { w: 'gamma' }], notes: [] } }, {});
 ok('跨天按单词去重', r2.added === 1 && r2.total === 3, JSON.stringify(r2));
 ok('只存在一本时文书', W3.books.filter(function (b) { return b.id === 'daily'; }).length === 1);
+
+// 可选词形：时文 JSON → 解析 → 导入 → 词书条目，全程保留；老数据没有该字段也照常
+const parsedD = D3.parse({
+  date: '2026-12-26', source: '测试时文',
+  words: [
+    { word: 'Apply', meaning: '申请', forms: [' applied（过去式/过去分词） ', 'application（n. 申请）'] },
+    { word: 'plain', meaning: '朴素的' }
+  ]
+});
+ok('时文词 forms 数组归一为分号分隔', !!(parsedD && parsedD.book.words[0].forms === 'applied（过去式/过去分词）；application（n. 申请）'), parsedD && parsedD.book.words[0].forms);
+ok('旧时文词没有 forms → 空串', parsedD && parsedD.book.words[1].forms === '');
+D3.addWords(parsedD, {});
+const applyD = W3.books.find(function (b) { return b.id === 'daily'; }).words.find(function (w) { return w.w === 'apply'; });
+ok('时文词导入后仍带 forms', !!(applyD && applyD.forms === parsedD.book.words[0].forms));
 
 // 迁移：老版本的一天一本 → 合并，进度整块搬过去
 storeStub.prog = { 'daily-2026-11-20': { 'daily-2026-11-20-0': { reps: 3, lapses: 1 } } };
@@ -411,6 +425,11 @@ W4.books = [{
   words: [{ id: 'mine-0', w: 'keepme' }, { id: 'mine-1', w: 'deleteme' }]
 }];
 ok('查词逻辑已导出', !!(W4.lookup && W4.lookup.merge));
+ok('查词词形辅助已导出', !!(W4.lookup.normForms && W4.lookup.entryText));
+ok('词形数组归一为分号分隔', W4.lookup.normForms(['applied（过去式/过去分词）', 'application（n. 申请）']) === 'applied（过去式/过去分词）；application（n. 申请）');
+ok('词形占位符 / 空值归一为空串', W4.lookup.normForms('—') === '' && W4.lookup.normForms(null) === '' && W4.lookup.normForms(['']) === '');
+ok('词形超过 3 项只保留前 3 项', W4.lookup.normForms('applied；applying；application；applicant') === 'applied；applying；application');
+ok('复制词条含词形行', W4.lookup.entryText({ word: 'apply', meaning: '申请', forms: 'applied（过去式/过去分词）' }).indexOf('词形：applied（过去式/过去分词）') >= 0);
 
 // 收藏一个词 → 并入
 W4.store.saveLookupWord({ id: 'lk-a', w: 'collected', tr: '收藏的词' });
@@ -438,6 +457,12 @@ W4.store.removeMineRemoved('collected');
 W4.store.saveLookupWord({ id: 'lk-b', w: 'collected', tr: '重新收藏' });
 W4.lookup.merge();
 ok('重新收藏可恢复', mine1.words.some(function (w) { return w.w === 'collected'; }));
+
+// 新收藏带 forms（数组形式容错）→ 并入「我的积累」不丢字段
+W4.store.saveLookupWord({ id: 'lk-forms', w: 'formcheck', tr: '词形检查', forms: ['applied（过去式/过去分词）', 'application（n. 申请）'] });
+W4.lookup.merge();
+const formWord = mine1.words.find(function (w) { return w.w === 'formcheck'; });
+ok('收藏词形并入「我的积累」', !!(formWord && formWord.forms === 'applied（过去式/过去分词）；application（n. 申请）'), formWord && formWord.forms);
 
 // 备份导出不含密钥，但含收藏
 W4.store.setConfig({ lookupKey: 'sk-secret' });

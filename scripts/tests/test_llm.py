@@ -77,6 +77,22 @@ class PromptTest(unittest.TestCase):
         self.assertIn("少于下限", out[-1]["content"])
         self.assertIn('{"words":[]}', out[-1]["content"])
 
+    def test_forms_are_optional_and_not_overworked(self):
+        messages = llm.build_messages(self.Art(), self.Prof(), {}, 12, "20–30%")
+        user = messages[-1]["content"]
+        self.assertIn('"forms"', user)
+        self.assertIn("可选词形拓展（forms）", user)
+        self.assertIn("不是必填项", user)
+        self.assertIn("硬凑", user)
+        self.assertIn("最多 3 项", user)
+        self.assertIn("过于基础的词", user)
+
+    def test_repair_reminds_forms_may_be_blank(self):
+        base = [{"role": "user", "content": "x"}]
+        out = llm.build_repair_messages(base, '{"words":[]}', ["error"], 12)
+        self.assertIn("forms", out[-1]["content"])
+        self.assertIn("不要硬凑", out[-1]["content"])
+
 
 if __name__ == "__main__":
     unittest.main()

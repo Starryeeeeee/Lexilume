@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 # 站点与词表契约的版本号，写进每份 JSON 的 meta，便于出问题时定位是哪代代码生成的
-GENERATOR_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.1.0"
 
 # 学习者所在时区。所有「今天」的判断都用它，不能用 runner 的 UTC 日期，
 # 否则北京时间 06:00 跑出来会少算一天。
@@ -79,6 +79,9 @@ EXAMPLE_MIN_CHARS = 8
 EXAMPLE_MAX_CHARS = 500
 NOTE_MAX = 3
 NOTE_MAX_CHARS = 200
+# 给时文词加的可选词形拓展：只列 1–3 个最值得记的，宁缺毋滥
+FORMS_MAX_CHARS = 90
+FORMS_MAX_ITEMS = 3
 
 # 词性白名单。模型常见的 vt./vi./phr. 都在里面；组合词性用 / 连接
 ALLOWED_POS = {

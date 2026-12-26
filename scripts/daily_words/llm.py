@@ -163,7 +163,8 @@ def build_messages(article, profile, exclusions, count: int, ratio_text: str) ->
       "pos": "n. 或 v. 或 adj. 等",
       "meaning": "中文释义，40 字以内",
       "example": "含该词的原文整句",
-      "exampleCn": "该句的中文翻译"
+      "exampleCn": "该句的中文翻译",
+      "forms": "可选词形拓展：值得给的常见变化/派生，1–3 项，用；分隔，总长≤90字；没有就空字符串"
     }
   ],
   "notes": [
@@ -195,6 +196,11 @@ def build_messages(article, profile, exclusions, count: int, ratio_text: str) ->
 {excl_block}
 11. notes 最多 3 条，可为空数组；每条的 word 必须是本次选中的词。
 
+# 可选词形拓展（forms）
+- forms 是加分项，不是必填项：只在常见动词、形容词等确有值得提的屈折变化或常见派生时才写；没有就留空字符串 ""，绝不为了填满字段硬凑。
+- 最多 3 项，用「；」分隔，可给词形附极简说明，总长不超过 90 字。例如 applied（过去式/过去分词）；applying（现在分词）；application（n. 申请）。不要重复 word 本身。
+- 只为课内到大学四级左右的学习者补充真正常见、有用的词形；过于基础的词（如 beautiful → beauty）、专有名词、生僻词不写，也不要列生僻、古旧或可能生造的变形。
+
 # 输出格式
 严格按此结构输出（字段名不可改）：
 {schema}
@@ -224,6 +230,7 @@ def build_repair_messages(messages: list[dict], previous_raw: str, errors: list[
 请据此重写一份完整、合规的 JSON：
 - 被剔除的词必须换掉，保证最终合格词数不少于 {config.WORDS_MIN} 个、不多于 {config.WORDS_MAX} 个（目标 {count} 个）；
 - 每条 example 必须是正文中的原句，一字不改；
+- forms 没有值得补充的词形时留空字符串，不要硬凑（最多 3 项、90 字以内）；
 - 只输出 JSON 本身。"""
     return messages + [
         {"role": "assistant", "content": previous_raw[:6000]},
