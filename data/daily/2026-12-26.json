@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-26",
+  "source": "Shanghai's new immigration station eases cruise exit-entry documentation",
+  "url": "https://www.chinadaily.com.cn/a/202612/26/WS6b2efc89e4b03ebf851a47d0.html",
+  "words": [
+    {
+      "word": "bolster",
+      "phonetic": "/bəʊlstə/",
+      "pos": "v.",
+      "meaning": "加强、促进",
+      "example": "Shanghai officially opened a specialized immigration service station near its Wusongkou International Cruise Terminal on Friday, offering same-day document processing to bolster the city's growing cruises-to-nowhere industry.",
+      "exampleCn": "上海周五在其吴淞口国际邮轮码头附近正式开设了一个专门的移民服务站,提供当日证件办理服务,以促进该市日益发展的“无目的地”邮轮业."
+    },
+    {
+      "word": "integrate",
+      "phonetic": "/ˈɪntɪɡreɪt/",
+      "pos": "v.",
+      "meaning": "整合、使结合",
+      "example": "Adjacent to the cruise terminal in Baoshan district, the international cruise port exit-entry administration service station integrates reception areas, smart service areas and exhibition spaces designed to streamline travel documentation.",
+      "exampleCn": "位于宝山区邮轮码头旁的国际邮轮港出入境管理服务站整合了接待区、智慧服务区及旨在简化旅行证件办理的展区."
+    },
+    {
+      "word": "traverse",
+      "phonetic": "/trəˈvɜːs/",
+      "pos": "v.",
+      "meaning": "横越、穿越",
+      "example": "A centerpiece of the new facility is a specialized exit-entry permit approved by the national immigration administration for voyages that traverse international waters without docking at foreign ports.",
+      "exampleCn": "新设施的核心是一项由国家移民管理局批准的专门出入境许可,允许航船横越国际水域而不在外国港口停靠."
+    },
+    {
+      "word": "coincide",
+      "phonetic": "/kəʊˈɪnsaɪd/",
+      "pos": "v.",
+      "meaning": "同时发生、巧合",
+      "example": "The station's opening coincides with the departure of the third weekend cruise-to-nowhere voyage aboard the Adora Magic City.",
+      "exampleCn": "该服务站的开放恰逢“爱达·魔都号”第三轮周末“无目的地”邮轮航次的起航."
+    },
+    {
+      "word": "account",
+      "phonetic": "/əˈkaʊnt/",
+      "pos": "v.",
+      "meaning": "占（比例）",
+      "example": "Across the three cruises-to-nowhere voyages operated so far, all made in December, authorities had issued more than 4,000 such permits, with permit holders accounting for nearly 40 percent of all travelers.",
+      "exampleCn": "在12月运营的三艘“无目的地”邮轮航次中,当局已签发4000多份此类许可,持证人占所有旅客的近40%."
+    },
+    {
+      "word": "occupancy",
+      "phonetic": "/ɒˈkʊpənsi/",
+      "pos": "n.",
+      "meaning": "入住率、占用率",
+      "example": "In total, the voyages have carried more than 11,000 passengers, achieving nearly 90 percent occupancy.",
+      "exampleCn": "这些航次共搭载了1.1万多名乘客,入住率接近90%."
+    },
+    {
+      "word": "retrieve",
+      "phonetic": "/rɪˈtriːv/",
+      "pos": "v.",
+      "meaning": "取回、获取",
+      "example": "The facility also houses China's first self-service exit-entry permit collection machine, featuring 289 micro service windows that enable 24-hour document retrieval.",
+      "exampleCn": "该设施还配备了中国首台自助出入境许可领取机,设有289个微型服务窗口,支持24小时取件."
+    },
+    {
+      "word": "resolve",
+      "phonetic": "/rɪˈzɒlv/",
+      "pos": "v.",
+      "meaning": "解决、处理",
+      "example": "\"For emergencies involving lost, damaged or expired documents, we open green channels for immediate processing to ensure passengers can board smoothly.\" Hou noted that the station resolves a long-standing headache for tourists facing last-minute itinerary changes or passport delays.",
+      "exampleCn": "侯表示,该站解决了游客面临最后一刻行程变更或护照延误这一长期以来的难题."
+    },
+    {
+      "word": "simultaneously",
+      "phonetic": "/sɪmˈltaːniəsli/",
+      "pos": "adv.",
+      "meaning": "同时地",
+      "example": "\"Cruise companies can now hand over tickets and permits simultaneously at the boarding gate, making the trip much smoother,\" Peng said.",
+      "exampleCn": "邮轮公司现在可以在登船口同时交付门票和许可,使旅程更加顺畅."
+    },
+    {
+      "word": "tailor",
+      "phonetic": "/ˈteɪlə/",
+      "pos": "v./adj.",
+      "meaning": "裁剪；定制的",
+      "example": "\"Both Shanghai and out-of-town tourists benefit from these tailored policies.",
+      "exampleCn": "上海和外地游客都从这些量身定制的政策中受益."
+    }
+  ],
+  "notes": [
+    {
+      "word": "traverse",
+      "text": "搭配 traverse international waters 意为横越国际水域,常指航行经过而非在该水域停泊."
+    },
+    {
+      "word": "account",
+      "text": "account for 在表示“占比”时,主语通常为总体中的一部分,强调构成比例."
+    },
+    {
+      "word": "tailor",
+      "text": "tailored policies 为过去分词作形容词,表被动完成,意为“量身定制的”."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.0.0",
+    "generatedAt": "2026-12-26T09:54:59+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 582,
+    "articlePublished": "2026-12-26",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/26/WS6b2efc89e4b03ebf851a47d0.html"
+    ],
+    "probes": 1,
+    "repairRounds": 1,
+    "usage": {
+      "completion_tokens": 2846,
+      "prompt_tokens": 14759,
+      "total_tokens": 17605
+    },
+    "learner": {
+      "learned": 324,
+      "bands": {
+        "learning": 39,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 285
+      },
+      "medianStability": 2.4,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 2,
+      "mastered": 0,
+      "recent": 0
+    },
+    "dropped": [],
+    "warnings": [
+      "simultaneously 的例句按相似度 0.96 对齐回原文原句"
+    ]
+  }
+}
