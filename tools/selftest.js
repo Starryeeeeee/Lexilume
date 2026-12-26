@@ -795,7 +795,7 @@ console.log('\n[20] 时文内容修订号自动刷新（autoImportDaily）');
 
 // 假 DOM：只够 toast -> render 在未登录门屏上走完（不会去点按钮）
 function autoTestNode(tag) {
-  var node = { style: {}, children: [], className: '', textContent: '', parentNode: null };
+  var node = { style: {}, children: [], className: '', textContent: '', parentNode: null, value: '' };
   var html = '';
   Object.defineProperty(node, 'innerHTML', {
     get: function () { return html; },
@@ -876,6 +876,227 @@ ctx3.fetch = function (url) {
     };
     await W3.daily.autoImport(true);
     ok('时文刷新失败不记修订号（下次重试）', storeStub.dailyRev === 0 && failFetches === 1, JSON.stringify({ rev: storeStub.dailyRev, fetches: failFetches }));
+
+    console.log('\n[21] 未完成会话：续学、后台静默推进与快照');
+    function walk5(node, fn) {
+      if (!node) return;
+      fn(node);
+      (node.children || []).forEach(function (c) { walk5(c, fn); });
+    }
+    function hasClass5(node, cls) {
+      return typeof node.className === 'string' && (' ' + node.className + ' ').indexOf(' ' + cls + ' ') >= 0;
+    }
+    function nodesWithClass5(root, cls) {
+      var out = [];
+      walk5(root, function (n) { if (hasClass5(n, cls)) out.push(n); });
+      return out;
+    }
+    function buttonWithText5(root, text, prefix) {
+      var found = null;
+      walk5(root, function (n) {
+        if (!found && typeof n.onclick === 'function' && typeof n.textContent === 'string' &&
+          (prefix ? n.textContent.indexOf(text) === 0 : n.textContent === text)) found = n;
+      });
+      return found;
+    }
+    function click5(n) {
+      if (!n || typeof n.onclick !== 'function') throw new Error('测试点击目标不存在');
+      n.onclick({ stopPropagation: function () {} });
+    }
+    function makeTestWords5() {
+      return 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango'.split(' ').map(function (w, i) {
+        return { id: 'tw' + i, w: w, tr: '测试词' + (i + 1), pos: 'n.' };
+      });
+    }
+    function makeSessionEnv(ls) {
+      var timers = [];
+      var timerId = 0;
+      var app = autoTestNode('div');
+      var attrs = {};
+      var docEl = {
+        setAttribute: function (k, v) { attrs[k] = String(v); },
+        removeAttribute: function (k) { delete attrs[k]; },
+        getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; }
+      };
+      var doc = {
+        readyState: 'loading',
+        addEventListener: function () {},
+        createElement: function (tag) { return autoTestNode(tag); },
+        createElementNS: function (ns, tag) { return autoTestNode(tag); },
+        querySelector: function () { return null; },
+        getElementById: function (id) { return id === 'app' ? app : null; },
+        documentElement: docEl,
+        body: autoTestNode('body'),
+        visibilityState: 'visible'
+      };
+      var ctx = { console: console, document: doc, localStorage: ls, navigator: {}, Promise: Promise, Date: Date };
+      ctx.window = { addEventListener: function () {}, WL: {}, confirm: function () { return false; } };
+      ctx.setTimeout = function (fn, ms) { timerId++; timers.push({ id: timerId, fn: fn, ms: ms || 0, canceled: false }); return timerId; };
+      ctx.clearTimeout = function (id) { timers.forEach(function (t) { if (t.id === id) t.canceled = true; }); };
+      ctx.requestAnimationFrame = function () { return 0; };
+      ctx.atob = function (s) { return Buffer.from(s, 'base64').toString('binary'); };
+      ctx.TextDecoder = require('util').TextDecoder;
+      ctx.TextEncoder = require('util').TextEncoder;
+      vm.createContext(ctx);
+      ['src/srs.js', 'src/store.js', 'src/quiz.js', 'src/sync.js', 'src/app.js'].forEach(function (f) {
+        vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+      });
+      ctx.window.WL.sync.setConf({ owner: 'test-owner', repo: 'test-repo', branch: 'main', path: 'progress.json', token: 'test-token', verified: true });
+      return { ctx: ctx, W: ctx.window.WL, app: app, timers: timers, confirmAnswer: false, confirmCalls: 0 };
+    }
+    function runNextTimer5(env5, wantMs) {
+      for (var i = 0; i < env5.timers.length; i++) {
+        var it = env5.timers[i];
+        if (!it.canceled && it.fn && (wantMs == null || it.ms === wantMs)) {
+          env5.timers.splice(i, 1);
+          it.fn();
+          return it.ms;
+        }
+      }
+      throw new Error('没有待触发的定时器' + (wantMs == null ? '' : '（' + wantMs + 'ms）'));
+    }
+    function freshLocal5() {
+      return { _d: {}, getItem: function (k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; }, setItem: function (k, v) { this._d[k] = String(v); }, removeItem: function (k) { delete this._d[k]; } };
+    }
+    try {
+      const ls5 = freshLocal5();
+      const env5 = makeSessionEnv(ls5);
+      const W5 = env5.W, S5 = W5.app.state;
+      W5.books = [{ id: 'gk', name: '测试词表', words: makeTestWords5() }];
+      W5.store.setConfig({ book: 'gk', newLimit: 5, reviewLimit: 0, sound: false, activeTypes: ['en2cn'], quickMode: false });
+      S5.bookId = 'gk'; S5.view = 'home'; S5.session = null;
+      W5.app.render();
+      W5.app.startSession('new', 20);
+      ok('按加学数量开学并停在新学词卡', !!S5.session && S5.session.learn.length === 20 && S5.session.extraNew === 20 && S5.session.phase === 'learn' && S5.view === 'learn', JSON.stringify({ phase: S5.session && S5.session.phase, n: S5.session && S5.session.learn.length, view: S5.view }));
+      const snap0 = W5.store.getSession();
+      ok('学习会话渲染即保存带 _v 的快照', !!snap0 && snap0._v === 1 && snap0.phase === 'learn' && snap0.learn.length === 20);
+      const beforeBlock = S5.session;
+      W5.app.startSession('review');
+      ok('有未完成会话时新开一轮不会覆盖', S5.session === beforeBlock && S5.view === 'home');
+      W5.app.resumeSession();
+      ok('回到新学阶段', S5.view === 'learn' && S5.session === beforeBlock);
+      env5.ctx.window.confirm = function (m) { env5.confirmCalls++; env5.confirmMsg = m; return env5.confirmAnswer; };
+      env5.confirmAnswer = false;
+      W5.app.restartActiveSession();
+      ok('取消重新开始保留原会话', S5.session === beforeBlock && S5.view === 'learn' && env5.confirmCalls === 1);
+      env5.confirmAnswer = true;
+      W5.app.restartActiveSession();
+      ok('确认重开后仍按原 mode 与加学数量开学', S5.session !== beforeBlock && S5.session.mode === 'new' && S5.session.extraNew === 20 && S5.session.learn.length === 20 && S5.view === 'learn', JSON.stringify({ mode: S5.session.mode, extra: S5.session.extraNew, n: S5.session.learn.length, view: S5.view }));
+      let loopErr = '';
+      for (let k = 0; k < 20; k++) {
+        try {
+          if (S5.session.phase !== 'learn') throw new Error('第 ' + (k + 1) + ' 词不在新学词卡，而是在 ' + S5.session.phase);
+          click5(buttonWithText5(env5.app, '继续'));
+          if (S5.session.phase !== 'quiz' || !S5.session.q) throw new Error('第 ' + (k + 1) + ' 词没有进入即时小测');
+          const right = S5.session.q.options.findIndex(function (o) { return o.ok; });
+          const optNodes = nodesWithClass5(env5.app, 'opt');
+          if (right < 0 || optNodes.length !== S5.session.q.options.length) throw new Error('第 ' + (k + 1) + ' 题选项节点异常 ' + optNodes.length);
+          click5(optNodes[right]);
+          if (!S5.session.answered || !S5.session.answered.ok) throw new Error('第 ' + (k + 1) + ' 题未记录答对');
+          if (k < 19) {
+            runNextTimer5(env5, 2600);
+            if (S5.session.phase !== 'learn') throw new Error('第 ' + (k + 1) + ' 词结算后没有回到下一张新学卡: ' + S5.session.phase);
+          }
+        } catch (e) { loopErr = e.message; break; }
+      }
+      ok('连学 20 词并逐题答对可走到拼写选择', !loopErr && S5.session.phase === 'quiz' && S5.session.li === 19 && S5.session.answered && S5.session.answered.ok, loopErr || JSON.stringify({ phase: S5.session.phase, li: S5.session.li }));
+      if (!loopErr) {
+        S5.view = 'lookup';
+        W5.app.render();
+        const viewChildrenBefore = env5.app.children;
+        runNextTimer5(env5, 2600);
+        ok('在查词页时最后一个答题计时器不抢回学习页', S5.view === 'lookup' && S5.session.phase === 'spellask' && S5.session.learn.length === 20, JSON.stringify({ view: S5.view, phase: S5.session.phase }));
+        ok('后台推进静默不改写查词页 DOM', env5.app.children === viewChildrenBefore);
+        const snapAsk = W5.store.getSession();
+        ok('后台推进后的拼写待开始阶段已写进快照', !!snapAsk && snapAsk.phase === 'spellask' && snapAsk._v === 1 && snapAsk.spellQueue.length === 20, snapAsk && JSON.stringify({ phase: snapAsk.phase, n: snapAsk.spellQueue && snapAsk.spellQueue.length }));
+        S5.view = 'home';
+        W5.app.render();
+        const tabs5 = nodesWithClass5(env5.app, 'tab').map(function (n) { return n.textContent; });
+        ok('首页顶栏入口改为「继续」', tabs5[0] === '继续' && tabs5.indexOf('学习') < 0, JSON.stringify(tabs5));
+        const resumeTitles5 = nodesWithClass5(env5.app, 'resume-title');
+        const resumeDescs5 = nodesWithClass5(env5.app, 'resume-desc');
+        ok('首页未完成卡显示拼写待开始', resumeTitles5.length === 1 && resumeTitles5[0].textContent === '拼写还没开始' && resumeDescs5.length === 1 && resumeDescs5[0].textContent === '拼写待开始，共 20 词。', JSON.stringify({ title: resumeTitles5[0] && resumeTitles5[0].textContent, desc: resumeDescs5[0] && resumeDescs5[0].textContent }));
+        const resumeGo5 = buttonWithText5(env5.app, '继续，进入拼写');
+        ok('首页主按钮直接进入拼写选择', !!resumeGo5);
+        const continueTab5 = buttonWithText5(env5.app, '继续');
+        click5(continueTab5 || resumeGo5);
+        ok('从首页顶栏「继续」回到拼写选择页', S5.view === 'spellask' && S5.session.phase === 'spellask');
+        const spellBtn5 = buttonWithText5(env5.app, '进入拼写模式（', true);
+        ok('拼写选择页保留整轮词数且可开始', !!spellBtn5 && spellBtn5.textContent === '进入拼写模式（20 词）', spellBtn5 && spellBtn5.textContent);
+        click5(spellBtn5);
+        ok('续学后进入拼写题而不是重选加学数量', S5.view === 'study' && S5.session.phase === 'spell' && !!S5.session.q && S5.session.q.type === 'spell' && S5.session.spellQueue.length === 20, JSON.stringify({ view: S5.view, phase: S5.session.phase, q: S5.session.q && S5.session.q.type }));
+        const legacy5 = JSON.parse(JSON.stringify(snapAsk));
+        delete legacy5._v;
+        const valid5 = W5.app.validSessionSnapshot;
+        ok('快照校验接受老版本无 _v 与新版 _v=1', valid5(legacy5) && valid5(Object.assign({}, legacy5, { _v: 1 })));
+        ok('快照校验拒绝未知版本、已结束与残缺对象', !valid5(Object.assign({}, legacy5, { _v: 2 })) && !valid5(Object.assign({}, legacy5, { ended: true })) && !valid5(Object.assign({}, legacy5, { phase: 'done' })) && !valid5(Object.assign({}, legacy5, { items: null })) && !valid5(Object.assign({}, legacy5, { i: -1 })) && !valid5(Object.assign({}, legacy5, { bookId: 'not-a-book' })) && !valid5(null));
+        ls5.setItem('wl.session.v1', JSON.stringify(legacy5));
+        const env6 = makeSessionEnv(ls5);
+        const W6 = env6.W;
+        const words6 = makeTestWords5();
+        W6.books = [{ id: 'gk', name: '测试词表', words: words6 }];
+        W6.sync.run = function () { return Promise.resolve({ ok: true }); };
+        let bootErr = '';
+        try { W6.app.boot(); } catch (e) { bootErr = e.stack || e.message; }
+        ok('刷新后 boot 可恢复老版本无 _v 的拼写待开始快照', !bootErr && W6.app.state.view === 'resume' && W6.app.state.session && W6.app.state.session.phase === 'spellask' && W6.app.state.session._v === 1 && W6.app.state.session.spellQueue.length === 20, bootErr || JSON.stringify({ view: W6.app.state.view, phase: W6.app.state.session && W6.app.state.session.phase }));
+        W6.app.resumeSession();
+        ok('刷新后点继续回到拼写选择', W6.app.state.view === 'spellask' && W6.app.state.session.phase === 'spellask');
+        const skip5 = buttonWithText5(env5.app, '跳过剩余拼写，完成今日学习');
+        click5(skip5);
+        ok('完成或跳过后清掉会话快照', S5.session.ended === true && S5.session.phase === 'done' && W5.store.getSession() === null);
+      }
+
+      // 拼写错题的确认循环：确认项本身不能带着「拼错过」的标记出生
+      const env7 = makeSessionEnv(freshLocal5());
+      const W7 = env7.W, S7 = W7.app.state;
+      W7.books = [{ id: 'gk', name: '测试词表', words: makeTestWords5() }];
+      W7.store.setConfig({ book: 'gk', newLimit: 1, reviewLimit: 0, sound: false, activeTypes: ['en2cn'], quickMode: false });
+      S7.bookId = 'gk'; S7.view = 'home'; S7.session = null;
+      W7.app.render();
+      try {
+        W7.app.startSession('new', 1);
+        click5(buttonWithText5(env7.app, '继续'));
+        if (S7.session.phase !== 'quiz' || !S7.session.q) throw new Error('没有进入即时小测');
+        const optRight7 = S7.session.q.options.findIndex(function (o) { return o.ok; });
+        click5(nodesWithClass5(env7.app, 'opt')[optRight7]);
+        runNextTimer5(env7, 2600);
+        if (S7.view !== 'spellask' || S7.session.phase !== 'spellask') throw new Error('答对后没有进入拼写选择：' + S7.session.phase);
+        click5(buttonWithText5(env7.app, '进入拼写模式（', true));
+        if (S7.session.phase !== 'spell' || S7.session.items.length !== 1) throw new Error('没有进入单词拼写：' + S7.session.phase);
+        function input7() {
+          var box = nodesWithClass5(env7.app, 'spellbox')[0];
+          return box && box.children.find(function (n) { return n.placeholder === '输入单词'; });
+        }
+        function submit7(text) {
+          var inp = input7();
+          var btn = nodesWithClass5(env7.app, 'spell-ok')[0];
+          if (!inp || !btn) throw new Error('拼写输入框或确认按钮缺失');
+          inp.value = text;
+          click5(btn);
+        }
+        submit7('zzzz');
+        runNextTimer5(env7, 900);
+        ok('拼错后留在原题并标记 spellMissed', S7.session.phase === 'spell' && S7.session.i === 0 && S7.session.answered === null && !!S7.session.items[0].spellMissed, JSON.stringify({ phase: S7.session.phase, i: S7.session.i, sm: S7.session.items[0].spellMissed }));
+        submit7(S7.session.q.answer);
+        runNextTimer5(env7, 420);
+        const firstConfirm = S7.session.items[1];
+        ok('拼错重拼正确后只排一次确认，确认项不继承错过标记', S7.session.i === 1 && S7.session.items.length === 2 && !!firstConfirm && !firstConfirm.spellMissed && firstConfirm.retry === 1 && firstConfirm.graded === true, JSON.stringify({ i: S7.session.i, items: S7.session.items }));
+        submit7('zzzz');
+        runNextTimer5(env7, 900);
+        const confirmMarked = !!S7.session.items[1].spellMissed;
+        submit7(S7.session.q.answer);
+        runNextTimer5(env7, 420);
+        const secondConfirm = S7.session.items[2];
+        ok('确认题再次拼错会重新标记并排下一道确认', confirmMarked && S7.session.i === 2 && S7.session.items.length === 3 && !!secondConfirm && !secondConfirm.spellMissed && secondConfirm.retry === 2, JSON.stringify({ confirmMarked: confirmMarked, i: S7.session.i, items: S7.session.items }));
+        submit7(S7.session.q.answer);
+        runNextTimer5(env7, 420);
+        ok('最后一次确认拼对后会话结束，不再追加确认题', S7.session.ended === true && S7.session.phase === 'done' && S7.session.items.length === 3, JSON.stringify({ ended: S7.session.ended, phase: S7.session.phase, n: S7.session.items.length }));
+      } catch (e) {
+        ok('拼写错题确认流程不抛异常', false, e && (e.stack || e.message || String(e)));
+      }
+    } catch (e) {
+      ok('学习会话续学全流程不抛异常', false, e && (e.stack || e.message || String(e)));
+    }
   } catch (e) {
     ok('autoImportDaily 全流程不抛异常', false, e && (e.stack || e.message || String(e)));
   }

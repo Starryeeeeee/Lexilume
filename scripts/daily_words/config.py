@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 # 站点与词表契约的版本号，写进每份 JSON 的 meta，便于出问题时定位是哪代代码生成的
-GENERATOR_VERSION = "1.1.0"
+GENERATOR_VERSION = "1.2.0"
 
 # 学习者所在时区。所有「今天」的判断都用它，不能用 runner 的 UTC 日期，
 # 否则北京时间 06:00 跑出来会少算一天。
@@ -25,6 +25,8 @@ AGNES_FALLBACK_MODEL = (os.environ.get("AGNES_FALLBACK_MODEL") or "agnes-2.5-fla
 AGNES_API_KEY = (os.environ.get("AGNES_API_KEY") or "").strip()
 AGNES_TIMEOUT = int(os.environ.get("AGNES_TIMEOUT") or 180)
 AGNES_TEMPERATURE = 0.3
+# 译文质检只核对、不改写原句，用确定性输出减少审校口径漂移
+TRANSLATION_REVIEW_TEMPERATURE = 0.0
 AGNES_MAX_TOKENS = 3200
 # 契约校验不通过时，最多再让模型改几轮
 MAX_REPAIR_ROUNDS = 2

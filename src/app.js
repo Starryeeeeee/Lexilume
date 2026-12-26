@@ -12,6 +12,23 @@ window.WL = window.WL || {};
     lookup: { msgs: [], loading: false, error: null, collect: null }
   };
 
+  var quietRender = false;
+  var toastTimer = null;
+
+  function hasActiveSession() {
+    var s = S.session;
+    return !!(s && !s.ended && s.phase && s.phase !== 'done');
+  }
+
+  function onLearningScreen() {
+    return S.view === 'study' || S.view === 'learn' || S.view === 'spellask';
+  }
+
+  // 答题后的定时推进可以继续记账，但不能把已经去了查词/设置的人拉回学习页。
+  function setFlowView(view) {
+    if (onLearningScreen()) S.view = view;
+  }
+
   var bookCache = {};
 
   // 每日配额的低 / 常规两档（与 store 里同一份定义，避免两处漂移）
@@ -23,7 +40,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.15.2';
+  var APP_VERSION = 'v1.16.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -147,9 +164,19 @@ window.WL = window.WL || {};
   }
 
   function toast(msg) {
+    if (quietRender) return;
     S.toast = msg;
     render();
-    setTimeout(function () { S.toast = null; render(); }, 1800);
+    if (toastTimer) clearTimeout(toastTimer);
+    // 只移除提示节点，不整页重绘：1.8 秒到时用户可能已在查词页输入，重绘会把输入冲掉。
+    toastTimer = setTimeout(function () {
+      toastTimer = null;
+      S.toast = null;
+      var old = document.querySelectorAll('#app > .toast');
+      for (var i = 0; i < old.length; i++) {
+        if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+      }
+    }, 1800);
   }
 
   /* ============ 会话 ============ */
@@ -157,6 +184,7 @@ window.WL = window.WL || {};
   // mode: 'all' 复习+新学 | 'review' 只复习 | 'new' 只新学
   // extraNew：加学数量，仅当用户在配额用完后主动选择时传入
   function startSession(mode, extraNew) {
+    if (hasActiveSession()) { S.view = 'home'; render(); return; }
     mode = mode || 'all';
     extraAsk = false;
     var cfg = WL.store.getConfig();
@@ -193,8 +221,10 @@ window.WL = window.WL || {};
     }
 
     S.session = {
+      _v: 1,
       phase: 'review',
       mode: mode,
+      extraNew: extraNew || 0,
       learn: fresh.map(function (w) { return w.id; }),
       li: 0,
       reviewWids: due.map(function (x) { return x.w.id; }),
@@ -216,6 +246,7 @@ window.WL = window.WL || {};
       ended: false
     };
 
+    S.view = 'study';
     if (due.length) enterReviewPhase();
     else enterLearnPhase();
   }
@@ -230,7 +261,7 @@ window.WL = window.WL || {};
     s.total = s.items.length;
     s.q = null;
     s.answered = null;
-    S.view = 'study';
+    setFlowView('study');
     prepare();
     render();
   }
@@ -242,7 +273,7 @@ window.WL = window.WL || {};
     s.i = 0;
     s.q = null;
     s.answered = null;
-    S.view = 'learn';
+    setFlowView('learn');
     render();
   }
 
@@ -259,7 +290,7 @@ window.WL = window.WL || {};
     s.total = s.items.length;
     s.q = null;
     s.answered = null;
-    S.view = 'study';
+    setFlowView('study');
     prepare();
     render();
   }
@@ -281,7 +312,7 @@ window.WL = window.WL || {};
     });
     if (!s.spellQueue.length) { finishSession(); return; }
     s.phase = 'spellask';
-    S.view = 'spellask';
+    setFlowView('spellask');
     render();
   }
 
@@ -293,7 +324,7 @@ window.WL = window.WL || {};
     s.total = s.items.length;
     s.q = null;
     s.answered = null;
-    S.view = 'study';
+    setFlowView('study');
     prepare();
     render();
   }
@@ -307,7 +338,7 @@ window.WL = window.WL || {};
     }
     s.phase = 'done';
     WL.store.removeSession();
-    S.view = 'study';
+    setFlowView('study');
     render();
   }
 
@@ -318,13 +349,14 @@ window.WL = window.WL || {};
     s.ended = true;
     s.phase = 'done';
     WL.store.removeSession();
-    S.view = 'study';
+    setFlowView('study');
     render();
   }
 
   // 学有余力时的练习模式：抽已学词巩固，不计入进度与统计
   // scope: 'all' 随机已学 | 'wrong' 答错过(lapses≥1) | 'risk' 遗忘风险
   function startPractice(mode, scope) {
+    if (hasActiveSession()) { S.view = 'home'; render(); return; }
     var book = curBook();
     if (!book) return;
     var prog = WL.store.getProgress(book.id);
@@ -343,8 +375,10 @@ window.WL = window.WL || {};
     if (learned.length > PRACTICE_SIZE) learned = WL.quiz.shuffle(learned).slice(0, PRACTICE_SIZE);
 
     S.session = {
+      _v: 1,
       phase: 'practice',
       practiceMode: mode === 'cn2en' ? 'cn2en' : 'en2cn',
+      practiceScope: scope || 'all',
       learn: [],
       li: 0,
       reviewWids: [],
@@ -373,6 +407,7 @@ window.WL = window.WL || {};
   // 考前冲刺：把即将到期（或全部已学）的词提前集中过一遍。
   // 答对不动调度——提前复习不该把词的间隔推远；答错才写遗忘记录，让它提前回队列。
   function startSprint(range) {
+    if (hasActiveSession()) { S.view = 'home'; render(); return; }
     var book = curBook();
     if (!book) return;
     var prog = WL.store.getProgress(book.id);
@@ -402,6 +437,7 @@ window.WL = window.WL || {};
     pool.sort(function (a, b) { return minDue(prog[a.id]) - minDue(prog[b.id]); });
 
     S.session = {
+      _v: 1,
       phase: 'sprint',
       sprintMode: true,
       sprintRange: range,
@@ -436,7 +472,7 @@ window.WL = window.WL || {};
     s.ended = true;
     s.phase = 'done';
     WL.store.removeSession();
-    S.view = 'study';
+    setFlowView('study');
     render();
   }
 
@@ -629,34 +665,69 @@ window.WL = window.WL || {};
     if (ok) {
       // 答对：若这是「错过之后的确认」，到这里就算通过；否则看是否需要排一次确认
       setTimeout(function () {
-        if (S.session !== s || !s.answered || !s.answered.ok) return;
-        var cur2 = currentItem();
-        if (cur2 && !cur2.needConfirm && cur2.from !== 'practice' && cur2.from !== 'sprint') {
-          requeueConfirm(s, cur2);
-        }
-        var done = cur2 && cur2.needConfirm;
-        advanceCorrect();
-        if (done) toast('已确认「' + (wordOf(cur2.wid) || {}).w + '」，通过');
+        runSessionProgress(function () { settleCorrectAnswer(s, true); });
       }, done2okTimeout());
     } else {
       setTimeout(function () {
-        if (S.session === s && s.answered && !s.answered.ok) {
-          var cur2 = currentItem();
-          if (!cur2) return;
-          var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
-            WL.store.getProgress(s.bookId)[cur2.wid].cut;
-          if (cur2.from === 'spell') {
-            // 拼写题：留在本题就地重拼，不前进队列
-            spellRetryInPlace();
-            return;
-          }
-          // 其他题型：先把错题排进队列（第一次错=下一题就是它），
-          // 再看一眼词卡，点继续后立刻重做这一个
-          if (!cutNow) requeueWrong(s, cur2);
-          enterRetry();
-        }
+        runSessionProgress(function () { settleWrongAnswer(s); });
       }, 720);
     }
+  }
+
+  // 反馈展示的计时结束后才推进队列。离开学习页时仍然推进会话，但静默保存，
+  // 不调用 render()，免得把正在输入的查词框或别的页面冲掉。
+  function settleCorrectAnswer(s, announce) {
+    if (S.session !== s || !s.answered || !s.answered.ok) return;
+    var cur2 = currentItem();
+    if (cur2 && !cur2.needConfirm && cur2.from !== 'practice' && cur2.from !== 'sprint') {
+      requeueConfirm(s, cur2);
+    }
+    var done = cur2 && cur2.needConfirm;
+    advanceCorrect();
+    if (done && announce) toast('已确认「' + (wordOf(cur2.wid) || {}).w + '」，通过');
+  }
+
+  function settleWrongAnswer(s) {
+    if (S.session !== s || !s.answered || s.answered.ok) return;
+    var cur2 = currentItem();
+    if (!cur2) return;
+    var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
+      WL.store.getProgress(s.bookId)[cur2.wid].cut;
+    if (cur2.from === 'spell') {
+      // 拼写题：留在本题就地重拼，不前进队列
+      spellRetryInPlace();
+      return;
+    }
+    // 其他题型：先把错题排进队列（第一次错=下一题就是它），
+    // 再看一眼词卡，点继续后立刻重做这一个
+    if (!cutNow) requeueWrong(s, cur2);
+    enterRetry();
+  }
+
+  function settleSpellCorrect(s) {
+    if (S.session !== s || !s.answered || !s.answered.ok) return;
+    var cur2 = currentItem();
+    s.answered = null;
+    // 错过的词：排一次确认（队尾），确认那次再对才算通过
+    if (cur2 && cur2.spellMissed) {
+      var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
+        WL.store.getProgress(s.bookId)[cur2.wid].cut;
+      if (!cutNow) {
+        // 新确认项不再继承错拼标记：它若答对就应通过，
+        // 否则会把自己当成新的错词再排确认，确认题永远做不完。
+        // 它若再次拼错，spellRetryInPlace 会重新标记并再排一次确认。
+        s.items.push({
+          wid: cur2.wid, from: 'spell',
+          retry: (cur2.retry || 0) + 1, graded: true
+        });
+        s.total = s.items.length;
+      }
+    }
+    advanceCorrect();
+  }
+
+  function settleSpellWrong(s) {
+    if (S.session === s && s.answered && !s.answered.ok) spellRetryInPlace();
   }
 
   // 答对后的停留：错过两次以上的词看得更久一点，方便对照
@@ -679,27 +750,12 @@ window.WL = window.WL || {};
     render();
     if (ok) {
       setTimeout(function () {
-        if (S.session !== s || !s.answered || !s.answered.ok) return;
-        var cur2 = currentItem();
-        s.answered = null;
-        // 错过的词：排一次确认（队尾），确认那次再对才算通过
-        if (cur2 && cur2.spellMissed) {
-          var cutNow = WL.store.getProgress(s.bookId)[cur2.wid] &&
-            WL.store.getProgress(s.bookId)[cur2.wid].cut;
-          if (!cutNow) {
-            s.items.push({
-              wid: cur2.wid, from: 'spell',
-              retry: (cur2.retry || 0) + 1, spellMissed: true, graded: true
-            });
-            s.total = s.items.length;
-          }
-        }
-        advanceCorrect();
+        runSessionProgress(function () { settleSpellCorrect(s); });
       }, 420);
     } else {
       // 拼错就地重拼，不限次数，做到对为止（「跳过剩余拼写」随时可退出）
       setTimeout(function () {
-        if (S.session === s && s.answered && !s.answered.ok) spellRetryInPlace();
+        runSessionProgress(function () { settleSpellWrong(s); });
       }, 900);
     }
   }
@@ -839,7 +895,37 @@ window.WL = window.WL || {};
     return WL.sync.configured() && !!WL.sync.get().verified;
   }
 
+  function saveSessionSnapshot() {
+    if (!loggedIn()) return;
+    if (hasActiveSession()) {
+      try { WL.store.saveSession(JSON.parse(JSON.stringify(S.session))); } catch (e) { /* 快照失败忽略 */ }
+    } else {
+      WL.store.removeSession();
+    }
+  }
+
+  // 老版本快照没有 _v（这是断点恢复一直失效的原因）；接受无 _v 的旧快照，
+  // 但拒绝未知版本和残缺对象，避免读坏数据后把学习页渲染崩。
+  function validSessionSnapshot(s) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return false;
+    if (s._v != null && s._v !== 1) return false;
+    if (s.ended || ['review', 'learn', 'quiz', 'spellask', 'spell', 'practice', 'sprint'].indexOf(s.phase) < 0) return false;
+    if (!s.bookId || !getBook(s.bookId)) return false;
+    if (!Array.isArray(s.items) || !Array.isArray(s.learn) || !Array.isArray(s.spellQueue)) return false;
+    if (typeof s.i !== 'number' || typeof s.li !== 'number' || s.i < 0 || s.li < 0) return false;
+    return true;
+  }
+
+  // 在别的页面时，后台倒计时只推进内存/本地快照。等回来 resumeSession 再接管画面。
+  function runSessionProgress(fn) {
+    if (onLearningScreen()) { fn(); return; }
+    quietRender = true;
+    try { fn(); } finally { quietRender = false; }
+    saveSessionSnapshot();
+  }
+
   function render() {
+    if (quietRender) return;
     var app = document.getElementById('app');
     app.innerHTML = '';
     if (!loggedIn()) {
@@ -871,12 +957,8 @@ window.WL = window.WL || {};
     app.appendChild(body);
     app.appendChild(pageFoot());
 
-    // 断点续学：会话快照随渲染保存；没有会话时清掉残留快照
-    if (loggedIn() && S.session) {
-      try { WL.store.saveSession(JSON.parse(JSON.stringify(S.session))); } catch (e) { /* 快照失败忽略 */ }
-    } else if (loggedIn() && !S.session) {
-      WL.store.removeSession();
-    }
+    // 断点续学：会话快照随渲染保存；没有活跃会话时清掉残留快照
+    saveSessionSnapshot();
 
     if (S.toast) {
       var t = el('div', 'toast', S.toast);
@@ -978,11 +1060,32 @@ window.WL = window.WL || {};
 
   function remainingText(s) {
     if (s.phase === 'review') return '复习剩 ' + Math.max(0, s.items.length - s.i) + ' 题';
+    if (s.phase === 'learn') return '新学第 ' + Math.min(s.learn.length, s.li + 1) + ' / ' + s.learn.length + ' 词';
     if (s.phase === 'quiz') return '新学第 ' + (s.li + 1) + ' / ' + s.learn.length + ' 词';
     if (s.phase === 'spell') return '拼写剩 ' + Math.max(0, s.items.length - s.i) + ' 题';
-    if (s.phase === 'spellask') return '拼写待开始';
+    if (s.phase === 'spellask') return '拼写待开始，共 ' + s.spellQueue.length + ' 词';
     if (s.phase === 'practice') return '练习剩 ' + Math.max(0, s.items.length - s.i) + ' 题';
+    if (s.phase === 'sprint') return '冲刺剩 ' + Math.max(0, s.items.length - s.i) + ' 题';
     return '进行中';
+  }
+
+  function sessionHeading(s) {
+    if (s.phase === 'spellask') return '拼写还没开始';
+    if (s.phase === 'spell') return '拼写进行中';
+    if (s.phase === 'learn' || s.phase === 'quiz') return '新学进行中';
+    if (s.phase === 'review') return '复习进行中';
+    if (s.phase === 'practice') return '练习进行中';
+    if (s.phase === 'sprint') return '冲刺进行中';
+    return '本轮还在进行';
+  }
+
+  function sessionRatio(s) {
+    if (s.phase === 'learn' || s.phase === 'quiz') {
+      return s.learn.length ? Math.min(1, s.li / s.learn.length) : 0;
+    }
+    if (s.phase === 'spellask') return 1;
+    if (s.items && s.items.length) return Math.min(1, s.i / s.items.length);
+    return 0;
   }
 
   function viewResume() {
@@ -991,45 +1094,66 @@ window.WL = window.WL || {};
     var card = el('div', 'card');
     card.style.textAlign = 'center';
     card.appendChild(h('<div style="font-size:24px;margin-bottom:6px">上次学习未完成</div>'));
-    card.appendChild(h('<div class="muted small">还剩 ' + remainingText(s) + '。继续吗？</div>'));
+    card.appendChild(h('<div class="muted small">当前进度：' + remainingText(s) + '。继续吗？</div>'));
 
     var go = el('button', 'btn primary block lg', '继续本轮');
     go.style.marginTop = '20px';
     go.onclick = resumeSession;
     card.appendChild(go);
 
-    var fresh = el('button', 'btn ghost block', '重新开始');
+    var fresh = el('button', 'btn ghost block', '重新开始本轮');
     fresh.style.marginTop = '8px';
-    fresh.onclick = function () {
-      WL.store.removeSession();
-      S.session = null;
-      startSession();
-    };
+    fresh.onclick = restartActiveSession;
     card.appendChild(fresh);
 
     wrap.appendChild(card);
     return wrap;
   }
 
-  // 恢复快照。若快照停在某题的展示态（该题已计分），跳过它不重复计分
+  // 丢弃当前未完成的会话，按原来的模式从头发起一轮（需用户确认）
+  function restartActiveSession() {
+    var s = S.session;
+    if (!s) return;
+    if (!window.confirm('放弃这轮未完成的进度，从头开始？')) return;
+    var mode = s.mode || 'all';
+    var extra = s.extraNew || 0;
+    var sprint = !!s.sprintMode;
+    var practice = s.practiceMode;
+    var scope = s.practiceScope || 'all';
+    var range = s.sprintRange || '7';
+    WL.store.removeSession();
+    S.session = null;
+    if (sprint) startSprint(range);
+    else if (practice) startPractice(practice, scope);
+    else startSession(mode, extra || undefined);
+  }
+
+  // 回到本轮的阶段；若快照停在已计分的展示态，照原来的延时逻辑接着结算，不重复计分。
   function resumeSession() {
     var s = S.session;
     if (!s) return;
-    if (s.answered && s.itemGraded) {
-      s.answered = null;
-      S.view = 'study';
-      advanceCorrect();
-      return;
-    }
+    if (s.bookId) S.bookId = s.bookId;
     if (s.phase === 'learn') S.view = 'learn';
     else if (s.phase === 'spellask') S.view = 'spellask';
     else S.view = 'study';
+    if (s.answered && s.itemGraded) {
+      if (s.phase === 'spell') {
+        if (s.answered.ok) settleSpellCorrect(s);
+        else settleSpellWrong(s);
+      } else if (s.answered.ok) {
+        settleCorrectAnswer(s, true);
+      } else {
+        settleWrongAnswer(s);
+      }
+      return;
+    }
     render();
   }
 
   function topbar() {
     var bar = el('div', 'topbar');
-    var brand = h('<div class="brand">Lexi<span>lume</span></div>');
+    var brand = h('<button type="button" class="brand" title="返回首页">Lexi<span>lume</span></button>');
+    brand.onclick = function () { S.view = 'home'; render(); };
     bar.appendChild(brand);
 
     var tabs = el('nav', 'tabs');
@@ -1041,8 +1165,20 @@ window.WL = window.WL || {};
       ['settings', '设置']
     ];
     defs.forEach(function (d) {
-      var b = el('button', 'tab' + (S.view === d[0] || (d[0] === 'home' && (S.view === 'study' || S.view === 'learn' || S.view === 'spellask')) ? ' on' : ''), d[1]);
+      var studyTab = d[0] === 'home';
+      var on = S.view === d[0] || (studyTab && onLearningScreen()) || (studyTab && S.view === 'resume');
+      var label = d[1];
+      if (studyTab && hasActiveSession() && !onLearningScreen()) label = '继续';
+      var b = el('button', 'tab' + (on ? ' on' : ''), label);
+      if (studyTab && hasActiveSession()) {
+        b.title = onLearningScreen() ? '学习进行中' : '继续上次未完成的学习';
+      }
       b.onclick = function () {
+        if (studyTab && hasActiveSession()) {
+          if (onLearningScreen()) return;
+          resumeSession();
+          return;
+        }
         S.view = d[0];
         render();
       };
@@ -1086,6 +1222,32 @@ window.WL = window.WL || {};
 
     var today = WL.store.getToday();
     var streak = WL.store.streakDays();
+
+    // 还有没做完的一轮：先让用户回到那里。把别的开始按钮藏起来，避免误覆盖进度。
+    if (hasActiveSession()) {
+      var active = S.session;
+      var resumeCard = el('div', 'card resume-card');
+      resumeCard.appendChild(el('div', 'resume-kicker', '本轮未完成'));
+      resumeCard.appendChild(el('h2', 'resume-title', sessionHeading(active)));
+      resumeCard.appendChild(el('div', 'resume-desc', remainingText(active) + '。'));
+      var resumeBar = el('div', 'bar resume-bar');
+      var resumeFill = el('i');
+      resumeFill.style.width = (sessionRatio(active) * 100).toFixed(1) + '%';
+      resumeBar.appendChild(resumeFill);
+      resumeCard.appendChild(resumeBar);
+      var resumeGo = el('button', 'btn primary block lg', active.phase === 'spellask' ? '继续，进入拼写' : '继续本轮');
+      resumeGo.onclick = resumeSession;
+      resumeCard.appendChild(resumeGo);
+      var resumeFresh = el('button', 'btn ghost block', '重新开始本轮');
+      resumeFresh.style.marginTop = '8px';
+      resumeFresh.onclick = restartActiveSession;
+      resumeCard.appendChild(resumeFresh);
+      if (WL.store.available()) {
+        resumeCard.appendChild(el('div', 'resume-note', '进度已保存在这台设备，刷新后也能接着学。'));
+      }
+      wrap.appendChild(resumeCard);
+      return wrap;
+    }
 
     // 今日正确率放首页最上面（当天答过题才显示）
     if (today.ok + today.bad > 0) {
@@ -4255,8 +4417,10 @@ window.WL = window.WL || {};
 
     // 断点续学：有未完成会话快照时先询问
     var saved = WL.store.getSession();
-    if (saved && saved._v === 1 && saved.phase && saved.phase !== 'done' && !saved.ended) {
+    if (validSessionSnapshot(saved)) {
+      saved._v = 1;
       S.session = saved;
+      S.bookId = saved.bookId;
       S.view = 'resume';
       render();
       if (frozenUsed) toast('自动使用了 ' + frozenUsed + ' 张连胜保护，连续 ' + WL.store.streakDays() + ' 天保住了');
@@ -4301,7 +4465,11 @@ window.WL = window.WL || {};
     autoImportDaily();
   }
 
-  WL.app = { boot: boot, startSession: startSession, render: render, state: S, afterSync: afterSync };
+  WL.app = {
+    boot: boot, startSession: startSession, startPractice: startPractice, startSprint: startSprint,
+    resumeSession: resumeSession, restartActiveSession: restartActiveSession, validSessionSnapshot: validSessionSnapshot,
+    render: render, state: S, afterSync: afterSync
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

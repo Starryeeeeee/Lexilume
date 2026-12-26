@@ -80,11 +80,15 @@
 - 换题时 `WL.quiz.stop()` 先掐掉上一题尾音，避免串音
 - 学习卡（`learnCard`）仍由 `spokenFor` 去重，不会因重渲染重复朗读
 
-### 断点续学（2026-11-14 新增）
+### 断点续学（2026-11-14 新增，2026-12-26 修复）
 
-- render() 每次把 S.session 快照存入 wl.session.v1；boot 登录后检测到快照（phase 不是 done 且未 ended）→ resume 视图「继续本轮 / 重新开始」
-- 恢复规则：快照停在展示态（answered 且 itemGraded）→ 跳过该题不重复计分；否则原样恢复（answered=null 从题面重做）
-- grade() 置 itemGraded；prepare() 重置；结束学习 / 退出登录 / 回首页都会清快照；有未完成会话时 beforeunload 轻提示
+- **旧实现不生效的根因**：render() 写快照时没写 `_v`，而 boot() 以前只恢复 `_v === 1` 的快照，所以刷新后从未真正恢复过。现 startSession/startPractice/startSprint 创建的会话都带 `_v: 1`；`validSessionSnapshot()` 兼容老快照（无 `_v` 也接受），拒绝未知版本、已结束、缺书或结构残缺的会话。
+- 快照在每次 render() 末尾由 `saveSessionSnapshot()` 写入 `wl.session.v1`（仅登录且有活跃会话；没有活跃会话时清掉残留快照）；退出登录/写锁屏、学完或放弃本轮仍然会 removeSession。**回首页或去查词页不清快照**；活跃会话还在时，startSession/startPractice/startSprint 先退回首页并 return，防止覆盖未完成的一轮。
+- boot() 登录后载入有效快照 → S.session/S.bookId → S.view = `resume`，viewResume() 显示「上次学习未完成」、`remainingText(s)` 的进度和「继续本轮 / 重新开始本轮」。首页 `hasActiveSession()` 时整页先显示 `.resume-card`（本轮未完成 / sessionHeading / remainingText / 进度条 / 继续本轮；若停在拼写待开始则为「继续，进入拼写」）；顶栏的「学习」标签在离开学习屏时改叫「继续」，点击走 `resumeSession()`。
+- `resumeSession()`：按 phase 回到 learn / spellask 或 study（quiz/spell/review 等都是 study），并用快照的 bookId；若快照停在已计分的展示态（answered 且 itemGraded），照常调用 settleCorrectAnswer / settleWrongAnswer / settleSpellCorrect / settleSpellWrong 接着走，不重复记分；否则直接 render()。`restartActiveSession()` 先 confirm，确认后移除旧 session/快照，按保存的 mode/extraNew、practiceMode/practiceScope 或 sprintMode/sprintRange 开新的一轮（已写入的进度不撤回）。
+- **切去查词页仍会继续结算**：答题后的定时器改走 `runSessionProgress(fn)`。人在学习屏（`onLearningScreen()`：study/learn/spellask）照常 fn；不在学习屏就临时 `quietRender = true` → fn（记账、推进队列，render()/toast() 在 quiet 时直接 return）→ finally 复位并保存快照。`setFlowView()` 只在学习屏时改 S.view，不会把正在查词/设置的人拉回学习页、不会重建 DOM 冲掉输入框；回到「继续」时由 resumeSession() 接管当前正确的 stage。
+- 有未完成会话且已登录时 beforeunload 仍会 preventDefault（轻提示）；visibilitychange hidden 时仍会 sync.flushNow()。
+- 回归锁在 tools/selftest.js 的断点续学组：刷新恢复含 _v 的会话、有效/无效快照、不在学习屏的定时推进保持 view 不移、首页/顶栏继续、resumeSession 不重复计分、restart 各模式、活跃时会话守卫等。
 
 ### 答对不弹反馈条
 
@@ -144,13 +148,13 @@ src/app.js            视图与会话状态机（阶段机 + 登录门 + 练习 
 data/books.js         词库（手工维护：高考核心高频/选必二/我的积累）
 data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、六级增量 2078 词；数据源 kajweb/dict；勿手工编辑）
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
- scripts/daily_words/  时文词生成器（纯标准库；含 98 项 Python 测试于 scripts/tests/）
+ scripts/daily_words/  时文词生成器（纯标准库；含 108 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
- sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v101；cache-first，需配合 index.html 的更新提示）
+ sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v102；cache-first，需配合 index.html 的更新提示）
                       CACHE 号与页脚版本号是两套账：CACHE 每次改动单调 +1（只为换缓存），
                       页脚 APP_VERSION 走语义化 vX.Y.Z（patch/minor/major 分级）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
- tools/selftest.js     174 项核心自检：node tools/selftest.js
+ tools/selftest.js     199 项核心自检：node tools/selftest.js
 tools/build-books.js  大词书重新生成（需先下载源数据，见文件头说明）
 tools/make-icons.js   重新生成图标（纯 Node 手写 PNG 编码）
 改进方向.md           滚动待办清单（做完即删，勿当存档）
@@ -192,8 +196,8 @@ HANDOVER.md           本文档
 ## 七、验证手段（改完必跑）
 
 ```bash
- node tools/selftest.js          # 174 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
- python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 98 项
+ node tools/selftest.js          # 199 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
+ python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 108 项
 ```
 
 2026-11-14 做过一轮浏览器端全流程实测（本地 http 服务 + 自动答题驱动），覆盖：学一个测一个、答错退回重考、复习段优先、拼写环节开始/跳过/错词重拼、结算对账、调度双通道落库。改会话流程时建议照此重测。注意：浏览器自动化工具（node_repl/IAB）不一定有；没有时靠 selftest + 用户网页验收。
@@ -264,6 +268,7 @@ HANDOVER.md           本文档
 - **2026-12-26 可选词形拓展（forms，v1.15.0）**：按用户要求给两处都加「有选择的小幅词形补充」——时文词导入和查词/收藏。**不按固定词书 membership 硬筛**，由 Agnes 判断是否值得：常见动词/形容词屈折变化、常见派生，最多 3 项、`；` 分隔、90 字内，可带极简说明；专名、生僻词、过于基础的词（beautiful → beauty）不写，没有就空串。数据契约在 `AGNES.md` 和 `LOOKUP_SYSTEM`：`forms` 是可选字符串。前端 `normForms(raw)` 容忍字符串或字符串数组（数组先逐项归一再用 `；` 拼接）、占位符归一为空、超过 3 项截到前 3 项；`doLookup` 回包归一、`parseDaily` 导入归一。`collectLookup` → `wl.lookup.v1` → `mergeLookupIntoMine` → `mine.words` 全程透传；`lkEntryText` 追加 `词形：…` 复制行；`viewLookup` 词卡例句后、`learnCard()` `learn-def` 例句后插入 `.word-forms`（`word-forms-k` accent 标签 + `word-forms-v` 正文，浅色 `--accent-deep` / 深色 `--accent-text`，只在非空时显示）。时文生成器 `GENERATOR_VERSION=1.1.0`，`FORMS_MAX_CHARS=90`、`FORMS_MAX_ITEMS=3`；`validate._norm_forms` 接受字符串/字符串数组，无英文词形、超长或类型无效只清空字段并告警，不连坐剔词；超过 3 项保留前 3 项告警；旧数据没有 `forms` 时按空串。**没有回填历史时文词**，只有之后新生成的词条带该可选字段。
  - **2026-12-26 时文例句整句修复（v1.15.1）**：`skepticism` 等例句英文含两句、中文只译第二句，根因是旧句子切分正则只认标点后紧跟空白的句界——`." Feng` 这类闭引号后的边界不切句，`_single_sentence()` 把两句当成一整句，模型跨句漏译也能过闸。现由 `_SENT_BOUNDARY_RE` 与 `_split_sentences()` 在终止标点后允许闭引号/括号，并让 `BodyIndex.build` 和 `_single_sentence()` 共用；按新句界裁齐 9 条历史英文例句。`llm.py` 的 schema、硬约束和 repair 提示都明确要求 `exampleCn` 完整翻译整句（从句、修饰语、引语不能漏，不夹英文原词）。随后逐条对照原文审校全部 283 个时文词并修正历史译文。第二轮全量扫描又发现 6 条已发布例句未真正包含校验器认可的目标词或词形：penalty、discipline、deployment 的例句用了未被 `_family(word)` 覆盖的其他派生词，platform、replenish、fragile 的例句整句与目标词无关。根因是 `_single_sentence()` 找不到含目标词的分句时会退回第一句，`exact_original()` 只核原文而未核目标词。现新增 `_mentions_family()` 在裁句后硬校验，不含目标词或词形就剔除，并把提示词硬约束和 repair 同步加固；6 条历史数据改用真正含目标词的已审原句。Python 测试增至 98 项。
  - **2026-12-26 老浏览器时文词内容刷新（v1.15.2）**：v1.15.1 只修了仓库 `data/daily` 与生成校验；老用户本地《时文积累》是已导入副本，`addWordsToDaily` 原本按词去重直接跳过，拿不到修正。现 store 新增 `wl.dailyRev.v1`（`getDailyRev/setDailyRev`），app.js `DAILY_CONTENT_REV = 2`；`autoImportDaily` 在修订号不足时重拉全部时文文件（不再只看尚未导入的）并累计 `updated`。`addWordsToDaily` 对已有词按内容字段 `['ph','pos','tr','ex','exCn','forms']` 就地更新，保留词 id 与学习进度；**只更新来源文件一致（`old.id` 前缀 `parsed.book.id + '-'`）的词条**，跨天重复词仍不改写最早导入的副本。只有全量刷新全部成功才 `setDailyRev(2)`；任何文件失败不记修订号，下次重试。toast 有更新时显示「已校对时文词释义，更新 N 词」（并可合并「新增 M 词」），失败仍是「时文词导入失败：…」。`WL.daily.autoImport` 仅测试用导出：[20] 用 fetch mock 与最小假 DOM 测到修订号触发重拉、保留进度、失败不记修订号；selftest 170→174。
+ - **2026-12-26 断点续学修复与独立译文质检（v1.16.0）**：两路根因防护。**续学**：此前 render() 的快照没有 `_v`、boot() 又只认 `_v === 1`，恢复实际从未触发；现新建会话带 `_v: 1`，`validSessionSnapshot` 兼容旧快照，boot 自动进入「上次学习未完成」页（viewResume），首页给 `.resume-card`、顶栏「学习」在离开学习屏时变「继续」。每次 render() 的 saveSessionSnapshot() 保存活跃会话（登录时），回首页/查词不再丢进度；答题后的延时结算走 `runSessionProgress()`，不在学习屏时用 `quietRender` 静默记账并 saveSessionSnapshot（setFlowView 只在学习屏切 view），因此到第 20 词点查词，倒计时仍会推进而不会打断输入；回来 resumeSession() 按 phase 继续，展示态用对应 settle* 收尾、不重复计分。restartActiveSession() confirm 后按原模式/范围重开；startSession/startPractice/startSprint 有活跃会话时不再覆盖。**译文质检**：v1.15.1 修了确定性校验，但 exampleCn 只验非空含中文；现在 config.GENERATOR_VERSION=1.2.0，validate 通过后 `review_translations()` 再让独立审校（temperature 0.0）逐词逐意群核对整句译文。parse_translation_review 要求 items 恰好覆盖全部词条且 word 不重不漏、ok 必须布尔、false 必须给 problem；false 的 errors 回主模型 repair（初稿+2 轮修复共享，有意见则附参考译文并提醒核对/不要盲抄），审校格式坏或漏审则由 `_generate_with_models` fail closed（不落盘，可切 fallback 模型重试），meta.translationReviews 记录次数。主提示词也加了逐意群自查；这是独立第二层检查，不是数学保证。另修复拼写错题的确认循环：`settleSpellCorrect()` 给队尾确认项也写了 `spellMissed:true`，确认答对又会被当成错过而无限追加确认题；现新确认项不再继承该标记（它若再次拼错，`spellRetryInPlace()` 会重新标记并再排确认），新增 selftest 回归用真实 UI 逻辑走通「拼错→重拼正确→确认答对结束」及「确认再错→再排确认」。selftest 174→199，Python 98→108，CACHE v101→v102。
 
 ### 我的积累
 

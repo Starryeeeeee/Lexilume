@@ -253,6 +253,7 @@ def main(argv=None) -> int:
         "attemptedArticles": tried,
         "probes": len(art.probes) or None,
         "repairRounds": max(0, len(selection.attempts) - 1),
+        "translationReviews": selection.translation_reviews or None,
         "usage": selection.usage or None,
         "learner": {
             "learned": profile.learned,
