@@ -146,11 +146,11 @@ data/books-generated.js  生成词书（高中3500 3668 词、四级 3739 词、
 data/daily/           每日时文词 JSON（生成器写入，网站自动导入）
  scripts/daily_words/  时文词生成器（纯标准库；含 98 项 Python 测试于 scripts/tests/）
 .github/workflows/    daily-words.yml（定时生成）+ scripts-ci.yml（脚本测试）
- sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v100；cache-first，需配合 index.html 的更新提示）
+ sw.js                 离线缓存，改资源后必须 bump CACHE（当前 v101；cache-first，需配合 index.html 的更新提示）
                       CACHE 号与页脚版本号是两套账：CACHE 每次改动单调 +1（只为换缓存），
                       页脚 APP_VERSION 走语义化 vX.Y.Z（patch/minor/major 分级）
 index.html            壳层 + SW 注册与「有新版本」提示（改 SW 行为时同步看这里）
- tools/selftest.js     162 项核心自检：node tools/selftest.js
+ tools/selftest.js     174 项核心自检：node tools/selftest.js
 tools/build-books.js  大词书重新生成（需先下载源数据，见文件头说明）
 tools/make-icons.js   重新生成图标（纯 Node 手写 PNG 编码）
 改进方向.md           滚动待办清单（做完即删，勿当存档）
@@ -192,7 +192,7 @@ HANDOVER.md           本文档
 ## 七、验证手段（改完必跑）
 
 ```bash
- node tools/selftest.js          # 162 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
+ node tools/selftest.js          # 174 项，全过才算动过核心（含 WL.daily / WL.lookup / WL.importer 的纯逻辑）
  python -m unittest discover -s scripts/tests -t .   # 每日时文词生成器 98 项
 ```
 
@@ -263,6 +263,7 @@ HANDOVER.md           本文档
 - **2026-12-19 品牌标替换（v1.14.1，v1.14.2 改黑底）**：Claude 的四芒星是 Claude 的商标，查词页全部移除——`lkSvg` 里的 `spark` 路径与 `lkThink` 旋转关键帧已删，`.lk-brand-mark/.lk-hero-mark/.lk-model-mark/.lk-think-mark` 四个星标位全部改掉。改用 **Agnes 自己的品牌标**（Agnes AI 圆角方标：白色字形与圆点的路径来自图标目录 asvg.app 的 `agnes-ai-logomark-rounded-color`，与 lobe-icons `AgnesAI` 同一套字形，viewBox 40×40）：`src/app.js` 的 `lkLogo(cls)` 输出一整枚内联 SVG，只出现两处——顶栏 `.lk-brand-mark`（22px）与空态中央 `.lk-hero-mark`（48px）。底色与字形就是 SVG 的 `fill`，直接可改；v1.14.1 先用官方品牌蓝 `#3248AF`，用户嫌蓝紫底丑，**v1.14.2 改黑底 `#000`**（白字形保留），深浅主题一致。其余位置不再用品牌标当装饰：输入盒底栏模型名「Agnes 3.0 Flash」改为纯文字（删 `.lk-model-mark`）；词卡记忆提示改为 accent 小圆点（`.lk-tips::before`）；思考中是三颗 accent 圆点依次上浮 + 文案（`.lk-dots`，复用旧类名，`lkDot`/`lkBreath`，减少动效时全关）。**别再把星标加回来**。
 - **2026-12-26 可选词形拓展（forms，v1.15.0）**：按用户要求给两处都加「有选择的小幅词形补充」——时文词导入和查词/收藏。**不按固定词书 membership 硬筛**，由 Agnes 判断是否值得：常见动词/形容词屈折变化、常见派生，最多 3 项、`；` 分隔、90 字内，可带极简说明；专名、生僻词、过于基础的词（beautiful → beauty）不写，没有就空串。数据契约在 `AGNES.md` 和 `LOOKUP_SYSTEM`：`forms` 是可选字符串。前端 `normForms(raw)` 容忍字符串或字符串数组（数组先逐项归一再用 `；` 拼接）、占位符归一为空、超过 3 项截到前 3 项；`doLookup` 回包归一、`parseDaily` 导入归一。`collectLookup` → `wl.lookup.v1` → `mergeLookupIntoMine` → `mine.words` 全程透传；`lkEntryText` 追加 `词形：…` 复制行；`viewLookup` 词卡例句后、`learnCard()` `learn-def` 例句后插入 `.word-forms`（`word-forms-k` accent 标签 + `word-forms-v` 正文，浅色 `--accent-deep` / 深色 `--accent-text`，只在非空时显示）。时文生成器 `GENERATOR_VERSION=1.1.0`，`FORMS_MAX_CHARS=90`、`FORMS_MAX_ITEMS=3`；`validate._norm_forms` 接受字符串/字符串数组，无英文词形、超长或类型无效只清空字段并告警，不连坐剔词；超过 3 项保留前 3 项告警；旧数据没有 `forms` 时按空串。**没有回填历史时文词**，只有之后新生成的词条带该可选字段。
  - **2026-12-26 时文例句整句修复（v1.15.1）**：`skepticism` 等例句英文含两句、中文只译第二句，根因是旧句子切分正则只认标点后紧跟空白的句界——`." Feng` 这类闭引号后的边界不切句，`_single_sentence()` 把两句当成一整句，模型跨句漏译也能过闸。现由 `_SENT_BOUNDARY_RE` 与 `_split_sentences()` 在终止标点后允许闭引号/括号，并让 `BodyIndex.build` 和 `_single_sentence()` 共用；按新句界裁齐 9 条历史英文例句。`llm.py` 的 schema、硬约束和 repair 提示都明确要求 `exampleCn` 完整翻译整句（从句、修饰语、引语不能漏，不夹英文原词）。随后逐条对照原文审校全部 283 个时文词并修正历史译文。第二轮全量扫描又发现 6 条已发布例句未真正包含校验器认可的目标词或词形：penalty、discipline、deployment 的例句用了未被 `_family(word)` 覆盖的其他派生词，platform、replenish、fragile 的例句整句与目标词无关。根因是 `_single_sentence()` 找不到含目标词的分句时会退回第一句，`exact_original()` 只核原文而未核目标词。现新增 `_mentions_family()` 在裁句后硬校验，不含目标词或词形就剔除，并把提示词硬约束和 repair 同步加固；6 条历史数据改用真正含目标词的已审原句。Python 测试增至 98 项。
+ - **2026-12-26 老浏览器时文词内容刷新（v1.15.2）**：v1.15.1 只修了仓库 `data/daily` 与生成校验；老用户本地《时文积累》是已导入副本，`addWordsToDaily` 原本按词去重直接跳过，拿不到修正。现 store 新增 `wl.dailyRev.v1`（`getDailyRev/setDailyRev`），app.js `DAILY_CONTENT_REV = 2`；`autoImportDaily` 在修订号不足时重拉全部时文文件（不再只看尚未导入的）并累计 `updated`。`addWordsToDaily` 对已有词按内容字段 `['ph','pos','tr','ex','exCn','forms']` 就地更新，保留词 id 与学习进度；**只更新来源文件一致（`old.id` 前缀 `parsed.book.id + '-'`）的词条**，跨天重复词仍不改写最早导入的副本。只有全量刷新全部成功才 `setDailyRev(2)`；任何文件失败不记修订号，下次重试。toast 有更新时显示「已校对时文词释义，更新 N 词」（并可合并「新增 M 词」），失败仍是「时文词导入失败：…」。`WL.daily.autoImport` 仅测试用导出：[20] 用 fetch mock 与最小假 DOM 测到修订号触发重拉、保留进度、失败不记修订号；selftest 170→174。
 
 ### 我的积累
 

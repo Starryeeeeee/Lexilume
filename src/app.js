@@ -23,7 +23,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.15.1';
+  var APP_VERSION = 'v1.15.2';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -1980,6 +1980,8 @@ window.WL = window.WL || {};
 
   var DAILY_ID = 'daily';
   var DAILY_NAME = '时文积累';
+  // 内容修订号：历史译文/例句修正后加一，让已导入的旧词条也重拉一次更新（不动 id 与学习进度）
+  var DAILY_CONTENT_REV = 2;
 
   function dailyBook() {
     var list = WL.books || [];
@@ -2004,14 +2006,29 @@ window.WL = window.WL || {};
   // 把一份时文词表并进《时文积累》：按单词去重，词 id 沿用 daily-<日期>-<序号>
   function addWordsToDaily(parsed, cache) {
     var b = ensureDailyBook();
-    var have = {};
-    b.words.forEach(function (w) { var k = (w.w || '').toLowerCase(); if (k) have[k] = 1; });
-    var added = 0;
+    var byKey = Object.create(null);
+    b.words.forEach(function (w) { var k = (w.w || '').toLowerCase(); if (k && !byKey[k]) byKey[k] = w; });
+    var added = 0, updated = 0;
+    var contentFields = ['ph', 'pos', 'tr', 'ex', 'exCn', 'forms'];
     parsed.book.words.forEach(function (w, i) {
       var k = (w.w || '').toLowerCase();
-      if (!k || have[k]) return;
+      if (!k) return;
+      var old = byKey[k];
+      if (old) {
+        // 旧副本只吸收其来源文件（id 带 daily-<日期>- 前缀）的修订；
+        // 别的日期再出现同一个词仍照旧跳过，不改变「最早导入的那一条」
+        if (old.id && old.id.indexOf(parsed.book.id + '-') !== 0) return;
+        // 已导入的旧词：只刷新讲解内容，保留 id 与学习进度；内容没变就什么都不写
+        var changed = false;
+        contentFields.forEach(function (f) {
+          if (typeof w[f] === 'undefined') return;
+          if (old[f] !== w[f]) { old[f] = w[f]; changed = true; }
+        });
+        if (changed) updated++;
+        return;
+      }
       w.id = parsed.book.id + '-' + i;
-      have[k] = 1;
+      byKey[k] = w;
       b.words.push(w);
       added++;
     });
@@ -2021,7 +2038,7 @@ window.WL = window.WL || {};
     b.note = '每日时文词自动累积 · 最近 ' + parsed.book.date + ' · 共 ' + b.words.length + ' 词';
     WL.store.upsertUserBook(b);
     (cache || bookCache)[b.id] = null;
-    return { added: added, total: b.words.length };
+    return { added: added, updated: updated, total: b.words.length };
   }
 
   // 老版本是「一天一本」（daily-2026-11-28）：并进《时文积累》，词 id 不变，进度整块搬过去
@@ -2098,7 +2115,7 @@ window.WL = window.WL || {};
           WL.store.setConfig({ book: DAILY_ID });
           S.bookId = DAILY_ID;
         }
-        return { ok: true, name: DAILY_NAME, added: res.added, total: res.total };
+        return { ok: true, name: DAILY_NAME, added: res.added, updated: res.updated, total: res.total };
       });
   }
 
@@ -2109,7 +2126,8 @@ window.WL = window.WL || {};
     ensure: ensureDailyBook,
     addWords: addWordsToDaily,
     migrate: migrateDailyBooks,
-    parse: parseDaily
+    parse: parseDaily,
+    autoImport: autoImportDaily
   };
 
   // 查词的纯逻辑导出（tools/selftest.js 直接测「收藏并入」与「删除不复活」）
@@ -2141,19 +2159,23 @@ window.WL = window.WL || {};
     if (!force && Date.now() - autoDaily.last < 10 * 60 * 1000) return;
     autoDaily.busy = true;
     autoDaily.last = Date.now();
-    var imported = 0, words = 0, failed = 0, failMsg = '';
+    var imported = 0, words = 0, updated = 0, failed = 0, failMsg = '';
+    var refreshed = WL.store.getDailyRev() < DAILY_CONTENT_REV;
 
-    fetchDailyList().then(function (files) {
+    return fetchDailyList().then(function (files) {
       var pending = files.filter(function (f) {
-        return !WL.store.isDailyImported(f.name);
+        return refreshed || !WL.store.isDailyImported(f.name);
       });
-      if (!pending.length) return;
+      if (!pending.length) {
+        if (refreshed) WL.store.setDailyRev(DAILY_CONTENT_REV);
+        return;
+      }
       // 全量拉取（不再限 5 份）：一次把欠的时文词补齐
       var chain = Promise.resolve();
       pending.forEach(function (f) {
         chain = chain.then(function () {
           return importDailyFile(f, { silent: true }).then(function (r) {
-            if (r && r.ok) { imported++; words += r.added || 0; }
+            if (r && r.ok) { imported++; words += r.added || 0; updated += r.updated || 0; }
             else { failed++; failMsg = f.name + '：' + (r.msg || '未知'); }
           }).catch(function (e) {
             failed++; failMsg = f.name + '：' + (e.message || '网络错误');
@@ -2163,8 +2185,13 @@ window.WL = window.WL || {};
       return chain;
     }).then(function () {
       autoDaily.busy = false;
-      if (imported) toast('已导入 ' + imported + ' 天时文词，新增 ' + words + ' 词');
-      else if (failed) toast('时文词导入失败：' + failMsg);
+      if (refreshed && !failed) WL.store.setDailyRev(DAILY_CONTENT_REV);
+      if (failed) toast('时文词导入失败：' + failMsg);
+      else if (refreshed) {
+        var msg = updated ? '已校对时文词释义，更新 ' + updated + ' 词' : '';
+        if (words) msg += (msg ? '，' : '') + '新增 ' + words + ' 词';
+        if (msg) toast(msg);
+      } else if (imported) toast('已导入 ' + imported + ' 天时文词，新增 ' + words + ' 词');
     }).catch(function (e) {
       autoDaily.busy = false;
       toast('检查时文词表失败：' + (e.message || '网络错误'));

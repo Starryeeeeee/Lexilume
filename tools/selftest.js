@@ -334,6 +334,9 @@ vm.createContext(ctx3);
 const W3 = ctx3.window.WL;
 const D3 = W3.daily;
 ok('WL.daily 已导出', !!(D3 && D3.addWords && D3.migrate && D3.parse));
+ok('时文内容修订号默认 0', W3.store.getDailyRev() === 0, String(W3.store.getDailyRev()));
+W3.store.setDailyRev(2);
+ok('时文内容修订号可持久化', W3.store.getDailyRev() === 2 && ls3.getItem('wl.dailyRev.v1') === '2', ls3.getItem('wl.dailyRev.v1'));
 
 // 用手写的 store 桩，避免碰真 localStorage 的容量与格式
 const storeStub = {
@@ -351,7 +354,14 @@ const storeStub = {
   removeUserBook() {},
   resetBook(id) { delete this.prog[id]; },
   getConfig() { return { book: 'gk' }; },
-  setConfig() {}
+  setConfig() {},
+  available() { return true; },
+  dailyRev: 0,
+  importedDays: [],
+  getDailyRev() { return this.dailyRev; },
+  setDailyRev(rev) { this.dailyRev = Number(rev) || 0; },
+  isDailyImported(name) { return this.importedDays.indexOf(name) >= 0; },
+  markDailyImported(name) { if (this.importedDays.indexOf(name) < 0) this.importedDays.push(name); }
 };
 W3.store = storeStub;
 W3.books = [{ id: 'gk', name: 'gk', words: [] }];
@@ -387,6 +397,41 @@ ok('旧书已移除', !W3.books.some(function (b) { return b.id === 'daily-2026-
 ok('进度搬到 daily 且键不变', !!(storeStub.prog.daily && storeStub.prog.daily['daily-2026-11-20-0']));
 ok('旧进度键已清理', !storeStub.prog['daily-2026-11-20']);
 ok('迁移可重复执行', D3.migrate({}, true) === 0);
+
+// 内容修订：已导入的旧词重拉后只刷新讲解、保留进度，不新增重复词
+const alphaOld = D3.find(W3.books).words.find(function (w) { return w.w === 'alpha'; });
+const alphaOldId = alphaOld.id;
+const alphaCount = D3.find(W3.books).words.length;
+storeStub.prog.daily[alphaOldId] = { reps: 4, lapses: 1 };
+const oldAlphaParsed = D3.parse({
+  date: '2026-11-28', source: '旧版',
+  words: [{ word: 'alpha', phonetic: '/old/', pos: 'n.', meaning: '旧义', example: 'Old example.', exampleCn: '旧译文', forms: '旧词形' }]
+});
+const rOld = D3.addWords(oldAlphaParsed, {});
+ok('已导入的旧词补讲解不计新增', rOld.added === 0 && rOld.updated === 1 && D3.find(W3.books).words.length === alphaCount, JSON.stringify(rOld));
+
+const newAlphaParsed = D3.parse({
+  date: '2026-11-28', source: '修订版',
+  words: [{ word: 'Alpha', phonetic: '/new/', pos: 'v.', meaning: '新义', example: 'New example.', exampleCn: '新译文', forms: 'New form' }]
+});
+const rNew = D3.addWords(newAlphaParsed, {});
+const alphaNew = D3.find(W3.books).words.find(function (w) { return w.w === 'alpha'; });
+ok('修订版时文只更新文字不变身份', rNew.added === 0 && rNew.updated === 1 && alphaNew.id === alphaOldId, JSON.stringify(rNew));
+ok('修订版刷新释义、例句、译文与词形', alphaNew.ph === '/new/' && alphaNew.pos === 'v.' && alphaNew.tr === '新义' && alphaNew.ex === 'New example.' && alphaNew.exCn === '新译文' && alphaNew.forms === 'New form', JSON.stringify(alphaNew));
+ok('修订讲解保留学习进度', storeStub.prog.daily[alphaOldId] && storeStub.prog.daily[alphaOldId].reps === 4 && storeStub.prog.daily[alphaOldId].lapses === 1);
+const rNewAgain = D3.addWords(newAlphaParsed, {});
+ok('同样内容再导不计重复更新', rNewAgain.added === 0 && rNewAgain.updated === 0, JSON.stringify(rNewAgain));
+
+// 跨天重复词：第一次导入的 beta 来自 11-28；11-29 的另一个 beta 不应改写已导入的那一条
+const betaBefore = D3.find(W3.books).words.find(function (w) { return w.w === 'beta'; });
+const dupBetaParsed = D3.parse({
+  date: '2026-11-29', source: '另一日重复词',
+  words: [{ word: 'beta', meaning: '后一天的改写', example: 'Later duplicate.', exampleCn: '后一天的译文' }]
+});
+const rDup = D3.addWords(dupBetaParsed, {});
+const betaAfter = D3.find(W3.books).words.find(function (w) { return w.w === 'beta'; });
+ok('跨天重复词只认最早来源，不被后一天改写', rDup.added === 0 && rDup.updated === 0 && betaAfter.id === betaBefore.id && betaAfter.tr === betaBefore.tr && betaAfter.ex === betaBefore.ex, JSON.stringify(rDup));
+
 
 
 // ---------------------------------------------------------------- 查词收藏并入 / 删除不复活
@@ -746,5 +791,94 @@ ok('收藏后触发同步推送', collectFnBody.indexOf('markDirty') >= 0);
 ok('查词历史不在同步载荷里', dump19.lookupHist === undefined);
 ok('lastImport 不在同步载荷里', dump19.lastImport === undefined);
 
-console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
-process.exit(fail ? 1 : 0);
+console.log('\n[20] 时文内容修订号自动刷新（autoImportDaily）');
+
+// 假 DOM：只够 toast -> render 在未登录门屏上走完（不会去点按钮）
+function autoTestNode(tag) {
+  var node = { style: {}, children: [], className: '', textContent: '', parentNode: null };
+  var html = '';
+  Object.defineProperty(node, 'innerHTML', {
+    get: function () { return html; },
+    set: function (v) { html = String(v || ''); node.children = []; if (html) node.children.push(autoTestNode('div')); }
+  });
+  Object.defineProperty(node, 'firstElementChild', { get: function () { return node.children[0] || null; } });
+  node.appendChild = function (c) { node.children.push(c); if (c) c.parentNode = node; return c; };
+  node.insertBefore = function (c) { node.children.unshift(c); return c; };
+  node.setAttribute = function () {};
+  node.removeAttribute = function () {};
+  node.addEventListener = function () {};
+  node.classList = { add: function () {}, remove: function () {}, toggle: function () {}, contains: function () { return false; } };
+  return node;
+}
+ctx3.document = {
+  getElementById: function () { return autoTestNode('div'); },
+  createElement: function (tag) { return autoTestNode(tag); },
+  querySelector: function () { return null; },
+  body: autoTestNode('body'),
+  addEventListener: function () {}
+};
+ctx3.setTimeout = function () { return 0; };
+ctx3.atob = function (s) { return Buffer.from(s, 'base64').toString('binary'); };
+ctx3.TextDecoder = require('util').TextDecoder;
+
+const autoFile1 = { date: '2026-11-28', source: '自动刷新测试', words: [
+  { word: 'alpha', phonetic: '/new/', pos: 'v.', meaning: '新义', example: 'New example.', exampleCn: '新译文', forms: 'New form' },
+  { word: 'freshword', meaning: '新词', example: 'Fresh word example.', exampleCn: '新词译文' }
+] };
+const autoFile2 = { date: '2026-12-26', source: '自动刷新测试', words: [{ word: 'omega', meaning: '末词' }] };
+const autoList = [
+  { name: '2026-11-28.json', type: 'file', size: 200 },
+  { name: '2026-12-26.json', type: 'file', size: 100 }
+];
+const autoB64 = {};
+autoB64['2026-11-28.json'] = Buffer.from(JSON.stringify(autoFile1), 'utf8').toString('base64');
+autoB64['2026-12-26.json'] = Buffer.from(JSON.stringify(autoFile2), 'utf8').toString('base64');
+const autoCalls = [];
+ctx3.fetch = function (url) {
+  autoCalls.push(url);
+  if (url.indexOf('/contents/data/daily?ref=') >= 0) {
+    return Promise.resolve({ status: 200, ok: true, json: function () { return Promise.resolve(autoList); } });
+  }
+  var names = Object.keys(autoB64);
+  for (var i = 0; i < names.length; i++) {
+    if (url.indexOf('/contents/data/daily/' + encodeURIComponent(names[i]) + '?ref=') >= 0) {
+      return Promise.resolve({ status: 200, ok: true, json: function () { return Promise.resolve({ content: autoB64[names[i]] }); } });
+    }
+  }
+  return Promise.resolve({ status: 404, ok: false, json: function () { return Promise.resolve(null); } });
+};
+
+(async function () {
+  try {
+    // 模拟老用户：两个文件早已标记导入、进度有记录，但内容修订号仍是 0
+    const autoBefore = D3.find(W3.books).words.length;
+    alphaNew.tr = '旧副本待刷新';
+    storeStub.dailyRev = 0;
+    storeStub.importedDays = ['2026-11-28.json', '2026-12-26.json'];
+    W3.sync.setConf({ owner: 'test-owner', repo: 'test-repo', branch: 'main', token: 'test-token', verified: false });
+    const autoPromise = W3.daily.autoImport(true);
+    await autoPromise;
+    const autoBook = D3.find(W3.books);
+    const autoAlpha = autoBook.words.find(function (w) { return w.w === 'alpha'; });
+    ok('修订号旧时已导入文件也会重拉（列表 + 2 份文件）', autoCalls.length === 3 && storeStub.dailyRev === 2, JSON.stringify({ calls: autoCalls.length, rev: storeStub.dailyRev }));
+    ok('自动刷新新增新词、更新旧词但不新增重复词', autoBook.words.length === autoBefore + 2 && !!autoAlpha && autoAlpha.tr === '新义' && !!autoBook.words.find(function (w) { return w.w === 'omega'; }), JSON.stringify({ before: autoBefore, after: autoBook.words.length, tr: autoAlpha && autoAlpha.tr }));
+    ok('自动刷新保持原词 id 与学习进度', autoAlpha.id === alphaOldId && storeStub.prog.daily[alphaOldId].reps === 4 && storeStub.prog.daily[alphaOldId].lapses === 1);
+
+    // 失败重试：内容修订号保持 0，busy 复位后可再次运行
+    storeStub.dailyRev = 0;
+    let failFetches = 0;
+    ctx3.fetch = function (url) {
+      if (url.indexOf('/contents/data/daily?ref=') >= 0) {
+        return Promise.resolve({ status: 200, ok: true, json: function () { return Promise.resolve([{ name: '2026-11-28.json', type: 'file', size: 200 }]); } });
+      }
+      failFetches++;
+      return Promise.resolve({ status: 500, ok: false, json: function () { return Promise.resolve(null); } });
+    };
+    await W3.daily.autoImport(true);
+    ok('时文刷新失败不记修订号（下次重试）', storeStub.dailyRev === 0 && failFetches === 1, JSON.stringify({ rev: storeStub.dailyRev, fetches: failFetches }));
+  } catch (e) {
+    ok('autoImportDaily 全流程不抛异常', false, e && (e.stack || e.message || String(e)));
+  }
+  console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败\n');
+  process.exit(fail ? 1 : 0);
+})();

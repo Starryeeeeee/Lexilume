@@ -10,6 +10,7 @@ window.WL = window.WL || {};
     books: 'wl.books.v1',          // 用户自建词书（内置词书在代码里，不存这里）
     session: 'wl.session.v1',      // 未完成会话的快照（断点续学）
     daily: 'wl.daily.v1',          // 已导入的时文词表文件名
+    dailyRev: 'wl.dailyRev.v1',    // 已刷新到的时文词内容修订号
     lookup: 'wl.lookup.v1',        // 查词收藏的词条（并入「我的积累」词书）
     mineDel: 'wl.mineDel.v1',      // 「我的积累」里被删掉的词（内置词删了不能复活）
     meta: 'wl.meta.v1',           // 本地改动时间戳（userBooksAt / lookupAt，跨设备合并用）
@@ -335,6 +336,16 @@ window.WL = window.WL || {};
     }
   }
 
+  /* 时文词内容修订号：老用户本地词条是已导入的旧副本，升级后需要重拉一次修订版内容 */
+  function getDailyRev() {
+    var n = readJSON(K.dailyRev, 0);
+    return Number(n) || 0;
+  }
+
+  function setDailyRev(rev) {
+    writeJSON(K.dailyRev, Number(rev) || 0);
+  }
+
   /* 查词收藏：把讲解里整理的词条存下来，启动时并入「我的积累」词书 */
   function getLookupWords() {
     return readJSON(K.lookup, []);
@@ -493,6 +504,8 @@ window.WL = window.WL || {};
     getDailyImported: getDailyImported,
     isDailyImported: isDailyImported,
     markDailyImported: markDailyImported,
+    getDailyRev: getDailyRev,
+    setDailyRev: setDailyRev,
     getLookupWords: getLookupWords,
     saveLookupWord: saveLookupWord,
     removeLookupWord: removeLookupWord,
