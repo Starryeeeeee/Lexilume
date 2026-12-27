@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-27",
+  "source": "New subway line connects Beijing, Hebei",
+  "url": "https://www.chinadaily.com.cn/a/202612/26/WS6b2fb262e4b03ebf851a48f4.html",
+  "words": [
+    {
+      "word": "commute",
+      "phonetic": "/kəˈmjuːt/",
+      "pos": "v./n.",
+      "meaning": "通勤；上下班往返",
+      "example": "BEIJING -- Beijing subway Line 22 began service on Saturday, helping cut cross-region commute time as the first interprovincial metro line linking the capital with neighboring Hebei province.",
+      "exampleCn": "北京地铁22号线于周六开通运营,作为连接首都与邻近河北省的首条跨省地铁线路,有助于缩短跨区域通勤时间.",
+      "forms": "commuting（现在分词）；commuter（n. 通勤者）"
+    },
+    {
+      "word": "interprovincial",
+      "phonetic": "/ˌɪntəprəˈvɪnʃl/",
+      "pos": "adj.",
+      "meaning": "省际的；跨省地区的",
+      "example": "BEIJING -- Beijing subway Line 22 began service on Saturday, helping cut cross-region commute time as the first interprovincial metro line linking the capital with neighboring Hebei province.",
+      "exampleCn": "北京地铁22号线于周六开通运营,作为连接首都与邻近河北省的首条跨省地铁线路,有助于缩短跨区域通勤时间.",
+      "forms": ""
+    },
+    {
+      "word": "elevate",
+      "phonetic": "/ˈelɪveɪt/",
+      "pos": "v.",
+      "meaning": "抬高；举起；提升",
+      "example": "With Line 22, whose trains are designed to run at a maximum speed of 160 km per hour on elevated and ground-level sections, the journey can now be completed in a little more than an hour.",
+      "exampleCn": "乘坐22号线,其列车设计最高时速为160公里,行驶在高架段和地面段,现在行程可在略多于一小时内完成.",
+      "forms": "elevated（adj. 高架的）；elevation（n. 海拔；提升）"
+    },
+    {
+      "word": "resident",
+      "phonetic": "/ˈrezɪdənt/",
+      "pos": "n./adj.",
+      "meaning": "居民；住户；常住的",
+      "example": "For residents of Yanjiao, a town under Sanhe where many commute to Beijing for work, the line allows them to reach Beijing's CBD in about 37 minutes, while the trip to the city's sub-center in Tongzhou takes around 11 minutes.",
+      "exampleCn": "对于燕郊居民而言,燕郊是三河市下辖的一个城镇,许多人从那里通勤到北京工作；这条线路使他们能在约37分钟内抵达北京CBD,而前往位于通州的该市副中心则只需约11分钟.",
+      "forms": ""
+    },
+    {
+      "word": "capacity",
+      "phonetic": "/kəˈpæsəti/",
+      "pos": "n.",
+      "meaning": "容量；运力；能力",
+      "example": "Each eight-car train can carry more than 2,600 passengers at full capacity, supporting high-volume, cross-region travel.",
+      "exampleCn": "每列八节编组列车在满载状态下可运送超过2600名乘客,支持大流量、跨区域出行.",
+      "forms": "capacities（复数）"
+    },
+    {
+      "word": "infrastructure",
+      "phonetic": "/ˈɪnfrəstrʌktʃə/",
+      "pos": "n.",
+      "meaning": "基础设施；基建",
+      "example": "Construction of the line faced many challenges along the way, including crossing major rivers, water infrastructure and railway lines.",
+      "exampleCn": "该线路的建设过程中面临诸多挑战,包括跨越主要河流、水利基础设施和铁路线.",
+      "forms": ""
+    },
+    {
+      "word": "disruption",
+      "phonetic": "/dɪˈsrʌpʃn/",
+      "pos": "n.",
+      "meaning": "中断；干扰；破坏",
+      "example": "All of this had to be taken into account while the team also worked to minimize disruption to residents.",
+      "exampleCn": "所有这些因素都必须予以考虑,同时团队还致力于将对居民的影响降到最低.",
+      "forms": "disrupt（v. 扰乱；中断）"
+    },
+    {
+      "word": "spatial",
+      "phonetic": "/ˈspeɪʃl/",
+      "pos": "adj.",
+      "meaning": "空间的；空间的",
+      "example": "A spatial coordination plan for the region was approved in February this year.",
+      "exampleCn": "该地区的空间协调计划于今年二月获得批准.",
+      "forms": "space（n. 空间）"
+    },
+    {
+      "word": "metropolitan",
+      "phonetic": "/ˌmetrəˈpəlɪtən/",
+      "pos": "adj./n.",
+      "meaning": "大都市的；大都会的",
+      "example": "It aims to build a world-class metropolitan area centered on Beijing, establish it as a model zone for Chinese modernization, and provide strong support for the development of a world-class city cluster in the Beijing-Tianjin-Hebei region.",
+      "exampleCn": "其旨在构建以北京为中心的世界级大都市区,将其确立为中国现代化的模范区,并为京津冀地区世界级城市群的发展提供强力支撑.",
+      "forms": "metropolis（n. 大城市）"
+    },
+    {
+      "word": "suburban",
+      "phonetic": "/sʌˈbɜːbən/",
+      "pos": "adj.",
+      "meaning": "市郊的；郊区的",
+      "example": "Among them was Liu Lilei, who often travels between downtown Beijing and his hometown in suburban Pinggu.",
+      "exampleCn": "其中有一位叫刘立磊的人,他经常往返于北京市区和位于市郊平谷的家乡之间.",
+      "forms": "suburb（n. 郊区）"
+    }
+  ],
+  "notes": [
+    {
+      "word": "commute",
+      "text": "常考搭配：commute to work（通勤上班）,cut commute time（缩短通勤时间）,cross-region commute（跨区域通勤）."
+    },
+    {
+      "word": "infrastructure",
+      "text": "常搭配：build infrastructure（建设基础设施）,water infrastructure（水利设施）,交通/水利/电力基础设施是时政高频词."
+    },
+    {
+      "word": "metropolitan",
+      "text": "作形容词修饰area/district；metropolis为名词“大城市”,注意发音重音在第三音节."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.2.0",
+    "generatedAt": "2026-12-27T09:07:16+08:00",
+    "model": "agnes-2.5-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 470,
+    "articlePublished": "2026-12-26",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/26/WS6b2fb262e4b03ebf851a48f4.html"
+    ],
+    "probes": 2,
+    "repairRounds": 2,
+    "translationReviews": 2,
+    "usage": {
+      "completion_tokens": 5595,
+      "prompt_tokens": 40359,
+      "total_tokens": 45954
+    },
+    "learner": {
+      "learned": 345,
+      "bands": {
+        "learning": 60,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 285
+      },
+      "medianStability": 2.1,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 3,
+      "mastered": 0,
+      "recent": 3
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
