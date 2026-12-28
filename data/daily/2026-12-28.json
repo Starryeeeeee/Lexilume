@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-28",
+  "source": "Exploring deep-sea habitats",
+  "url": "https://www.chinadaily.com.cn/a/202612/28/WS6b31b5e7e4b03ebf851a4a71.html",
+  "words": [
+    {
+      "word": "expedition",
+      "phonetic": "/ɪkˈspɛdɪʃən/",
+      "pos": "n.",
+      "meaning": "考察；探险；远征",
+      "example": "China's research vessel Shen Hai Yi Hao, carrying the manned submersible Jiaolong, set sail from Shekou Port in Shenzhen, Guangdong province, on Friday for a 50-day international expedition to explore little-studied deep-sea habitats in the central Indian Ocean.",
+      "exampleCn": "中国的科考船“深海一号”（Shen Hai Yi Hao）搭载载人潜水器“蛟龙号”,周五从广东省深圳市蛇口港启航,开始为期50天的国际考察,以探索印度洋中部鲜为人知的深海栖息地.",
+      "forms": "expeditions（复数）"
+    },
+    {
+      "word": "investigate",
+      "phonetic": "/ɪnˈvɛstɪɡeɪt/",
+      "pos": "v.",
+      "meaning": "调查；研究",
+      "example": "The team will investigate the Central Indian Ridge, part of the midocean ridge system - the longest and most active geological and ecological system on Earth - at depths ranging from 1,000 to 6,000 meters.",
+      "exampleCn": "该团队将在1000至6000米深度范围内,对属于大洋中脊系统--地球上最长且地质生态活动最活跃的系统--一部分的中印度海岭进行调查.",
+      "forms": "investigation（n. 调查）"
+    },
+    {
+      "word": "sustain",
+      "phonetic": "/səˈsteɪn/",
+      "pos": "v.",
+      "meaning": "维持；支撑；使持久",
+      "example": "Hydrothermal vent fields are biological oases sustained by chemosynthesis, while seamounts - underwater elevations on the ocean floor - can alter ocean currents, concentrate nutrients and support marine life.",
+      "exampleCn": "热液喷口区是由化能合成作用维持的生物绿洲,而海山--海底的隆起--可以改变洋流、富集营养物质并支撑海洋生物.",
+      "forms": "sustaining（现在分词）；sustained（过去分词）"
+    },
+    {
+      "word": "penetrate",
+      "phonetic": "/ˈpenɪtreɪt/",
+      "pos": "v.",
+      "meaning": "穿透；渗入",
+      "example": "Sunlight cannot penetrate beyond 200 meters below the sea surface, while underwater pressure increases by one atmosphere for every 10 meters of depth.",
+      "exampleCn": "阳光无法穿透到海面以下200米深处,而水下压力每深10米就增加一个大气压.",
+      "forms": "penetration（n. 穿透）"
+    },
+    {
+      "word": "perpetual",
+      "phonetic": "/pəˈpetʃuəl/",
+      "pos": "adj.",
+      "meaning": "永久的；不断的",
+      "example": "Despite the extreme conditions of perpetual darkness, high pressure and scarce nutrients, the deep sea supports a wide variety of life.",
+      "exampleCn": "尽管面临永久黑暗、高压和养分稀少的极端条件,深海仍然支持着各种各样的生命.",
+      "forms": ""
+    },
+    {
+      "word": "frontier",
+      "phonetic": "/ˈfrʌntɪə/",
+      "pos": "n.",
+      "meaning": "前沿；边界；新领域",
+      "example": "Its distinctive ecosystems make it an important frontier of scientific research, while also highlighting the need to advance deep-sea exploration technologies.",
+      "exampleCn": "其独特的生态系统使其成为科学研究的重要前沿,同时也凸显了推进深海探索技术的必要性.",
+      "forms": "frontiers（复数）"
+    },
+    {
+      "word": "propulsion",
+      "phonetic": "/prəˈpʌlʃən/",
+      "pos": "n.",
+      "meaning": "推进；推进力；推进系统",
+      "example": "Improvements to its power, propulsion and operational systems are expected to enhance its operational efficiency and improve data and sample collection capabilities.",
+      "exampleCn": "对其动力、推进和操作系统的改进预计将提高其操作效率并改善数据和样本收集能力.",
+      "forms": "propel（v. 推进）"
+    },
+    {
+      "word": "collaborative",
+      "phonetic": "/kəˈlæbəreɪtɪv/",
+      "pos": "adj.",
+      "meaning": "合作的；协作的",
+      "example": "Researchers from these countries will gain practical experience in deep-sea exploration and collaborative research through joint project design, submersible operations, sample collection and laboratory analysis.",
+      "exampleCn": "这些国家的研究人员将通过联合项目设计、潜水器操作、样本收集和实验室分析,在深海探索和协作研究中获得实践经验.",
+      "forms": "collaboration（n. 合作）"
+    },
+    {
+      "word": "simulate",
+      "phonetic": "/ˌsɪmjʊˈleɪt/",
+      "pos": "v.",
+      "meaning": "模拟；模仿",
+      "example": "It combines field surveys, digital simulations and artificial intelligence to predict how deep-sea habitats adapt and evolve in response to natural variability, climate change and human activities.",
+      "exampleCn": "该项目结合实地调查、数字模拟和人工智能,以预测深海栖息地如何适应并演化以应对自然变异、气候变化和人类活动.",
+      "forms": "simulation（n. 模拟）；simulating（现在分词）"
+    },
+    {
+      "word": "co-design",
+      "phonetic": "/ˌkəʊ dɪˈzaɪn/",
+      "pos": "n.",
+      "meaning": "共同设计；协同设计",
+      "example": "\"Guided by the principles of co-design, co-implementation and co-production, we will continue to use the manned submersible Jiaolong as a platform for international cooperation, enhancing our ability to explore and understand the ocean,\" Zhou said.",
+      "exampleCn": "“在共同设计、共同实施和共同产出原则的指导下,我们将继续以载人潜水器‘蛟龙号’为国际合作平台,增强我们探索和认识海洋的能力,”周说.",
+      "forms": ""
+    }
+  ],
+  "notes": [
+    {
+      "word": "sustain",
+      "text": "常用于被动语态 be sustained by/by...,表示“由......维持/支撑”."
+    },
+    {
+      "word": "frontier",
+      "text": "常指学术或技术领域的新前沿,如 a frontier of research."
+    },
+    {
+      "word": "collaborative",
+      "text": "强调多方协作,常用于 academic/collaborative research."
+    }
+  ],
+  "meta": {
+    "generator": "daily-words/1.2.0",
+    "generatedAt": "2026-12-28T09:49:05+08:00",
+    "model": "agnes-3.0-flash",
+    "difficultyShift": -1,
+    "targetCount": 10,
+    "challengeRatio": "0–10%（本批以巩固为主）",
+    "articleWords": 597,
+    "articlePublished": "2026-12-28",
+    "attemptedArticles": [
+      "https://www.chinadaily.com.cn/a/202612/28/WS6b31b5e7e4b03ebf851a4a71.html"
+    ],
+    "probes": 1,
+    "repairRounds": 1,
+    "translationReviews": 2,
+    "usage": {
+      "completion_tokens": 4282,
+      "prompt_tokens": 27868,
+      "total_tokens": 32150
+    },
+    "learner": {
+      "learned": 345,
+      "bands": {
+        "learning": 59,
+        "familiar": 0,
+        "mastered": 0,
+        "risk": 286
+      },
+      "medianStability": 2.1,
+      "cut": 46
+    },
+    "exclusions": {
+      "cut": 6,
+      "mastered": 0,
+      "recent": 3
+    },
+    "dropped": [],
+    "warnings": []
+  }
+}
