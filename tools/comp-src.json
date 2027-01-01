@@ -1,0 +1,2088 @@
+[
+ [
+  "fulfill",
+  "v.",
+  "实现；履行；满足",
+  "She worked hard to fulfill her dream of becoming a doctor.",
+  "她努力工作以实现当医生的梦想。"
+ ],
+ [
+  "donate",
+  "v.",
+  "捐赠；捐献",
+  "Many students donated books to the village school.",
+  "许多学生给村里的小学捐了书。"
+ ],
+ [
+  "hinder",
+  "v.",
+  "阻碍；妨碍",
+  "Heavy snow hindered the rescue work.",
+  "大雪阻碍了救援工作。"
+ ],
+ [
+  "cooperation",
+  "n.",
+  "合作；配合",
+  "The project succeeded through close cooperation.",
+  "这个项目靠紧密合作取得了成功。"
+ ],
+ [
+  "favor",
+  "n.",
+  "帮助；赞同 v. 偏爱；较喜欢",
+  "Could you do me a favor and pass the salt?",
+  "能帮我个忙把盐递过来吗？"
+ ],
+ [
+  "astonished",
+  "adj.",
+  "震惊的；十分惊讶的",
+  "We were astonished at the news of his sudden success.",
+  "听到他突然成功的消息，我们十分惊讶。"
+ ],
+ [
+  "confused",
+  "adj.",
+  "困惑的；糊涂的",
+  "The students looked confused after the long explanation.",
+  "听了那一长串讲解后，学生们一脸困惑。"
+ ],
+ [
+  "depressed",
+  "adj.",
+  "沮丧的；萧条的",
+  "He felt depressed after failing the driving test again.",
+  "又一次驾考没过，他感到很沮丧。"
+ ],
+ [
+  "determined",
+  "adj.",
+  "坚决的；有决心的",
+  "She is determined to improve her English this term.",
+  "这学期她下定决心把英语提上去。"
+ ],
+ [
+  "disappointed",
+  "adj.",
+  "失望的",
+  "I was disappointed that the trip had to be cancelled.",
+  "旅行不得不取消，我很失望。"
+ ],
+ [
+  "discouraged",
+  "adj.",
+  "泄气的；灰心的",
+  "Do not get discouraged by one bad score.",
+  "别因为一次没考好就灰心。"
+ ],
+ [
+  "embarrassed",
+  "adj.",
+  "尴尬的；难为情的",
+  "He felt embarrassed when he forgot her name.",
+  "忘了她的名字，他觉得很尴尬。"
+ ],
+ [
+  "envious",
+  "adj.",
+  "羡慕的；嫉妒的",
+  "Tom was envious of his friend's new bike.",
+  "汤姆羡慕朋友的新自行车。"
+ ],
+ [
+  "exhausted",
+  "adj.",
+  "筋疲力尽的；用尽的",
+  "After the match, the players were completely exhausted.",
+  "比赛结束后，队员们累得筋疲力尽。"
+ ],
+ [
+  "frightened",
+  "adj.",
+  "受惊的；害怕的",
+  "The frightened child hid behind his mother.",
+  "受惊的孩子躲到了妈妈身后。"
+ ],
+ [
+  "frustrated",
+  "adj.",
+  "沮丧的；懊恼的；受挫的",
+  "He was frustrated by his slow progress in maths.",
+  "数学进步缓慢让他很懊恼。"
+ ],
+ [
+  "inspired",
+  "adj.",
+  "受到鼓舞的；有灵感的",
+  "The whole class felt inspired after the talk.",
+  "听完报告，全班都很受鼓舞。"
+ ],
+ [
+  "alarming",
+  "adj.",
+  "令人担忧的；惊人的",
+  "The alarming rise in pollution worries the city.",
+  "污染令人担忧的上升让全城不安。"
+ ],
+ [
+  "annoying",
+  "adj.",
+  "令人恼火的；烦人的",
+  "The constant noise is really annoying.",
+  "那持续的噪音真让人心烦。"
+ ],
+ [
+  "demanding",
+  "adj.",
+  "要求高的；费力的",
+  "Teaching is a demanding but rewarding job.",
+  "教书是份要求高但有成就感的工作。"
+ ],
+ [
+  "account for",
+  "phr.",
+  "解释；说明；（数量上）占…比例",
+  "How do you account for the sudden drop in sales?",
+  "你如何解释销售额的突然下降？"
+ ],
+ [
+  "act out",
+  "phr.",
+  "把…表演出来；（用行动）发泄",
+  "The children acted out the story in class.",
+  "孩子们在课上把故事表演了出来。"
+ ],
+ [
+  "add up",
+  "phr.",
+  "加起来；总计；合乎情理",
+  "The numbers do not add up, so check the bill again.",
+  "这些数字对不上，再核对一下账单。"
+ ],
+ [
+  "allow for",
+  "phr.",
+  "考虑到；把…算在内",
+  "We must allow for traffic jams when planning the route.",
+  "规划路线时要考虑到堵车。"
+ ],
+ [
+  "answer for",
+  "phr.",
+  "对…负责；为…付出代价",
+  "He will have to answer for his careless mistake.",
+  "他得为自己的粗心错误负责。"
+ ],
+ [
+  "back up",
+  "phr.",
+  "支持；备份；倒退",
+  "My parents backed me up when I decided to study art.",
+  "我决定学美术时，父母支持了我。"
+ ],
+ [
+  "break down",
+  "phr.",
+  "出故障；（情绪）崩溃；（谈判）失败；分解",
+  "The old bus broke down halfway up the hill.",
+  "那辆旧公交车在爬坡途中抛锚了。"
+ ],
+ [
+  "break in",
+  "phr.",
+  "强行闯入；插嘴",
+  "Someone broke in while the family was away.",
+  "全家外出时有人闯了进来。"
+ ],
+ [
+  "break off",
+  "phr.",
+  "突然停止；中断；折断",
+  "He broke off the conversation and left the room.",
+  "他突然中断谈话，离开了房间。"
+ ],
+ [
+  "break out",
+  "phr.",
+  "爆发（战争、疫情、火灾）",
+  "A fierce fire broke out in the market last night.",
+  "昨晚市场突发大火。"
+ ],
+ [
+  "break through",
+  "phr.",
+  "突破；突围；取得重大进展",
+  "Scientists have broken through in cancer research.",
+  "科学家在癌症研究上取得了突破。"
+ ],
+ [
+  "bring about",
+  "phr.",
+  "导致；引起",
+  "The new policy brought about big changes in the village.",
+  "新政策给这个村子带来了巨大变化。"
+ ],
+ [
+  "bring down",
+  "phr.",
+  "降低；使倒下；击败",
+  "The shop brought down prices before the holiday.",
+  "假期前这家店降低了价格。"
+ ],
+ [
+  "bring forward",
+  "phr.",
+  "提出；把…提前",
+  "The meeting was brought forward to Tuesday morning.",
+  "会议被提前到周二上午。"
+ ],
+ [
+  "bring up",
+  "phr.",
+  "抚养；提出（话题）；呕吐",
+  "She was brought up by her grandparents in the countryside.",
+  "她由乡下的祖父母抚养长大。"
+ ],
+ [
+  "build up",
+  "phr.",
+  "逐步建立；增强；积累",
+  "Reading widely helps build up your vocabulary.",
+  "广泛阅读有助于积累词汇。"
+ ],
+ [
+  "call for",
+  "phr.",
+  "需要；要求；号召",
+  "This job calls for patience and good communication.",
+  "这份工作需要耐心和良好的沟通能力。"
+ ],
+ [
+  "call off",
+  "phr.",
+  "取消",
+  "The football match was called off because of the storm.",
+  "因为暴风雨，足球赛取消了。"
+ ],
+ [
+  "call on",
+  "phr.",
+  "拜访；号召；请（某人）发言",
+  "The teacher called on me to answer the question.",
+  "老师点名让我回答问题。"
+ ],
+ [
+  "carry on",
+  "phr.",
+  "继续；进行下去",
+  "We carried on working after a short break.",
+  "短暂休息后我们继续干活。"
+ ],
+ [
+  "carry out",
+  "phr.",
+  "执行；实施；开展",
+  "The school carried out a survey on reading habits.",
+  "学校开展了一项阅读习惯调查。"
+ ],
+ [
+  "catch on",
+  "phr.",
+  "流行起来；明白；理解",
+  "The song quickly caught on with young people.",
+  "这首歌很快在年轻人中流行起来。"
+ ],
+ [
+  "check in",
+  "phr.",
+  "办理登记入住；办理登机手续",
+  "We checked in at the hotel at three o'clock.",
+  "我们三点在酒店办理了入住。"
+ ],
+ [
+  "check out",
+  "phr.",
+  "结账离开；查看；核实",
+  "Please check out the new website and leave a comment.",
+  "请看看新网站并留个评论。"
+ ],
+ [
+  "clear up",
+  "phr.",
+  "整理；收拾；（天气）放晴；澄清",
+  "You should clear up your desk before you leave.",
+  "离开前你应该把书桌收拾干净。"
+ ],
+ [
+  "come across",
+  "phr.",
+  "偶然遇到；碰见；给人…的印象",
+  "I came across an old photo in the drawer.",
+  "我在抽屉里偶然翻到一张老照片。"
+ ],
+ [
+  "come along",
+  "phr.",
+  "出现；进展；一起来",
+  "How is your English project coming along?",
+  "你的英语项目进展如何？"
+ ],
+ [
+  "come down",
+  "phr.",
+  "下降；降落；决定",
+  "House prices have come down a lot this year.",
+  "今年房价降了不少。"
+ ],
+ [
+  "come out",
+  "phr.",
+  "出版；出来；（结果）公布",
+  "Her new novel will come out next month.",
+  "她的新小说下个月出版。"
+ ],
+ [
+  "come up",
+  "phr.",
+  "被提出；出现；走近",
+  "A good idea came up during the discussion.",
+  "讨论中冒出了一个好主意。"
+ ],
+ [
+  "count on",
+  "phr.",
+  "依靠；指望",
+  "You can always count on your classmates for help.",
+  "你随时可以指望同学帮忙。"
+ ],
+ [
+  "cut down",
+  "phr.",
+  "削减；砍倒",
+  "He is trying to cut down on sweet food.",
+  "他在努力少吃甜食。"
+ ],
+ [
+  "cut off",
+  "phr.",
+  "切断；中断；使孤立",
+  "The village was cut off by the flood.",
+  "洪水使这个村子与外界隔绝了。"
+ ],
+ [
+  "deal with",
+  "phr.",
+  "处理；应对；对付",
+  "She knows how to deal with pressure calmly.",
+  "她知道如何冷静应对压力。"
+ ],
+ [
+  "die down",
+  "phr.",
+  "逐渐平息（风、声音、情绪）",
+  "The wind died down at midnight.",
+  "午夜时分风渐渐小了。"
+ ],
+ [
+  "do without",
+  "phr.",
+  "没有…也行；不用",
+  "We cannot do without clean water for a single day.",
+  "我们一天也离不开干净的饮水。"
+ ],
+ [
+  "draw up",
+  "phr.",
+  "起草；制定；（车辆）停下",
+  "The two sides drew up a new agreement.",
+  "双方起草了一份新协议。"
+ ],
+ [
+  "dress up",
+  "phr.",
+  "盛装打扮；装扮成",
+  "The kids dressed up as animals for the show.",
+  "孩子们打扮成动物的样子参加演出。"
+ ],
+ [
+  "drop by / in",
+  "phr.",
+  "顺便拜访",
+  "Drop by my office whenever you are free.",
+  "有空就到办公室来坐坐。"
+ ],
+ [
+  "drop off",
+  "phr.",
+  "让…下车；放下；减少",
+  "Can you drop me off at the school gate?",
+  "你能把我送到校门口吗？"
+ ],
+ [
+  "end up",
+  "phr.",
+  "最终成为；最后处于",
+  "If you keep eating like that, you will end up sick.",
+  "你要是继续这么吃，最后会生病的。"
+ ],
+ [
+  "fall apart",
+  "phr.",
+  "散架；崩溃；破裂",
+  "The old chair fell apart when he sat on it.",
+  "他一坐上去，那把旧椅子就散架了。"
+ ],
+ [
+  "fall behind",
+  "phr.",
+  "落后；拖欠",
+  "He missed two weeks of school and fell behind in maths.",
+  "他缺课两周，数学落下了。"
+ ],
+ [
+  "fall out",
+  "phr.",
+  "争吵；解散；掉落",
+  "The two friends fell out over a small matter.",
+  "两个朋友因为一件小事闹翻了。"
+ ],
+ [
+  "figure out",
+  "phr.",
+  "弄明白；想出",
+  "I cannot figure out why he left without a word.",
+  "我弄不明白他为什么一句话不说就走了。"
+ ],
+ [
+  "fill in",
+  "phr.",
+  "填写；补上；代替",
+  "Fill in the form with your name and class.",
+  "请在表格上填上姓名和班级。"
+ ],
+ [
+  "find out",
+  "phr.",
+  "查明；发现；弄清",
+  "We found out the truth from the local paper.",
+  "我们从当地报纸上查明了真相。"
+ ],
+ [
+  "get across",
+  "phr.",
+  "把…讲清楚；使被理解",
+  "A good teacher can get ideas across simply.",
+  "好老师能把想法讲得浅显易懂。"
+ ],
+ [
+  "get along",
+  "phr.",
+  "相处；进展",
+  "She gets along well with all her classmates.",
+  "她和所有同学都相处得很好。"
+ ],
+ [
+  "get around",
+  "phr.",
+  "四处走动；传开；避开",
+  "News of the concert soon got around the school.",
+  "音乐会的消息很快在全校传开了。"
+ ],
+ [
+  "get away",
+  "phr.",
+  "离开；逃脱；外出休假",
+  "We decided to get away for a few days.",
+  "我们决定离开几天去休假。"
+ ],
+ [
+  "get by",
+  "phr.",
+  "过得去；勉强维持；通过",
+  "He can get by in French when he travels.",
+  "他旅行时说法语勉强够用。"
+ ],
+ [
+  "get over",
+  "phr.",
+  "克服；战胜；从…中恢复",
+  "It took her weeks to get over the illness.",
+  "她花了好几周才从病中恢复。"
+ ],
+ [
+  "give away",
+  "phr.",
+  "赠送；泄露",
+  "The school gave away old books to the children.",
+  "学校把旧书送给了孩子们。"
+ ],
+ [
+  "give in",
+  "phr.",
+  "屈服；让步；上交",
+  "He finally gave in and agreed to their plan.",
+  "他最终让步，同意了他们的方案。"
+ ],
+ [
+  "give off",
+  "phr.",
+  "发出（光、热、气味）",
+  "The flowers give off a sweet smell at night.",
+  "这些花在夜里散发出香甜的气味。"
+ ],
+ [
+  "give up",
+  "phr.",
+  "放弃；停止",
+  "Never give up trying, even after failure.",
+  "即使失败了也绝不放弃努力。"
+ ],
+ [
+  "go after",
+  "phr.",
+  "追求；追赶",
+  "She went after her dream of becoming a writer.",
+  "她追求当一名作家的梦想。"
+ ],
+ [
+  "go ahead",
+  "phr.",
+  "开始；进行；请便",
+  "You can go ahead with your plan.",
+  "你可以按计划进行。"
+ ],
+ [
+  "go along",
+  "phr.",
+  "继续；进行；赞同",
+  "We went along with the teacher's suggestion.",
+  "我们同意了老师的建议。"
+ ],
+ [
+  "go by",
+  "phr.",
+  "经过；（时间）流逝；依照",
+  "As time goes by, things become clearer.",
+  "随着时间流逝，事情变得清楚了。"
+ ],
+ [
+  "go for",
+  "phr.",
+  "选择；争取；适用于",
+  "I think I will go for the blue one.",
+  "我想我选蓝色的那个。"
+ ],
+ [
+  "go off",
+  "phr.",
+  "响起（警报器）；熄灭（灯）；爆炸；变质",
+  "The fire alarm went off at midnight.",
+  "午夜时分火警响了。"
+ ],
+ [
+  "go over",
+  "phr.",
+  "复习；检查；越过",
+  "Let us go over the notes before the exam.",
+  "考前我们把笔记过一遍。"
+ ],
+ [
+  "go through",
+  "phr.",
+  "经历；检查；通过",
+  "She went through a hard time last winter.",
+  "去年冬天她经历了一段艰难的日子。"
+ ],
+ [
+  "hand down",
+  "phr.",
+  "传下来；把…往下传",
+  "The story has been handed down for generations.",
+  "这个故事世代相传。"
+ ],
+ [
+  "hand in",
+  "phr.",
+  "上交；提交",
+  "Please hand in your homework by Friday.",
+  "请在周五前交作业。"
+ ],
+ [
+  "hand out",
+  "phr.",
+  "分发；散发",
+  "The volunteers handed out water to the runners.",
+  "志愿者们给跑步的人发水。"
+ ],
+ [
+  "hang on",
+  "phr.",
+  "抓紧；稍等；坚持下去",
+  "Hang on a second, I will get a pen.",
+  "稍等一下，我去拿支笔。"
+ ],
+ [
+  "hold back",
+  "phr.",
+  "抑制；阻止；隐瞒",
+  "She tried hard to hold back her tears.",
+  "她努力忍住眼泪。"
+ ],
+ [
+  "hold on",
+  "phr.",
+  "握住；坚持；稍等",
+  "Hold on, I am not ready yet.",
+  "等等，我还没准备好。"
+ ],
+ [
+  "hold up",
+  "phr.",
+  "支撑；耽搁；举起",
+  "The heavy rain held up the building work.",
+  "大雨耽搁了建筑工程。"
+ ],
+ [
+  "keep up",
+  "phr.",
+  "跟上；保持；继续",
+  "Study hard to keep up with your classmates.",
+  "努力学习，跟上同学们。"
+ ],
+ [
+  "knock down",
+  "phr.",
+  "打倒；撞倒；拆除",
+  "The workers knocked down the old factory.",
+  "工人们拆掉了那座旧工厂。"
+ ],
+ [
+  "lay off",
+  "phr.",
+  "解雇；（暂时）裁员",
+  "The factory laid off fifty workers last month.",
+  "上个月这家工厂裁了五十名工人。"
+ ],
+ [
+  "leave out",
+  "phr.",
+  "省去；遗漏；不理会",
+  "You left out the most important number.",
+  "你漏掉了最重要的那个数字。"
+ ],
+ [
+  "let down",
+  "phr.",
+  "使失望；辜负；放下",
+  "I will not let you down this time.",
+  "这次我不会让你失望。"
+ ],
+ [
+  "look after",
+  "phr.",
+  "照顾；照料",
+  "She looks after her little brother after school.",
+  "放学后她照顾弟弟。"
+ ],
+ [
+  "look into",
+  "phr.",
+  "调查；研究",
+  "The police are looking into the case.",
+  "警方正在调查这个案子。"
+ ],
+ [
+  "look up",
+  "phr.",
+  "查阅；抬头看；好转",
+  "Look up the word in the dictionary.",
+  "在词典里查一下这个词。"
+ ],
+ [
+  "make out",
+  "phr.",
+  "辨认出；理解；填写",
+  "I could not make out what he had written.",
+  "我看不清他写了什么。"
+ ],
+ [
+  "make up",
+  "phr.",
+  "组成；编造；弥补；化妆",
+  "Girls make up half of the class.",
+  "女生占全班人数的一半。"
+ ],
+ [
+  "mix up",
+  "phr.",
+  "混淆；弄乱",
+  "People often mix up these two words.",
+  "人们常把这两个词弄混。"
+ ],
+ [
+  "pass away",
+  "phr.",
+  "去世；逝世",
+  "The old writer passed away at the age of ninety.",
+  "那位老作家九十岁时去世了。"
+ ],
+ [
+  "pass on",
+  "phr.",
+  "传递；转告；传下去",
+  "Please pass on my thanks to your parents.",
+  "请向你的父母转达我的谢意。"
+ ],
+ [
+  "pay back",
+  "phr.",
+  "偿还；报复",
+  "He worked all summer to pay back the money.",
+  "他干了整个夏天来还这笔钱。"
+ ],
+ [
+  "pay off",
+  "phr.",
+  "得到回报；还清",
+  "All her hard work finally paid off.",
+  "她的全部努力终于有了回报。"
+ ],
+ [
+  "pick out",
+  "phr.",
+  "挑出；辨认出",
+  "She picked out a red dress for the party.",
+  "她为聚会挑了一条红裙子。"
+ ],
+ [
+  "pick up",
+  "phr.",
+  "捡起；接人；学会；好转",
+  "I picked up some English from the films.",
+  "我从电影里学了点英语。"
+ ],
+ [
+  "point out",
+  "phr.",
+  "指出",
+  "He pointed out a mistake in my answer.",
+  "他指出了我答案里的一个错误。"
+ ],
+ [
+  "pull down",
+  "phr.",
+  "拆毁；拉下",
+  "The old cinema was pulled down last year.",
+  "那家旧影院去年被拆了。"
+ ],
+ [
+  "put aside",
+  "phr.",
+  "暂不考虑；存下（钱、时间）",
+  "She puts aside a little money every month.",
+  "她每月存一点钱。"
+ ],
+ [
+  "put off",
+  "phr.",
+  "推迟；使反感",
+  "Do not put off what you can do today.",
+  "今天能做的事不要拖到明天。"
+ ],
+ [
+  "put on",
+  "phr.",
+  "穿上；上演；（体重）增加",
+  "The class put on a short play at the party.",
+  "全班在聚会上演了一个短剧。"
+ ],
+ [
+  "put up",
+  "phr.",
+  "举起；张贴；搭建；提高",
+  "They put up posters all over the school.",
+  "他们在全校张贴了海报。"
+ ],
+ [
+  "rule out",
+  "phr.",
+  "排除（可能性）",
+  "The doctor ruled out any serious illness.",
+  "医生排除了严重疾病的可能。"
+ ],
+ [
+  "run into",
+  "phr.",
+  "偶遇；撞上；遇到（困难）",
+  "I ran into my old teacher at the station.",
+  "我在车站偶遇了以前的老师。"
+ ],
+ [
+  "set aside",
+  "phr.",
+  "留出；拨出；放弃",
+  "Please set aside some time for review each day.",
+  "请每天留出一些时间复习。"
+ ],
+ [
+  "settle down",
+  "phr.",
+  "安顿下来；定居；平静下来",
+  "After years of travelling, she settled down in a small town.",
+  "漂泊多年后，她在一座小城安了家。"
+ ],
+ [
+  "take over",
+  "phr.",
+  "接管；接任；占用",
+  "Mr Li took over the company from his father.",
+  "李先生从父亲手里接手了公司。"
+ ],
+ [
+  "put up with",
+  "phr.",
+  "忍受；容忍",
+  "I cannot put up with the noise any longer.",
+  "我再也受不了这噪音了。"
+ ],
+ [
+  "put forward",
+  "phr.",
+  "提出（建议、计划）",
+  "He put forward a practical plan at the meeting.",
+  "他在会上提出了一个切实可行的方案。"
+ ],
+ [
+  "in advance",
+  "phr.",
+  "提前；预先",
+  "Please book the tickets in advance.",
+  "请提前订票。"
+ ],
+ [
+  "on time",
+  "phr.",
+  "准时",
+  "The train arrived on time despite the snow.",
+  "尽管下雪，火车还是准时到了。"
+ ],
+ [
+  "at once",
+  "phr.",
+  "立刻；马上",
+  "Come to the office at once.",
+  "马上到办公室来。"
+ ],
+ [
+  "in time",
+  "phr.",
+  "及时；来得及",
+  "We got to the station just in time.",
+  "我们恰好及时赶到车站。"
+ ],
+ [
+  "by chance",
+  "phr.",
+  "偶然；碰巧",
+  "I met your uncle by chance in the market.",
+  "我在市场上碰巧遇到你叔叔。"
+ ],
+ [
+  "from time to time",
+  "phr.",
+  "不时；偶尔",
+  "He writes to us from time to time.",
+  "他不时给我们写信。"
+ ],
+ [
+  "sooner or later",
+  "phr.",
+  "迟早；终究",
+  "Sooner or later the truth will come out.",
+  "真相迟早会水落石出。"
+ ],
+ [
+  "all of a sudden",
+  "phr.",
+  "突然",
+  "All of a sudden the lights went out.",
+  "灯光突然灭了。"
+ ],
+ [
+  "in the meantime",
+  "phr.",
+  "在此期间；与此同时",
+  "Dinner will be ready in ten minutes; in the meantime, wash your hands.",
+  "晚饭十分钟后好，这期间先洗手。"
+ ],
+ [
+  "for the time being",
+  "phr.",
+  "暂时；眼下",
+  "For the time being, we can use the old classroom.",
+  "眼下我们可以先用旧教室。"
+ ],
+ [
+  "due to",
+  "phr.",
+  "由于；因为",
+  "The sports meet was put off due to heavy rain.",
+  "由于大雨，运动会推迟了。"
+ ],
+ [
+  "owing to",
+  "phr.",
+  "由于；因为",
+  "Owing to his help, we finished the task early.",
+  "由于他的帮助，我们提前完成了任务。"
+ ],
+ [
+  "as a result",
+  "phr.",
+  "结果；因此",
+  "He missed the bus; as a result, he was late for class.",
+  "他错过了公交车，结果上课迟到。"
+ ],
+ [
+  "on account of",
+  "phr.",
+  "由于；因为",
+  "The flight was cancelled on account of the fog.",
+  "因大雾航班取消了。"
+ ],
+ [
+  "thanks to",
+  "phr.",
+  "幸亏；由于",
+  "Thanks to the doctor, the boy recovered quickly.",
+  "多亏了医生，男孩很快康复了。"
+ ],
+ [
+  "in consequence",
+  "phr.",
+  "结果；因此",
+  "He refused to listen; in consequence, he lost the game.",
+  "他拒绝听劝，结果输掉了比赛。"
+ ],
+ [
+  "lead to",
+  "phr.",
+  "导致；引起；通向",
+  "Poor sleep can lead to poor concentration.",
+  "睡眠不好会导致注意力不集中。"
+ ],
+ [
+  "result in",
+  "phr.",
+  "导致；造成",
+  "The accident resulted in three serious injuries.",
+  "这起事故造成三人重伤。"
+ ],
+ [
+  "contribute to",
+  "phr.",
+  "有助于；促成；捐款",
+  "Exercise contributes to good health.",
+  "运动有助于健康。"
+ ],
+ [
+  "by means of",
+  "phr.",
+  "用…手段；依靠",
+  "We can share news by means of the Internet.",
+  "我们可以借助互联网分享新闻。"
+ ],
+ [
+  "in this way",
+  "phr.",
+  "用这种方式；这样",
+  "In this way, you can save a lot of time.",
+  "这样你可以省下很多时间。"
+ ],
+ [
+  "on purpose",
+  "phr.",
+  "故意地",
+  "He broke the cup on purpose, just to be funny.",
+  "他故意摔碎杯子，只为逗乐。"
+ ],
+ [
+  "by accident",
+  "phr.",
+  "意外地；偶然",
+  "She found the letter by accident.",
+  "她无意中发现了那封信。"
+ ],
+ [
+  "step by step",
+  "phr.",
+  "一步一步地；逐步",
+  "Follow the guide and you will learn it step by step.",
+  "跟着指南走，你会一步步学会的。"
+ ],
+ [
+  "in turn",
+  "phr.",
+  "依次；反过来",
+  "The students came up to speak in turn.",
+  "学生们依次上台发言。"
+ ],
+ [
+  "in vain",
+  "phr.",
+  "徒劳；白费",
+  "He tried in vain to open the locked door.",
+  "他试图打开锁着的门，但白费力气。"
+ ],
+ [
+  "in detail",
+  "phr.",
+  "详细地",
+  "The teacher explained the rule in detail.",
+  "老师详细讲解了这条规则。"
+ ],
+ [
+  "in general",
+  "phr.",
+  "总的来说；大体上",
+  "In general, people prefer a quiet library.",
+  "总的来说，人们更喜欢安静的图书馆。"
+ ],
+ [
+  "to some extent",
+  "phr.",
+  "在某种程度上",
+  "To some extent, I agree with your opinion.",
+  "在某种程度上，我同意你的看法。"
+ ],
+ [
+  "on the contrary",
+  "phr.",
+  "恰恰相反",
+  "He is not lazy; on the contrary, he works very hard.",
+  "他并不懒，恰恰相反，他很用功。"
+ ],
+ [
+  "in contrast",
+  "phr.",
+  "相比之下；对比之下",
+  "In contrast, the second method is cheaper.",
+  "相比之下，第二种方法更便宜。"
+ ],
+ [
+  "instead of",
+  "phr.",
+  "代替；而不是",
+  "He walked to school instead of taking the bus.",
+  "他走路去上学，而不是坐公交。"
+ ],
+ [
+  "rather than",
+  "phr.",
+  "而不是；宁可…也不",
+  "She prefers tea rather than coffee.",
+  "她更喜欢茶而不是咖啡。"
+ ],
+ [
+  "even though",
+  "phr.",
+  "尽管；虽然",
+  "Even though it was raining, they went on with the game.",
+  "尽管下着雨，他们还是继续比赛。"
+ ],
+ [
+  "as a matter of fact",
+  "phr.",
+  "事实上；其实",
+  "As a matter of fact, I have never been there.",
+  "事实上，我从未去过那里。"
+ ],
+ [
+  "in spite of",
+  "phr.",
+  "尽管；不顾",
+  "In spite of the noise, she fell asleep at once.",
+  "尽管很吵，她很快就睡着了。"
+ ],
+ [
+  "regardless of",
+  "phr.",
+  "不管；不顾",
+  "Everyone can join, regardless of age.",
+  "不论年龄，人人都可以参加。"
+ ],
+ [
+  "apart from",
+  "phr.",
+  "除了；除了…之外还有",
+  "Apart from English, she also speaks French.",
+  "除了英语，她还会说法语。"
+ ],
+ [
+  "other than",
+  "phr.",
+  "除了；不同于",
+  "I have no close friends other than Tom.",
+  "除了汤姆，我没有别的密友。"
+ ],
+ [
+  "at least",
+  "phr.",
+  "至少；起码",
+  "You should sleep at least seven hours a night.",
+  "你每晚至少要睡七个小时。"
+ ],
+ [
+  "at most",
+  "phr.",
+  "至多；不超过",
+  "The lecture will last an hour at most.",
+  "讲座最多一个小时。"
+ ],
+ [
+  "in all",
+  "phr.",
+  "总共；合计",
+  "There are thirty students in all in the club.",
+  "社团共有三十名学生。"
+ ],
+ [
+  "in short",
+  "phr.",
+  "总之；简言之",
+  "In short, the plan needs more time and money.",
+  "总之，这个计划需要更多时间和资金。"
+ ],
+ [
+  "in brief",
+  "phr.",
+  "简要地说",
+  "In brief, the meeting decided to start earlier.",
+  "简要地说，会议决定提前开始。"
+ ],
+ [
+  "as a whole",
+  "phr.",
+  "作为一个整体；总体上",
+  "The class, as a whole, did better this time.",
+  "全班整体来看这次考得更好。"
+ ],
+ [
+  "to the full",
+  "phr.",
+  "充分地；尽情地",
+  "After the exam, they enjoyed the holiday to the full.",
+  "考完试，他们尽情享受了假期。"
+ ],
+ [
+  "more or less",
+  "phr.",
+  "大体上；差不多",
+  "The two drawings are more or less the same.",
+  "这两张图大体上是一样的。"
+ ],
+ [
+  "in particular",
+  "phr.",
+  "尤其；特别",
+  "I like sports, basketball in particular.",
+  "我喜欢运动，尤其是篮球。"
+ ],
+ [
+  "above all",
+  "phr.",
+  "首先；最重要的是",
+  "Above all, be honest with yourself.",
+  "最重要的是，要对自己诚实。"
+ ],
+ [
+  "in front of",
+  "phr.",
+  "在…前面",
+  "A tall tree stands in front of the library.",
+  "图书馆前竖着一棵高大的树。"
+ ],
+ [
+  "in the middle of",
+  "phr.",
+  "在…中间；正忙于",
+  "The phone rang in the middle of dinner.",
+  "电话在晚饭吃到一半时响了。"
+ ],
+ [
+  "at the end of",
+  "phr.",
+  "在…结束时；在…尽头",
+  "We had a test at the end of the term.",
+  "学期末我们有一场测验。"
+ ],
+ [
+  "on top of",
+  "phr.",
+  "在…上面；除此之外还有",
+  "Put the book on top of the others.",
+  "把这本书放在其他书上面。"
+ ],
+ [
+  "next to",
+  "phr.",
+  "紧挨着；在…旁边",
+  "The park is next to our school.",
+  "公园就在我们学校旁边。"
+ ],
+ [
+  "close to",
+  "phr.",
+  "接近；靠近",
+  "The station is close to my home.",
+  "车站离我家很近。"
+ ],
+ [
+  "far from",
+  "phr.",
+  "远离；远非",
+  "The problem is far from solved.",
+  "这个问题远没有解决。"
+ ],
+ [
+  "out of reach",
+  "phr.",
+  "够不着；力所不及",
+  "The shelf is out of reach for the little boy.",
+  "那个架子小男孩够不着。"
+ ],
+ [
+  "in the distance",
+  "phr.",
+  "在远处",
+  "We saw a small village in the distance.",
+  "我们看见远处有个小村庄。"
+ ],
+ [
+  "along with",
+  "phr.",
+  "连同；和…一起",
+  "She brought her sister along with her.",
+  "她带着妹妹一起来了。"
+ ],
+ [
+  "in case of",
+  "phr.",
+  "如果发生；以防",
+  "In case of fire, call 119 at once.",
+  "如果发生火灾，立刻拨119。"
+ ],
+ [
+  "in favor of",
+  "phr.",
+  "赞成；支持",
+  "Most students are in favor of the new rule.",
+  "大多数学生赞成这项新规定。"
+ ],
+ [
+  "in need of",
+  "phr.",
+  "需要",
+  "The old house is badly in need of repair.",
+  "这座老房子急需修缮。"
+ ],
+ [
+  "in charge of",
+  "phr.",
+  "负责；掌管",
+  "Mr Wang is in charge of the school library.",
+  "王老师负责学校图书馆。"
+ ],
+ [
+  "in honor of",
+  "phr.",
+  "为了纪念；向…表示敬意",
+  "A party was held in honor of the visiting teacher.",
+  "为访学的老师举行了晚会。"
+ ],
+ [
+  "in memory of",
+  "phr.",
+  "为了纪念",
+  "The park was built in memory of the hero.",
+  "这座公园是为纪念这位英雄而建的。"
+ ],
+ [
+  "in search of",
+  "phr.",
+  "寻找",
+  "They walked through the woods in search of the lost dog.",
+  "他们穿过树林寻找走失的狗。"
+ ],
+ [
+  "in terms of",
+  "phr.",
+  "就…而言；在…方面",
+  "In terms of price, the second phone is better.",
+  "就价格而言，第二部手机更好。"
+ ],
+ [
+  "in view of",
+  "phr.",
+  "鉴于；考虑到",
+  "In view of the weather, the trip was cancelled.",
+  "考虑到天气，旅行取消了。"
+ ],
+ [
+  "on behalf of",
+  "phr.",
+  "代表",
+  "On behalf of the class, I thank you for your help.",
+  "我代表全班感谢你的帮助。"
+ ],
+ [
+  "out of control",
+  "phr.",
+  "失去控制",
+  "The car went out of control on the wet road.",
+  "汽车在湿滑的路面上失控了。"
+ ],
+ [
+  "out of date",
+  "phr.",
+  "过时的；陈旧的",
+  "These maps are out of date.",
+  "这些地图过时了。"
+ ],
+ [
+  "out of order",
+  "phr.",
+  "出故障；（机器）坏了",
+  "The lift is out of order today.",
+  "电梯今天坏了。"
+ ],
+ [
+  "out of place",
+  "phr.",
+  "不合时宜；不合适",
+  "His joke was completely out of place at the funeral.",
+  "他的玩笑在葬礼上完全不合时宜。"
+ ],
+ [
+  "out of question",
+  "phr.",
+  "毫无疑问；不成问题",
+  "It is out of question that he will win.",
+  "他获胜是毫无疑问的。"
+ ],
+ [
+  "out of the question",
+  "phr.",
+  "不可能；谈不上",
+  "Going abroad this summer is out of the question.",
+  "今年夏天出国是不可能的。"
+ ],
+ [
+  "under control",
+  "phr.",
+  "得到控制",
+  "The fire is now under control.",
+  "火势现在得到了控制。"
+ ],
+ [
+  "under pressure",
+  "phr.",
+  "处于压力之下；被迫",
+  "He made the decision under pressure.",
+  "他是在压力下做出这个决定的。"
+ ],
+ [
+  "with regard to",
+  "phr.",
+  "关于；至于",
+  "With regard to your question, I will reply tomorrow.",
+  "关于你的问题，我明天答复。"
+ ],
+ [
+  "with respect to",
+  "phr.",
+  "关于；至于",
+  "With respect to cost, we should compare three shops.",
+  "关于费用，我们该比较三家店。"
+ ],
+ [
+  "in relation to",
+  "phr.",
+  "关于；与…有关",
+  "The teacher asked about my progress in relation to the plan.",
+  "老师问了我相对于计划的进展。"
+ ],
+ [
+  "in response to",
+  "phr.",
+  "响应；作为对…的回应",
+  "The school opened a new library in response to students' requests.",
+  "学校应学生要求开设了新图书馆。"
+ ],
+ [
+  "according to",
+  "phr.",
+  "根据；按照",
+  "According to the weather report, it will snow tomorrow.",
+  "根据天气预报，明天有雪。"
+ ],
+ [
+  "as for",
+  "phr.",
+  "至于；说到",
+  "As for me, I prefer to stay at home.",
+  "至于我，我更愿意待在家里。"
+ ],
+ [
+  "as to",
+  "phr.",
+  "关于；至于",
+  "There is no doubt as to his ability.",
+  "关于他的能力，没有疑问。"
+ ],
+ [
+  "in addition to",
+  "phr.",
+  "除…之外（还）",
+  "In addition to English, he learns Japanese.",
+  "除了英语，他还学日语。"
+ ],
+ [
+  "except for",
+  "phr.",
+  "除了（除去某一点）",
+  "The essay is good except for a few spelling mistakes.",
+  "这篇文章很好，只是有几处拼写错误。"
+ ],
+ [
+  "such as",
+  "phr.",
+  "例如；像",
+  "He likes team sports such as basketball and football.",
+  "他喜欢篮球、足球之类的团队运动。"
+ ],
+ [
+  "for example",
+  "phr.",
+  "例如",
+  "Some students, for example Tom, walk to school.",
+  "有些学生，比如汤姆，走路去上学。"
+ ],
+ [
+  "for instance",
+  "phr.",
+  "例如；比如",
+  "Many fruits, for instance oranges, are rich in vitamin C.",
+  "许多水果，比如橙子，富含维生素C。"
+ ],
+ [
+  "that is to say",
+  "phr.",
+  "也就是说",
+  "He is a doctor, that is to say, he treats patients.",
+  "他是医生，也就是说，他给人看病。"
+ ],
+ [
+  "what's more",
+  "phr.",
+  "而且；更重要的是",
+  "What's more, the trip does not cost much.",
+  "而且，这次旅行花不了多少钱。"
+ ],
+ [
+  "as well as",
+  "phr.",
+  "以及；和…一样好",
+  "She sings as well as she dances.",
+  "她唱歌和跳舞一样好。"
+ ],
+ [
+  "as long as",
+  "phr.",
+  "只要",
+  "As long as you keep trying, you will make progress.",
+  "只要你坚持努力，就会有进步。"
+ ],
+ [
+  "as soon as",
+  "phr.",
+  "一…就…",
+  "Call me as soon as you arrive.",
+  "你一到就给我打电话。"
+ ],
+ [
+  "as far as",
+  "phr.",
+  "远至；就…而言",
+  "As far as I know, the answer is correct.",
+  "据我所知，答案是正确的。"
+ ],
+ [
+  "as if / though",
+  "phr.",
+  "好像；仿佛",
+  "He talks as if he knew everything.",
+  "他说起话来好像什么都懂。"
+ ],
+ [
+  "nonetheless",
+  "conj.",
+  "尽管如此；然而",
+  "The plan was risky; nonetheless, they decided to try.",
+  "这个计划有风险，尽管如此，他们还是决定一试。"
+ ],
+ [
+  "in addition",
+  "phr.",
+  "另外；此外",
+  "In addition, we need two more volunteers.",
+  "此外，我们还需要两名志愿者。"
+ ],
+ [
+  "not only ... but also",
+  "conj.",
+  "不但…而且…",
+  "She is not only clever but also hard-working.",
+  "她不但聪明而且用功。"
+ ],
+ [
+  "so long as",
+  "conj.",
+  "只要",
+  "You may borrow the book so long as you return it on time.",
+  "只要你按时归还，就可以借这本书。"
+ ],
+ [
+  "in case",
+  "phr.",
+  "假使；以防",
+  "Take an umbrella in case it rains.",
+  "带把伞以防下雨。"
+ ],
+ [
+  "as ... as",
+  "conj.",
+  "和…一样",
+  "He runs as fast as his brother.",
+  "他跑得和他哥哥一样快。"
+ ],
+ [
+  "not so ... as",
+  "conj.",
+  "不如…那样",
+  "The film is not so interesting as the book.",
+  "这部电影不如原著有意思。"
+ ],
+ [
+  "the more ... the more",
+  "conj.",
+  "越…就越…",
+  "The more you read, the more you know.",
+  "你读得越多，懂的越多。"
+ ],
+ [
+  "so that",
+  "conj.",
+  "以便；以致",
+  "Speak louder so that everyone can hear you.",
+  "大声点，以便大家都能听见。"
+ ],
+ [
+  "in order that",
+  "conj.",
+  "为了；以便（较正式）",
+  "He came early in order that he could get a good seat.",
+  "他来得早，以便能坐到好位置。"
+ ],
+ [
+  "in order to",
+  "phr.",
+  "为了；以便",
+  "She got up early in order to catch the first bus.",
+  "她起得很早，为了赶上头班车。"
+ ],
+ [
+  "so as to",
+  "phr.",
+  "以便；为了",
+  "He left quietly so as not to wake the baby.",
+  "他悄悄离开，为了不吵醒孩子。"
+ ],
+ [
+  "for fear that",
+  "conj.",
+  "唯恐；以免",
+  "She wrote the date down for fear that she would forget.",
+  "她把日期记下来，唯恐忘了。"
+ ],
+ [
+  "for the purpose of",
+  "phr.",
+  "为了…目的",
+  "The meeting was held for the purpose of choosing a leader.",
+  "开会是为了选一位负责人。"
+ ],
+ [
+  "with the aim of",
+  "phr.",
+  "目的是；旨在",
+  "The club was set up with the aim of helping the poor.",
+  "这个社团的宗旨是帮助穷人。"
+ ],
+ [
+  "with the intention of",
+  "phr.",
+  "打算；意图",
+  "He went there with the intention of apologizing.",
+  "他去那儿是想道歉。"
+ ],
+ [
+  "either ... or",
+  "conj.",
+  "要么…要么…；不是…就是…",
+  "You can either stay here or come with us.",
+  "你要么留在这里，要么跟我们走。"
+ ],
+ [
+  "neither ... nor",
+  "conj.",
+  "既不…也不…",
+  "Neither Tom nor Jack was at the party.",
+  "汤姆和杰克都没参加聚会。"
+ ],
+ [
+  "whether ... or",
+  "conj.",
+  "是…还是…；不管…还是",
+  "I do not know whether he will come or not.",
+  "我不知道他会不会来。"
+ ],
+ [
+  "not ... but",
+  "conj.",
+  "不是…而是…",
+  "The problem is not money but time.",
+  "问题不是钱，而是时间。"
+ ],
+ [
+  "that is",
+  "phr.",
+  "也就是说；即",
+  "He is a teacher, that is, he teaches at a school.",
+  "他是老师，也就是说，他在学校教书。"
+ ],
+ [
+  "in other words",
+  "phr.",
+  "换句话说",
+  "He is honest. In other words, you can trust him.",
+  "他很诚实。换句话说，你可以信任他。"
+ ],
+ [
+  "as follows",
+  "phr.",
+  "如下",
+  "The steps are as follows.",
+  "步骤如下。"
+ ],
+ [
+  "to illustrate",
+  "phr.",
+  "举例说明",
+  "Let me tell a story to illustrate the point.",
+  "我讲个故事来说明这一点。"
+ ],
+ [
+  "to demonstrate",
+  "phr.",
+  "证明；演示",
+  "The teacher used a model to demonstrate how the heart works.",
+  "老师用一个模型演示心脏如何工作。"
+ ],
+ [
+  "in conclusion",
+  "phr.",
+  "总之；最后",
+  "In conclusion, exercise and sleep are both important.",
+  "总之，运动和睡眠都很重要。"
+ ],
+ [
+  "to sum up",
+  "phr.",
+  "总之；总结",
+  "To sum up, the trip was a great success.",
+  "总之，这次旅行非常成功。"
+ ],
+ [
+  "in summary",
+  "phr.",
+  "概括起来；总之",
+  "In summary, the new method is faster and cheaper.",
+  "概括起来，新方法更快也更便宜。"
+ ],
+ [
+  "all in all",
+  "phr.",
+  "总的来说；总而言之",
+  "All in all, it was a pleasant weekend.",
+  "总而言之，那是个愉快的周末。"
+ ],
+ [
+  "on the whole",
+  "phr.",
+  "大体上；总的来说",
+  "On the whole, the students like the new timetable.",
+  "总的来说，学生们喜欢新课程表。"
+ ],
+ [
+  "generally speaking",
+  "phr.",
+  "一般来说",
+  "Generally speaking, boys are taller than girls of the same age.",
+  "一般来说，同年龄的男孩比女孩高。"
+ ],
+ [
+  "as a rule",
+  "phr.",
+  "通常；照例",
+  "As a rule, I get up at six.",
+  "我通常六点起床。"
+ ],
+ [
+  "by and large",
+  "phr.",
+  "大体上；总的来说",
+  "By and large, the experiment was a success.",
+  "大体上，实验是成功的。"
+ ],
+ [
+  "in fact",
+  "phr.",
+  "事实上；实际上",
+  "He is not a fool; in fact, he is very clever.",
+  "他并不笨，事实上他很聪明。"
+ ],
+ [
+  "to tell the truth",
+  "phr.",
+  "说实话",
+  "To tell the truth, I did not like the film.",
+  "说实话，我不喜欢这部电影。"
+ ],
+ [
+  "turn up",
+  "phr.",
+  "出现；露面；调大（音量）",
+  "He did not turn up at the meeting.",
+  "他开会没露面。"
+ ],
+ [
+  "seminar",
+  "n.",
+  "研讨会；讨论课",
+  "We had a seminar on climate change yesterday.",
+  "昨天我们上了一堂关于气候变化的讨论课。"
+ ],
+ [
+  "algorithm",
+  "n.",
+  "算法；运算法则",
+  "The app uses an algorithm to recommend songs.",
+  "这个应用使用算法推荐歌曲。"
+ ],
+ [
+  "artificial intelligence",
+  "n.",
+  "人工智能",
+  "Artificial intelligence is changing the way we learn.",
+  "人工智能正在改变我们的学习方式。"
+ ],
+ [
+  "carbon emissions",
+  "n.",
+  "碳排放",
+  "The city plans to cut carbon emissions by half.",
+  "这座城市计划把碳排放减半。"
+ ],
+ [
+  "renewable",
+  "adj.",
+  "可再生的；可更新的",
+  "Solar power is a kind of renewable energy.",
+  "太阳能是一种可再生能源。"
+ ],
+ [
+  "sustainable",
+  "adj.",
+  "可持续的；不会破坏环境的",
+  "We need a more sustainable way of living.",
+  "我们需要更可持续的生活方式。"
+ ],
+ [
+  "ecosystem",
+  "n.",
+  "生态系统",
+  "Wetlands are an important ecosystem for birds.",
+  "湿地是鸟类重要的生态系统。"
+ ],
+ [
+  "diversity",
+  "n.",
+  "多样性；差异",
+  "The forest is famous for its rich diversity of plants.",
+  "这片森林以植物种类丰富著称。"
+ ],
+ [
+  "generation gap",
+  "n.",
+  "代沟",
+  "The generation gap makes it hard for them to understand each other.",
+  "代沟使他们很难相互理解。"
+ ],
+ [
+  "cultural heritage",
+  "n.",
+  "文化遗产",
+  "We should protect our cultural heritage.",
+  "我们应当保护文化遗产。"
+ ],
+ [
+  "globalization",
+  "n.",
+  "全球化",
+  "Globalization has changed the way people trade.",
+  "全球化改变了人们的贸易方式。"
+ ],
+ [
+  "mental health",
+  "n.",
+  "心理健康",
+  "Schools pay more attention to students' mental health.",
+  "学校越来越关注学生的心理健康。"
+ ],
+ [
+  "pandemic",
+  "n.",
+  "大流行病",
+  "The pandemic forced many classes online.",
+  "这场大流行病迫使许多课堂转到线上。"
+ ],
+ [
+  "vaccine",
+  "n.",
+  "疫苗",
+  "The new vaccine protects children from the disease.",
+  "新疫苗能保护孩子免于这种疾病。"
+ ],
+ [
+  "market demand",
+  "n.",
+  "市场需求",
+  "The factory changes its products with market demand.",
+  "这家工厂随市场需求调整产品。"
+ ],
+ [
+  "entrepreneur",
+  "n.",
+  "企业家；创业者",
+  "The young entrepreneur started a company at 20.",
+  "这位年轻的创业者20岁就开了公司。"
+ ],
+ [
+  "bankruptcy",
+  "n.",
+  "破产",
+  "The factory was on the edge of bankruptcy.",
+  "这家工厂濒临破产。"
+ ],
+ [
+  "cyberspace",
+  "n.",
+  "网络空间",
+  "Teenagers spend much time in cyberspace.",
+  "青少年在网络空间里花很多时间。"
+ ],
+ [
+  "AI",
+  "n.",
+  "人工智能（artificial intelligence 的缩写）",
+  "AI helps doctors read medical pictures.",
+  "人工智能帮助医生看医学影像。"
+ ],
+ [
+  "VR",
+  "n.",
+  "虚拟现实（virtual reality 的缩写）",
+  "With VR, we can visit museums at home.",
+  "有了虚拟现实，我们在家就能逛博物馆。"
+ ],
+ [
+  "big data",
+  "n.",
+  "大数据",
+  "Big data helps the city plan its buses.",
+  "大数据帮助城市规划公交线路。"
+ ],
+ [
+  "block chain",
+  "n.",
+  "区块链",
+  "Block chain keeps records safe and open.",
+  "区块链让记录既安全又公开。"
+ ],
+ [
+  "programming",
+  "n.",
+  "编程；编程技能",
+  "He is learning programming in his spare time.",
+  "他业余时间在学编程。"
+ ],
+ [
+  "heritage",
+  "n.",
+  "遗产；传统",
+  "The old town is part of our national heritage.",
+  "这座古镇是我们民族遗产的一部分。"
+ ],
+ [
+  "aesthetic",
+  "adj.",
+  "美学的；审美的 n. 审美",
+  "The building has great aesthetic value.",
+  "这座建筑有很高的美学价值。"
+ ],
+ [
+  "symbolism",
+  "n.",
+  "象征意义；象征主义",
+  "The symbolism of the red colour in the poem is clear.",
+  "诗中红色这一颜色的象征意义很明确。"
+ ],
+ [
+  "corruption",
+  "n.",
+  "腐败；贪污",
+  "The government is fighting corruption.",
+  "政府正在打击腐败。"
+ ],
+ [
+  "human rights",
+  "n.",
+  "人权",
+  "The law protects the human rights of every citizen.",
+  "法律保护每个公民的人权。"
+ ],
+ [
+  "diplomacy",
+  "n.",
+  "外交；外交手腕",
+  "Diplomacy is important for peace between countries.",
+  "外交对于国家间的和平很重要。"
+ ],
+ [
+  "biodiversity",
+  "n.",
+  "生物多样性",
+  "The rainforest is rich in biodiversity.",
+  "雨林生物多样性丰富。"
+ ],
+ [
+  "natural resources",
+  "n.",
+  "自然资源",
+  "The country is rich in natural resources.",
+  "这个国家自然资源丰富。"
+ ],
+ [
+  "sustainability",
+  "n.",
+  "可持续性",
+  "The report talks about the sustainability of the project.",
+  "报告讨论了项目的可持续性。"
+ ],
+ [
+  "at a loss",
+  "phr.",
+  "不知所措；茫然",
+  "He was at a loss when the machine stopped.",
+  "机器停下时他不知所措。"
+ ],
+ [
+  "in a hurry",
+  "phr.",
+  "匆忙；急于",
+  "She left in a hurry and forgot her keys.",
+  "她走得匆忙，忘了带钥匙。"
+ ],
+ [
+  "in trouble",
+  "phr.",
+  "遇到麻烦；处于困境",
+  "The boy was in trouble for breaking the window.",
+  "那男孩打破窗户惹上了麻烦。"
+ ],
+ [
+  "in danger",
+  "phr.",
+  "处于危险中",
+  "The wild animals are in danger because of the loss of forests.",
+  "由于森林减少，野生动物处于危险中。"
+ ],
+ [
+  "out of breath",
+  "phr.",
+  "上气不接下气",
+  "He ran all the way and was out of breath.",
+  "他一路跑过来，上气不接下气。"
+ ],
+ [
+  "out of sight",
+  "phr.",
+  "看不见；在视野之外",
+  "The bus was soon out of sight.",
+  "公交车很快看不见了。"
+ ],
+ [
+  "under attack",
+  "phr.",
+  "受到攻击；遭到抨击",
+  "The plan came under attack from local farmers.",
+  "这个计划遭到当地农民的抨击。"
+ ],
+ [
+  "under discussion",
+  "phr.",
+  "在讨论中",
+  "The new rule is still under discussion.",
+  "新规定仍在讨论中。"
+ ],
+ [
+  "beyond description",
+  "phr.",
+  "无法形容",
+  "The view from the top is beautiful beyond description.",
+  "从山顶看下去的风景美得无法形容。"
+ ],
+ [
+  "beyond recognition",
+  "phr.",
+  "面目全非；认不出来",
+  "The village has changed beyond recognition.",
+  "这个村子变得认不出来了。"
+ ],
+ [
+  "within reach",
+  "phr.",
+  "伸手可及；在附近",
+  "Victory is finally within reach.",
+  "胜利终于近在咫尺。"
+ ],
+ [
+  "within sight",
+  "phr.",
+  "在视野内；看得见",
+  "The sea was within sight after two hours' walk.",
+  "走了两小时，海已经看得见了。"
+ ]
+]

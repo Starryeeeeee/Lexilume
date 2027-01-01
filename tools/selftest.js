@@ -22,6 +22,24 @@ function ok(name, cond, extra) {
 const gk = WL.books[0];
 const word = gk.words[0];
 
+// 词库体检：新增/改写词条后别把字段漏了，也别让既有词条 id 位移
+const compBook = WL.books.filter(function (b) { return b.id === 'comp'; })[0];
+ok('《完形高频》已注册且不少于 290 词', !!compBook && compBook.words.length >= 290, compBook && compBook.words.length);
+ok('《完形高频》词条去重且字段齐全', !!compBook && (function () {
+  var seen = {};
+  return compBook.words.every(function (w, i) {
+    var k = (w.w || '').toLowerCase();
+    if (!k || seen[k] || w.id !== 'comp-' + i) return false;
+    seen[k] = 1;
+    return !!(w.ph && w.pos && w.tr && w.ex && w.exCn);
+  });
+})());
+const mineBook = WL.books.filter(function (b) { return b.id === 'mine'; })[0];
+ok('《我的积累》词条 id 与词序稳定（进度按 id 挂）', mineBook.words[0].id === 'mine-0' && mineBook.words[0].w === 'activate' && mineBook.words[15].id === 'mine-15' && mineBook.words[15].w === 'with a dry sense of humour', mineBook.words[0].w);
+ok('《我的积累》已含档案补入的 11 词', ['abundant', 'contemporary', 'dimension', 'genuine', 'incorporate', 'initial', 'motivation', 'resilient', 'sound', 'sophisticated', 'urgent'].every(function (x) {
+  return mineBook.words.some(function (w) { return w.w === x; });
+}));
+
 console.log('\n[1] 间隔增长');
 let st = WL.srs.newState(word, 0);
 let t = 0;
@@ -110,7 +128,7 @@ WL.books.forEach(function (b) {
   if (!n) return;
   const missPh = b.words.filter(w => !w.ph && w.w.split(' ').length === 1).length;
   const missEx = b.words.filter(w => !w.ex).length;
-  const hand = ['gk', 'tb', 'mine'].indexOf(b.id) >= 0;
+  const hand = ['gk', 'tb', 'mine', 'comp'].indexOf(b.id) >= 0;
   ok(b.name + ' 音标覆盖', hand ? missPh === 0 : (n - missPh) / n >= 0.95, '缺 ' + missPh + '/' + n);
   ok(b.name + ' 例句覆盖', hand ? missEx === 0 : (n - missEx) / n >= 0.95, '缺 ' + missEx + '/' + n);
 });

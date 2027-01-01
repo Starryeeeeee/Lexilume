@@ -21,10 +21,11 @@ python -m unittest discover -s scripts/tests -t .
 
 部署：改完推 `main` 即可，GitHub Pages 约一分钟自动发布。若改动了 `app.js`、`store.js`、`style.css` 或任何被 SW 缓存的资源，**必须把 `sw.js` 里的 `CACHE` 版本号 +1**，否则用户拿到的还是旧代码（这条踩过两次）。改了 `sw.js` 必然等于改缓存清单里的文件，所以它本身就是最后一步的版本闸门。
 
-## 功能现状（2026-12-26）
+## 功能现状（2027-01-01）
 
 | 模块 | 说明 |
 |---|---|
+| 词库 | 内置 7 本：高考核心高频 152、教材 · 选必二 39、我的积累 27（另并入查词收藏）、**完形高频 298**（来自学习档案的完形填空 Part 1–9 词与短语，只收现有词书没有的，按 Part 顺序排）、高中 3500 3668、四级 3739、六级增量 2078；可自建词书、CSV 导入 |
 | 调度 | 简化 FSRS：每词维护难度 D、稳定度 S，`R = 1/(1 + t/9S)`；目标保留率 90% 时下次复习 = `上次 + S 天`；答错缩水不清零。双通道：认词 `r` / 产出 `p`，按 `weakestChannel` 挑更弱的出题 |
 | 学习流程 | 复习到期词 → 新学（看一张卡 → 立刻测该词的看词选义）→ 拼写环节（**复习过的词与新学的词都进队列**，可跳过；拼错就地重拼、纠正后重排确认，确认答对才算通过）；未完成的一轮自动存本机，刷新后可直接续上，切去查词再回来仍在原进度 |
 | 题型 | 看词选义、看义选词（设置里可切换）；拼写在拼写环节；听音辨义、语境填词已留接口未启用 |
@@ -50,7 +51,7 @@ src/store.js  localStorage 封装 + 日志 + 连胜保护 + 备份恢复 + 自�
 src/quiz.js   题型生成与通道映射（build / chooseType / speak）
 src/sync.js   GitHub Contents API 读写 + 合并 + 无变化跳过
 src/app.js    视图与会话状态机（4000+ 行，所有 UI 与流程都在这里，含查词对话与时文词导入）
-data/         词库（books.js 手工三本 / books-generated.js 三本大书，勿手改）
+data/         词库（books.js：gk/tb/mine 手工维护，comp《完形高频》由 tools/comp-src.json + tools/build-comp.js 生成；books-generated.js 三本大书，勿手改）
 scripts/      每日时文词生成器（Python 标准库，无依赖）
 ```
 
@@ -110,7 +111,7 @@ sprint（首页进入）──▶ done
 
 ## 改代码前的硬约定
 
-1. **跑自检**：`node tools/selftest.js`，199 项全过再谈改完。改调度/合并/连胜保护/词书增删必须补用例（store 层有独立 localStorage 桩的测试；`WL.daily`、`WL.lookup` 两处纯逻辑可直接调用）。
+1. **跑自检**：`node tools/selftest.js`，215 项全过再谈改完。改调度/合并/连胜保护/词书增删必须补用例（store 层有独立 localStorage 桩的测试；`WL.daily`、`WL.lookup` 两处纯逻辑可直接调用）。
 2. **bump 缓存**：任何前端资源改动都要 `sw.js` 的 `CACHE +1`，并在推送后用线上地址 grep 验证。
    同时按语义化改 `src/app.js` 的 `APP_VERSION`（页脚显示）：**patch** 修 bug/调样式，**minor** 加功能，**major** 数据格式或同步载荷变更；升哪一档就把低位归零（v1.6.1 → v1.7.0 → v2.0.0）。两者互不替代。
    - **为什么光 bump 还不够**：`sw.js` 的 fetch 是 **cache-first**——命中缓存就直接 `return hit`，新版本只在后台静默写入。所以**客户端第一次打开必定还是旧代码**，第二次才生效。bump 只保证"缓存会被换掉"，不保证"当次就换"。
