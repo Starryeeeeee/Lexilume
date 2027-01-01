@@ -13,6 +13,7 @@ window.WL = window.WL || {};
     dailyRev: 'wl.dailyRev.v1',    // 已刷新到的时文词内容修订号
     lookup: 'wl.lookup.v1',        // 查词收藏的词条（并入「我的积累」词书）
     mineDel: 'wl.mineDel.v1',      // 「我的积累」里被删掉的词（内置词删了不能复活）
+    booksDel: 'wl.booksDel.v1',    // 被删掉的自建词书 id（并集同步时不能复活）
     meta: 'wl.meta.v1',           // 本地改动时间戳（userBooksAt / lookupAt，跨设备合并用）
     lastImport: 'wl.lastImport.v1',// 最近一次导入批次（用于撤销）
     lookupHist: 'wl.lookup.hist.v1'// 查词历史（本机留存，上限 50 条，不参与同步）
@@ -209,6 +210,7 @@ window.WL = window.WL || {};
     // 查词收藏与「我的积累」删除名单也要带走，否则恢复后收藏的词会消失
     out.lookupWords = getLookupWords();
     out.mineRemoved = getMineRemoved();
+    out.booksRemoved = getBooksRemoved();
     out.meta = readMeta();   // 改动时间戳随载荷走，跨设备合并词书/收藏用
     return out;
   }
@@ -228,6 +230,7 @@ window.WL = window.WL || {};
     if (data.userBooks && Array.isArray(data.userBooks)) writeUserBooks(data.userBooks);
     if (Array.isArray(data.lookupWords)) writeJSON(K.lookup, data.lookupWords);
     if (Array.isArray(data.mineRemoved)) writeJSON(K.mineDel, data.mineRemoved);
+    if (Array.isArray(data.booksRemoved)) writeJSON(K.booksDel, data.booksRemoved);
     // 时间戳：同步载荷带 meta → 取两边较大值（不刷 now，避免把刚采纳的远端内容标成「本机最新」）；
     // 备份恢复不带 meta → 内容刚被本地替换，刷成 now，让下次同步以本地为准
     if (data.meta && (data.meta.userBooksAt || data.meta.lookupAt)) {
@@ -295,11 +298,14 @@ window.WL = window.WL || {};
   function upsertUserBook(book) {
     var list = getUserBooks().filter(function (b) { return b.id !== book.id; });
     list.push(book);
+    removeBooksRemoved(book.id);   // 同一 id 重新写入，撤销之前的删除标记
     saveUserBooks(list);
   }
 
+  // 删除词书同时记进删除名单：同步按并集合并后，删掉的书不会从另一台设备复活
   function removeUserBook(bookId) {
     saveUserBooks(getUserBooks().filter(function (b) { return b.id !== bookId; }));
+    addBooksRemoved(bookId);
   }
 
   function isUserBook(bookId) {
@@ -356,7 +362,10 @@ window.WL = window.WL || {};
     // 按小写去重；重收同一个词时保留最新一版讲解
     var key = (word.w || '').toLowerCase();
     list = list.filter(function (x) { return (x.w || '').toLowerCase() !== key; });
-    list.push(word);
+    // at：这次收藏/改讲解的时间。跨设备按词并集时用它决定同名词取哪一版
+    var entry = Object.assign({}, word);
+    entry.at = Date.now();
+    list.push(entry);
     writeJSON(K.lookup, list);
     touchMeta('lookup');
     return list;
@@ -401,6 +410,29 @@ window.WL = window.WL || {};
   function removeMineRemoved(wordText) {
     var key = (wordText || '').toLowerCase();
     saveMineRemoved(getMineRemoved().filter(function (x) { return x !== key; }));
+  }
+
+  /* 自建词书删除名单：并集同步下，删掉的词书靠这里不复生 */
+  function getBooksRemoved() {
+    return readJSON(K.booksDel, []);
+  }
+
+  function saveBooksRemoved(list) {
+    writeJSON(K.booksDel, list);
+  }
+
+  function addBooksRemoved(bookId) {
+    if (!bookId) return;
+    var list = getBooksRemoved();
+    if (list.indexOf(bookId) < 0) {
+      list.push(bookId);
+      saveBooksRemoved(list);
+    }
+  }
+
+  function removeBooksRemoved(bookId) {
+    if (!bookId) return;
+    saveBooksRemoved(getBooksRemoved().filter(function (x) { return x !== bookId; }));
   }
 
 
@@ -514,6 +546,9 @@ window.WL = window.WL || {};
     getMineRemoved: getMineRemoved,
     addMineRemoved: addMineRemoved,
     removeMineRemoved: removeMineRemoved,
+    getBooksRemoved: getBooksRemoved,
+    addBooksRemoved: addBooksRemoved,
+    removeBooksRemoved: removeBooksRemoved,
     saveLastImport: saveLastImport,
     getLastImport: getLastImport,
     clearLastImport: clearLastImport,

@@ -542,7 +542,46 @@ const s5 = WL.sync.mergeData(
   { lookupWords: [{ w: 'a' }], meta: { lookupAt: 10 } },
   { lookupWords: [{ w: 'b' }], meta: { lookupAt: 20 } }
 );
-ok('收藏：按 meta.lookupAt 谁新用谁', s5.lookupWords && s5.lookupWords.length === 1 && s5.lookupWords[0].w === 'b');
+ok('收藏：两边各收各的词取并集，谁都不丢', s5.lookupWords && s5.lookupWords.length === 2 &&
+  s5.lookupWords.some(function (x) { return x.w === 'a'; }) &&
+  s5.lookupWords.some(function (x) { return x.w === 'b'; }), JSON.stringify(s5.lookupWords));
+const s5b = WL.sync.mergeData(
+  { lookupWords: [{ w: 'alpha', tr: '解析甲', at: 100 }] },
+  { lookupWords: [{ w: 'alpha', tr: '解析乙', at: 200 }] }
+);
+ok('收藏：同名词取 at 更晚的那一版', s5b.lookupWords.length === 1 && s5b.lookupWords[0].tr === '解析乙', JSON.stringify(s5b.lookupWords));
+const s5c = WL.sync.mergeData(
+  { lookupWords: [{ w: 'alpha', tr: '解析甲', at: 0 }] },
+  { lookupWords: [{ w: 'alpha', tr: '解析乙', at: 0 }] }
+);
+const s5d = WL.sync.mergeData(
+  { lookupWords: [{ w: 'alpha', tr: '解析乙', at: 0 }] },
+  { lookupWords: [{ w: 'alpha', tr: '解析甲', at: 0 }] }
+);
+ok('收藏：at 相同 → 两台设备算出的结果一致（不来回覆盖）', JSON.stringify(s5c.lookupWords) === JSON.stringify(s5d.lookupWords));
+const s5e = WL.sync.mergeData(
+  { lookupWords: [{ w: 'keep', at: 1 }, { w: 'gone', at: 2 }], mineRemoved: [] },
+  { lookupWords: [], mineRemoved: ['gone'] }
+);
+ok('收藏：已删的词并集后仍被删除名单挡住', s5e.lookupWords.length === 1 && s5e.lookupWords[0].w === 'keep', JSON.stringify(s5e.lookupWords));
+const s5f = WL.sync.mergeData(
+  { lookupWords: [{ w: 'Beta', at: 5 }, { w: 'alpha', at: 5 }] },
+  {}
+);
+ok('收藏：合并结果按 (at, 词形) 排序，跨设备稳定', s5f.lookupWords[0].w === 'alpha' && s5f.lookupWords[1].w === 'Beta');
+const u1 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ua', name: '家里导的' }], meta: { userBooksAt: 100 } },
+  { userBooks: [{ id: 'ub', name: '学校导的' }], meta: { userBooksAt: 300 } }
+);
+ok('词书：两台设备各自新建的词书取并集，不互相覆盖', u1.userBooks.length === 2 &&
+  u1.userBooks.some(function (b) { return b.id === 'ua'; }) &&
+  u1.userBooks.some(function (b) { return b.id === 'ub'; }), JSON.stringify(u1.userBooks));
+const u2 = WL.sync.mergeData(
+  { userBooks: [{ id: 'ua', name: 'A' }], booksRemoved: [] },
+  { userBooks: [{ id: 'ua', name: 'A' }, { id: 'ub', name: 'B' }], booksRemoved: ['ub'] }
+);
+ok('词书：删除名单胜过并集（删掉的书不复活）', u2.userBooks.length === 1 && u2.userBooks[0].id === 'ua' &&
+  u2.booksRemoved.join(',') === 'ub', JSON.stringify(u2));
 const s6 = WL.sync.mergeData(
   { mineRemoved: ['x', 'y'] },
   { mineRemoved: ['y', 'z'] }
@@ -790,6 +829,16 @@ ok('收藏后触发同步推送', collectFnBody.indexOf('markDirty') >= 0);
 
 ok('查词历史不在同步载荷里', dump19.lookupHist === undefined);
 ok('lastImport 不在同步载荷里', dump19.lastImport === undefined);
+
+// 删除自建词书要在册：并集合并后，删掉的书不能从另一台设备复活
+W19.store.upsertUserBook({ id: 'u-tmp', name: '临时词表', note: '', words: [] });
+ok('自建词书写入后不在删除名单', W19.store.getBooksRemoved().indexOf('u-tmp') < 0);
+W19.store.removeUserBook('u-tmp');
+ok('删除自建词书记入删除名单', W19.store.getBooksRemoved().indexOf('u-tmp') >= 0);
+ok('备份导出带删除名单', W19.store.exportAll().booksRemoved.indexOf('u-tmp') >= 0);
+W19.store.upsertUserBook({ id: 'u-tmp', name: '又建回来了', note: '', words: [] });
+ok('同一 id 重新写入会撤销删除标记', W19.store.getBooksRemoved().indexOf('u-tmp') < 0);
+W19.store.removeUserBook('u-tmp');
 
 console.log('\n[20] 时文内容修订号自动刷新（autoImportDaily）');
 

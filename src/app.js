@@ -40,7 +40,7 @@ window.WL = window.WL || {};
        major —— 数据格式 / 同步载荷变更，旧版可能读不了
      改的是哪一档就把哪一档加一，低位归零（v1.4.0 → v1.4.1 / v1.5.0 / v2.0.0）。
      与 sw.js 的 CACHE 号无关：CACHE 每次改动都要单调加 1，只用于换缓存。 */
-  var APP_VERSION = 'v1.16.0';
+  var APP_VERSION = 'v1.17.0';
 
   /* 页脚：版权 / 版本 / 许可，靠间距分开，不用分隔点。
      许可条目来自实际用到的素材与字体，MIT 与 OFL 都要求分发时保留声明。 */
@@ -4461,6 +4461,18 @@ window.WL = window.WL || {};
   // 同步成功后要做的本地整理：把拉下来的收藏并进「我的积累」，并补拉尚未导入的时文词
   function afterSync() {
     mergeLookupIntoMine();
+    // 自建词书按合并结果重挂：另一台设备新建/改名/删除的词书要立刻反映到内存列表，
+    // 否则得刷新页面才看得到（同步是按条目并集，内存里还挂着旧版本）
+    var gone = {};
+    (WL.store.getBooksRemoved ? WL.store.getBooksRemoved() : []).forEach(function (id) { gone[id] = 1; });
+    if (Object.keys(gone).length) {
+      WL.books = (WL.books || []).filter(function (b) { return !gone[b.id]; });
+    }
+    WL.store.getUserBooks().forEach(function (b) {
+      var i = -1;
+      (WL.books || []).forEach(function (x, idx) { if (x.id === b.id) i = idx; });
+      if (i >= 0) WL.books[i] = b; else WL.books.push(b);
+    });
     bookCache = {};
     autoImportDaily();
   }

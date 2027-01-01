@@ -1,4 +1,4 @@
-var CACHE = 'lexilume-v102';
+var CACHE = 'lexilume-v103';
 var ASSETS = [
   './',
   './index.html',

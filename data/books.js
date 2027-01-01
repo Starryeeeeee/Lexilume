@@ -252,7 +252,20 @@ window.WL = window.WL || {};
     ['surge', '/sɜːdʒ/', 'n.', '激增 v. 涌动', 'There was a surge in demand for the book.', '这本书的需求激增。'],
     ['tease', '/tiːz/', 'v.', '取笑；戏弄', 'They teased him about his new haircut.', '他们拿他的新发型开玩笑。'],
     ['unconcerned', '/ˌʌnkənˈsɜːnd/', 'adj.', '漠不关心的', 'He seemed unconcerned about the result.', '他似乎对结果毫不在意。'],
-    ['with a dry sense of humour', '/wɪð ə draɪ sens əv ˈhjuːmə/', 'phr.', '带着冷幽默', 'He tells stories with a dry sense of humour.', '他讲故事的风格带着冷幽默。']
+    ['with a dry sense of humour', '/wɪð ə draɪ sens əv ˈhjuːmə/', 'phr.', '带着冷幽默', 'He tells stories with a dry sense of humour.', '他讲故事的风格带着冷幽默。'],
+    // 以下 11 条来自旧对话《英语学习档案与AI交接说明》的日常积累 Part 10 及后续三条，
+    // 只许往后追加：词条 id 是 mine-<下标>，插队会让已有学习进度对错词
+    ['abundant', '/əˈbʌndənt/', 'adj.', '丰富的；充裕的', 'The region has abundant rainfall.', '这个地区雨量充沛。'],
+    ['contemporary', '/kənˈtemprəri/', 'adj.', '当代的；同时代的', 'She studies contemporary Chinese literature.', '她研究中国当代文学。'],
+    ['dimension', '/daɪˈmenʃn/', 'n.', '方面；维度；尺寸', 'Volunteering added a new dimension to her life.', '志愿服务给她的生活增添了新的层面。'],
+    ['genuine', '/ˈdʒenjuɪn/', 'adj.', '真正的；真诚的', 'She showed genuine interest in the topic.', '她对这个话题表现出真正的兴趣。'],
+    ['incorporate', '/ɪnˈkɔːpəreɪt/', 'v.', '包含；并入', 'The design incorporates local elements.', '这个设计融入了本地元素。'],
+    ['initial', '/ɪˈnɪʃl/', 'adj.', '最初的；开始的', 'The initial results look promising.', '初步结果看起来不错。'],
+    ['motivation', '/ˌməʊtɪˈveɪʃn/', 'n.', '动机；积极性', 'Clear goals increase motivation.', '明确的目标能提高积极性。'],
+    ['resilient', '/rɪˈzɪliənt/', 'adj.', '有韧性的；能恢复的', 'Resilient students recover from failure quickly.', '有韧性的学生能迅速从失败中恢复。'],
+    ['sound', '/saʊnd/', 'adj./n./v.', '合理的；健全的；声音；听起来', 'The teacher gave us sound advice before the exam.', '老师在考试前给了我们中肯的建议。'],
+    ['sophisticated', '/səˈfɪstɪkeɪtɪd/', 'adj.', '精密先进的；老练的；有品位的', 'The lab uses sophisticated equipment to test the samples.', '实验室用精密的设备检测样本。'],
+    ['urgent', '/ˈɜːdʒənt/', 'adj.', '紧急的', 'The letter was marked urgent.', '这封信被标为急件。']
   ];
 
   WL.books = [

@@ -70,7 +70,8 @@ window.WL = window.WL || {};
       var ex = WL.store.exportAll();
       return JSON.stringify({
         v: 3, updatedAt: 0, books: ex.books, log: ex.log,
-        config: ex.config, userBooks: ex.userBooks, lookupWords: ex.lookupWords
+        config: ex.config, userBooks: ex.userBooks, lookupWords: ex.lookupWords,
+        mineRemoved: ex.mineRemoved, booksRemoved: ex.booksRemoved
       }).length;
     } catch (e) { return 0; }
   }
@@ -162,11 +163,16 @@ window.WL = window.WL || {};
         out.config = cfg;
       }
     }
-    // 自建词书 / 查词收藏：整列表按 meta 时间戳「谁更晚改过谁生效」（平手取远端，结果确定）
-    out.userBooks = pickNewer((local && local.meta), (remote && remote.meta), 'userBooksAt', local && local.userBooks, remote && remote.userBooks);
-    out.lookupWords = pickNewer((local && local.meta), (remote && remote.meta), 'lookupAt', local && local.lookupWords, remote && remote.lookupWords);
+    // 自建词书 / 查词收藏：按条目并集，不再「整表谁新谁赢」——否则两台设备
+    // 各自新建词表、各自收藏/导入的词会互相覆盖，只剩一边。
+    var removedWords = unionMine((local && local.mineRemoved) || [], (remote && remote.mineRemoved) || []);
+    var removedBooks = unionMine((local && local.booksRemoved) || [], (remote && remote.booksRemoved) || []);
+    out.userBooks = mergeUserBooks(local, remote, removedBooks);
+    out.lookupWords = mergeLookupWords(local, remote, removedWords);
     // 「我的积累」删除名单：并集（去重）——删除只累积，两边删过的词都不复活
-    out.mineRemoved = unionMine((local && local.mineRemoved) || [], (remote && remote.mineRemoved) || []);
+    out.mineRemoved = removedWords;
+    // 自建词书的删除名单：并集，删过的书不会被并集复活
+    if (removedBooks.length) out.booksRemoved = removedBooks;
     // 时间戳取两边较大值单调前进，避免来回推送
     var meta = { userBooksAt: 0, lookupAt: 0 };
     [local && local.meta, remote && remote.meta].forEach(function (mm) {
@@ -179,13 +185,60 @@ window.WL = window.WL || {};
     return out;
   }
 
-  // 整列表「谁新用谁」：按 meta[field] 时间戳比较；远端缺字段（老格式）时保留本地
-  function pickNewer(lm, rm, field, lv, rv) {
-    var ls = (lm && lm[field]) || 0;
-    var rs = (rm && rm[field]) || 0;
-    if (rs >= ls && rv != null) return rv;
-    if (ls > rs && lv != null) return lv;
-    return rv != null ? rv : lv;
+  // 自建词书：按 id 并集。两边都有同一本时，才按 meta.userBooksAt 判哪边的版本新；
+  // 平手取远端（结果确定，两台设备算出同一份，不会来回提交）。
+  // 顺序按 id 排序，保证合并结果与输入顺序无关，稳定可比较。
+  function mergeUserBooks(local, remote, removedIds) {
+    var lv = (local && local.userBooks) || [];
+    var rv = (remote && remote.userBooks) || [];
+    if (!Array.isArray(lv)) lv = [];
+    if (!Array.isArray(rv)) rv = [];
+    var ls = (local && local.meta && local.meta.userBooksAt) || 0;
+    var rs = (remote && remote.meta && remote.meta.userBooksAt) || 0;
+    var preferRemote = rs >= ls;
+    var map = {};
+    var drop = {};
+    (removedIds || []).forEach(function (id) { drop[id] = 1; });
+    lv.forEach(function (b) { if (b && b.id && !drop[b.id]) map[b.id] = b; });
+    rv.forEach(function (b) {
+      if (!b || !b.id || drop[b.id]) return;
+      if (!map[b.id] || preferRemote) map[b.id] = b;
+    });
+    return Object.keys(map).sort().map(function (id) { return map[id]; });
+  }
+
+  // 查词收藏（= 「我的积累」里的收藏词条）：按小写词形并集。
+  // 同一个词两边都有时取 `at`（收藏时间）更晚的一份讲解；`at` 相同按内容字典序取小者，
+  // 保证两台设备各自合并都得到同一份结果（否则会互相覆盖、来回提交）。
+  // 结果按 (at, 词形) 升序排，已收藏列表反向展示即「新收的在上」。
+  function mergeLookupWords(local, remote, removedWords) {
+    var lv = (local && local.lookupWords) || [];
+    var rv = (remote && remote.lookupWords) || [];
+    if (!Array.isArray(lv)) lv = [];
+    if (!Array.isArray(rv)) rv = [];
+    var drop = {};
+    (removedWords || []).forEach(function (w) { drop[String(w).toLowerCase()] = 1; });
+    var map = {};
+    function take(e) {
+      if (!e || !e.w) return;
+      var k = String(e.w).toLowerCase();
+      if (drop[k]) return;
+      var cur = map[k];
+      if (!cur) { map[k] = e; return; }
+      var at = Number(e.at) || 0;
+      var ct = Number(cur.at) || 0;
+      if (at > ct) { map[k] = e; return; }
+      if (at < ct) return;
+      // 时间相同：字符串小的胜出，结果与先来后到无关
+      if (JSON.stringify(e) < JSON.stringify(cur)) map[k] = e;
+    }
+    lv.forEach(take);
+    rv.forEach(take);
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      var d = (Number(a.at) || 0) - (Number(b.at) || 0);
+      if (d) return d;
+      return String(a.w).toLowerCase() < String(b.w).toLowerCase() ? -1 : 1;
+    });
   }
 
   function unionMine(a, b) {
@@ -308,7 +361,7 @@ window.WL = window.WL || {};
       WL.store.importAll({
         v: 3, books: merged.books, log: merged.log, config: merged.config,
         userBooks: merged.userBooks, lookupWords: merged.lookupWords,
-        mineRemoved: merged.mineRemoved, meta: merged.meta
+        mineRemoved: merged.mineRemoved, booksRemoved: merged.booksRemoved, meta: merged.meta
       });
 
       // 内容与远端一致就不再提交，避免每次打开页面都多一个空 commit
@@ -329,6 +382,7 @@ window.WL = window.WL || {};
         userBooks: merged.userBooks,
         lookupWords: merged.lookupWords,
         mineRemoved: merged.mineRemoved,
+        booksRemoved: merged.booksRemoved,
         meta: merged.meta
       });
       try {
@@ -341,14 +395,14 @@ window.WL = window.WL || {};
           WL.store.importAll({
             v: 3, books: merged2.books, log: merged2.log, config: merged2.config,
             userBooks: merged2.userBooks, lookupWords: merged2.lookupWords,
-            mineRemoved: merged2.mineRemoved, meta: merged2.meta
+            mineRemoved: merged2.mineRemoved, booksRemoved: merged2.booksRemoved, meta: merged2.meta
           });
           if (again.data && stableStringify(again.data) !== stableStringify(merged2)) {
             await putRemote(JSON.stringify({
               v: 3, updatedAt: Date.now(),
               books: merged2.books, log: merged2.log, config: merged2.config,
               userBooks: merged2.userBooks, lookupWords: merged2.lookupWords,
-              mineRemoved: merged2.mineRemoved, meta: merged2.meta
+              mineRemoved: merged2.mineRemoved, booksRemoved: merged2.booksRemoved, meta: merged2.meta
             }), again.sha);
           }
         } else {
